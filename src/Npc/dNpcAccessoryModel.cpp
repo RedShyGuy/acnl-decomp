@@ -149,11 +149,11 @@ bool NpcAccessoryModel::Setup(u16 kind, ssys::ma::Allocator* allocator, g3d::Ske
         sead::FormatFixedSafeString<32> variantName("%s.%d", name, texture);
         void* resTexture = NULL;
         if (variantName.getCString() != NULL) {
-            resTexture = mgr->m_AccessoryLoader.m_GraphicsFile.ptr()->textures.GetData(variantName.getCString());
+            resTexture = mgr->m_AccessoryLoader.m_GraphicsFile.ptr()->textures.dic.GetData(variantName.getCString());
         }
         void* material = NULL;
         if (name != NULL) {
-            material = res->materials.GetData(name);
+            material = res->materials.dic.GetData(name);
         }
         if (material != NULL && resTexture != NULL) {
             g3d::SetTexture(nw::gfx::res::ResMaterial(material), textureName.getCString(),

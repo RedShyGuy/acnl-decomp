@@ -144,10 +144,10 @@ inline void MovePiece(BsWeatherPaper::Piece* piece)
     piece->m_Rotation[1] += piece->m_RotationSpeed[1];
     piece->m_Rotation[2] += piece->m_RotationSpeed[2];
     piece->m_SwingAngle += piece->m_SwingSpeed;
-    f32 windX = nn::math::SinIdx(piece->m_SwingAngle) * WIND_STRENGTH;
+    f32 windX = math::SinIdx(piece->m_SwingAngle) * WIND_STRENGTH;
     f32 windY = WIND_DRIFT_Y;
-    windY += nn::math::CosIdx(static_cast<u16>(piece->m_SwingAngle * 2)) * WIND_STRENGTH;
-    f32 windZ = nn::math::CosIdx(static_cast<u16>(piece->m_SwingAngle * 3)) * WIND_STRENGTH;
+    windY += math::CosIdx(static_cast<u16>(piece->m_SwingAngle * 2)) * WIND_STRENGTH;
+    f32 windZ = math::CosIdx(static_cast<u16>(piece->m_SwingAngle * 3)) * WIND_STRENGTH;
     piece->m_Velocity.x += windX + WIND_DRIFT_X;
     piece->m_Velocity.y += windY;
     piece->m_Velocity.z += windZ;
@@ -219,7 +219,7 @@ bool BsWeatherPaper::EndInitialize()
     // the texture of the resource
     m_ResourceLoader.Read(TEXTURE_AREA_SIZE_PAPER, VERTEX_AREA_SIZE_PAPER, INDEX_AREA_SIZE_PAPER);
     m_ResourceLoader.InitializeCgfx(&m_Allocator, NULL, false);
-    const void* texture = m_ResourceLoader.GetGraphicsFile().ptr()->textures.GetData(0);
+    const void* texture = m_ResourceLoader.GetGraphicsFile().ptr()->textures.dic.GetData(0);
     const nw::gfx::res::ResImageTextureData* imageTexture =
         nw::gfx::res::DynamicCastData<nw::gfx::res::ResImageTextureData>(texture, nw::gfx::res::ResTexture::TYPE_IMAGE);
     if (texture == NULL) {
@@ -335,7 +335,8 @@ BsWeatherPaper* BsWeatherPaper::GetInstance()
 // 0x00266A48 (name is ours)
 void BsWeatherPaper::DrawFunc(nw::gfx::MeshRenderer* renderer, void* userData)
 {
-    static_cast<BsWeatherPaper*>(userData)->DrawPieces(renderer);
+    BsWeatherPaper* weather = static_cast<BsWeatherPaper*>(userData);
+    weather->DrawPieces(renderer);
 }
 
 // 0x00266A58 (name is ours)
@@ -348,12 +349,11 @@ void BsWeatherPaper::DrawPieces(nw::gfx::MeshRenderer* /*renderer*/)
     if (BsCamera::s_pInstance != NULL) {
         Piece* piece = m_Pieces;
         for (s32 i = 0; i < m_PieceCount; i++, piece++) {
-            const math::Angle16 zero = {0};
             nn::math::MTX34 mtx;
-            MakeWorldCurveMatrix(&mtx, &piece->m_Position, zero);
-            ssys::ma::RotateX(&mtx, math::Angle16::Make(static_cast<u16>(piece->m_Rotation[0])));
-            ssys::ma::RotateY(&mtx, math::Angle16::Make(static_cast<u16>(piece->m_Rotation[1])));
-            ssys::ma::RotateZ(&mtx, math::Angle16::Make(static_cast<u16>(piece->m_Rotation[2])));
+            MakeWorldCurveMatrix(&mtx, &piece->m_Position, 0);
+            ssys::ma::RotateX(&mtx, math::Angle16(static_cast<u16>(piece->m_Rotation[0])));
+            ssys::ma::RotateY(&mtx, math::Angle16(static_cast<u16>(piece->m_Rotation[1])));
+            ssys::ma::RotateZ(&mtx, math::Angle16(static_cast<u16>(piece->m_Rotation[2])));
             sead::Matrix34CalcCtr<f32>::scaleBases(mtx, PIECE_SCALE, PIECE_SCALE, PIECE_SCALE);
             *command++ = m_World.m_Start | 0x80000000;
             *command++ = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);

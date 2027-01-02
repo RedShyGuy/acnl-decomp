@@ -162,7 +162,7 @@ bool InsectFear::CheckActor(const Actor* actor, f32* fear)
     const f32 distanceSq = DistanceSqXZ(actor->m_Position, m_pOwner->m_Position);
     if (m_RadiusSq > distanceSq) {
         const f32 speed = actor->m_Speed;
-        const f32 walkSpeed = AcPlayer::Func669A9C();
+        const f32 walkSpeed = AcPlayer::Func669AA0Entry();
         f32 value;
         if (speed <= walkSpeed) {
             value = (1.4f / walkSpeed) * speed - 1.0f;

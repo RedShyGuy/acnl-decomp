@@ -605,7 +605,7 @@ inline const u8* GetTarget(const void* data, u32 offset)
 // the image texture of the textures of a graphics file at index (NULL: none or not an image texture)
 inline const u8* GetImageTexture(const nw::gfx::res::ResGraphicsFile& file, s32 index)
 {
-    const u8* texture = static_cast<const u8*>(file.ptr()->textures.GetData(index));
+    const u8* texture = static_cast<const u8*>(file.ptr()->textures.dic.GetData(index));
     if (texture != NULL && (TYPE_IMAGE_TEXTURE & ~*reinterpret_cast<const u32*>(texture)) != 0) {
         texture = NULL;
     }

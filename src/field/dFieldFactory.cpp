@@ -906,7 +906,10 @@ void BasicBuilder::SetupGrass()
 // 0x005256DC slot 0x08 (name is ours)
 void CampNpcBuilder::SetupBlocks()
 {
-    const SvBgName name = Func6CC54C() ? BG_NAME_IDR_TENT : BG_NAME_IDR_IGLOO;
+    SvBgName name = BG_NAME_IDR_TENT;
+    if (!Func6CC54C()) {
+        name = BG_NAME_IDR_IGLOO;
+    }
     if (m_pField == NULL) {
         return;
     }

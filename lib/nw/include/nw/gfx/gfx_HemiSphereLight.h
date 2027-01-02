@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "nw/gfx/gfx_Light.h"
+#include "nw/gfx/res/gfx_ResDynamic.h"
 #include "nw/gfx/res/gfx_ResLight.h"
 #include "nw/os/os_MemorySizeCalculator.h"
 
@@ -22,10 +23,14 @@ public:
     // (inline) a resource of its own is freed with the light
     HemiSphereLight(os::IAllocator* pAllocator, res::ResTransformNode resNode, const Description& description, res::ResHemiSphereLightData* pOwnResource,
           os::IAllocator* pResourceAllocator)
-        : Light(pAllocator, resNode, description), m_pOwnResource(pOwnResource), m_pResourceAllocator(pResourceAllocator)
+        : Light(pAllocator, resNode, description), m_OwnResource(pOwnResource, pResourceAllocator)
     {
     }
-    virtual ~HemiSphereLight();
+    // 0x0049B0C0 (deleting dtor)
+    virtual ~HemiSphereLight() // 0x0049B0CC slot 0x00 | nintendogs:bytes
+    {
+        DestroyOriginalValue();
+    }
 
     virtual const TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x00738BC0 slot 0x08 | nintendogs:bytes
     virtual void Accept(ISceneVisitor* pVisitor); // 0x0049AE60 slot 0x10 | nintendogs:bytes
@@ -43,8 +48,8 @@ public:
 
     static const TypeInfo s_TypeInfo;
 
-    res::ResHemiSphereLightData* m_pOwnResource;      // 0x174 (DynamicBuilder)
-    os::IAllocator* m_pResourceAllocator;  // 0x178
+    DynamicResPtr<res::ResHemiSphereLightData,
+        res::DestroyDynamicResSceneObject<res::ResHemiSphereLightData> > m_OwnResource; // 0x174 (DynamicBuilder)
 };
 ASSERT_SIZE(HemiSphereLight, 0x17C);
 } // namespace gfx

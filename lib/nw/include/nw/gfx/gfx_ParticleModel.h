@@ -3,6 +3,7 @@
 #include "decomp.h"
 #include "nw/anim/anim_AnimFrameController.h"
 #include "nw/gfx/gfx_Model.h"
+#include "nw/gfx/gfx_ParticleShape.h"
 #include "nw/gfx/res/gfx_ResParticle.h"
 #include "nw/os/os_MemorySizeCalculator.h"
 #include "nw/ut/ut_MoveArray.h"
@@ -10,7 +11,6 @@
 namespace nw {
 namespace gfx {
 class ParticleSet;
-class ParticleShape;
 
 // RTTI N2nw3gfx13ParticleModelE @ 0x008D05F8
 // vtable 0x009024FC (vptr 0x00902504), offset_to_top 0, 11 entries
@@ -32,7 +32,13 @@ public:
         m_FrameController.m_EndFrame = 16777215.0f;
         m_FrameController.m_PlayPolicy = anim::PlayPolicy_Loop;
     }
-    virtual ~ParticleModel(); // 0x004947E4 slot 0x00 | nintendogs:bytes
+    // 0x004947D8 (deleting dtor)
+    virtual ~ParticleModel() // 0x004947E4 slot 0x00 | nintendogs:bytes
+    {
+        for (int i = 0; i < m_ParticleShapes.size(); ++i) {
+            SafeDestroy(m_ParticleShapes[i]);
+        }
+    }
 
     virtual const TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x00738A24 slot 0x08
     virtual void Accept(ISceneVisitor* pVisitor); // 0x00494148 slot 0x10 | nintendogs:bytes

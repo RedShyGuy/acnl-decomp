@@ -36,8 +36,7 @@ void audio::bgm::StageOpusDream::Leave(stage::Name)
 // 0x00586B28
 void audio::bgm::StageOpusDream::OnStart()
 {
-    RequestMgr::Times times(0, -1, 0);
-    GetRequestMgr()->Request(KIND_SHOP, STRM_BGM_IND_YUMEMI, 20, times);
+    GetRequestMgr()->Request(KIND_SHOP, STRM_BGM_IND_YUMEMI, 20, 0);
 }
 
 // 0x00586B60

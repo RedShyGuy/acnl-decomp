@@ -1,4 +1,5 @@
 #include "nn/pia/transport/transport_PacketStream.h"
+#include "nn/pia/common/common_NewArray.h"
 #include "nn/pia/common/common_HeapManager.h"
 #include "nn/pia/common/common_Packet.h"
 #include "nn/pia/common/common_Result.h"
@@ -152,22 +153,16 @@ common::Packet* nn::pia::transport::PacketStream::Accessor::Get(int index)
 // 0x0044DDAC | fefates:bytes [tier B]
 void nn::pia::transport::PacketStream::Finalize()
 {
-    common::Packet* pPackets = m_pPackets;
-    if (pPackets != NULL) {
-        // the number of packets from the size of the memory block
-        u32 packetNum = pead::GetMemoryBlockInfo(pPackets) / sizeof(common::Packet);
-        for (u32 i = 0; i < packetNum; i++) {
-            pPackets[i].~Packet();
-        }
-        pead::FreeMemory(pPackets);
+    if (m_pPackets != NULL) {
+        common::DeleteArray(m_pPackets);
         m_pPackets = NULL;
         m_PacketNum = 0;
     }
     m_Writer.m_Head = -1;
-    m_Writer.m_Position = -1;
     m_Writer.m_Count = 0;
-    m_Reader.m_Head = -1;
+    m_Writer.m_Position = -1;
     m_Reader.m_Count = 0;
+    m_Reader.m_Head = -1;
     m_Reader.m_Position = -1;
 }
 

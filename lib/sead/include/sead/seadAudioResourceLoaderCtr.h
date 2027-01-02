@@ -17,10 +17,7 @@ public:
     // whether the class is the one of typeInfo or derives from it
     virtual bool isKindOf(const RuntimeTypeInfo::Interface* typeInfo) const // 0x0074DC94 (name is ours)
     {
-        if (typeInfo == getTypeInfoStatic()) {
-            return true;
-        }
-        return AudioResourceLoader::isKindOf(typeInfo);
+        return typeInfo == getTypeInfoStatic() ? true : AudioResourceLoader::isKindOf(typeInfo);
     }
     virtual const RuntimeTypeInfo::Interface* getTypeInfo() const // 0x0074DC48 (name is ours)
     {

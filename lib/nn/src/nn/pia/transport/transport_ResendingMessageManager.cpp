@@ -195,30 +195,16 @@ void nn::pia::transport::ResendingMessageManager::Finalize()
         return;
     }
     common::DeleteArray(m_pSendTimes);
-    if (m_pTimeouts != NULL) {
-        common::DeleteArray(m_pTimeouts);
-    }
-    if (m_pAckIds != NULL) {
-        common::DeleteArray(m_pAckIds);
-    }
+    common::DeleteArray(m_pTimeouts);
+    common::DeleteArray(m_pAckIds);
     for (u32 i = 0; i < m_MessageNumMax; i++) {
-        if (m_pMessages[i] != NULL) {
-            common::DeleteArray(m_pMessages[i]);
-        }
+        common::DeleteArray(m_pMessages[i]);
     }
-    if (m_pMessages != NULL) {
-        common::DeleteArray(m_pMessages);
-    }
-    if (m_pMessageSizes != NULL) {
-        common::DeleteArray(m_pMessageSizes);
-    }
-    if (m_pStationIndices != NULL) {
-        common::DeleteArray(m_pStationIndices);
-    }
+    common::DeleteArray(m_pMessages);
+    common::DeleteArray(m_pMessageSizes);
+    common::DeleteArray(m_pStationIndices);
     delete[] m_pStationAddresses;
-    if (m_pProtocolIds != NULL) {
-        common::DeleteArray(m_pProtocolIds);
-    }
+    common::DeleteArray(m_pProtocolIds);
     m_pSendTimes = NULL;
     m_pTimeouts = NULL;
     m_pAckIds = NULL;

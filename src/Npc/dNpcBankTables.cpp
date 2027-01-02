@@ -94,7 +94,8 @@ bool NpcSpBankTables::Create(sead::Heap* heap, u32 num)
 // 0x001CCFB8
 bool NpcBankTablesBase::Finalize()
 {
-    bool isAll = m_Accessory.FinalizeBanks();
+    bool isAll = true;
+    isAll &= m_Accessory.FinalizeBanks();
     isAll &= m_MouthTextureAnim.FinalizeBanks();
     isAll &= m_EyeTextureAnim.FinalizeBanks();
     isAll &= m_Tops.FinalizeBanks();

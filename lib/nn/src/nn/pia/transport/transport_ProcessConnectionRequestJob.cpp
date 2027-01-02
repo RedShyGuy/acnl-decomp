@@ -1,3 +1,4 @@
+#include "nn/pia/common/common_NewArray.h"
 #include "nn/pia/transport/transport_ProcessConnectionRequestJob.h"
 #include "nn/pia/common/common_CallContext.h"
 #include "nn/pia/common/common_HeapManager.h"
@@ -206,8 +207,7 @@ nn::pia::transport::ProcessConnectionRequestJob::~ProcessConnectionRequestJob()
             m_pCallContext->SignalCancel();
         }
         if (m_pCallContext != NULL) {
-            m_pCallContext->~CallContext();
-            pead::FreeMemory(m_pCallContext);
+            common::DeleteObject(m_pCallContext);
         }
         m_pCallContext = NULL;
     }

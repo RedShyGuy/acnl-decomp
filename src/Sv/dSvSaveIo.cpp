@@ -144,9 +144,8 @@ sead::FileDevice* SvSaveIo::GetDevice()
 s32 SvSaveIo::WriteSharedData()
 {
     const u32 offset = SvGetSharedDataOffset();
-    const u32 size = 0x181E0;
-    void* data = SvPrepareSaveWrite(&GetGardenPlus()->sharedData, size, offset);
-    return WriteFile(g_SvGardenPlusFileName, SvGetSharedDataOffset2(), data, size, false);
+    void* data = SvPrepareSaveWrite(&GetGardenPlus()->sharedData, 0x181E0, offset);
+    return WriteFile(g_SvGardenPlusFileName, SvGetSharedDataOffset2(), data, 0x181E0, false);
 }
 
 // 0x001B8D74 (name is ours)

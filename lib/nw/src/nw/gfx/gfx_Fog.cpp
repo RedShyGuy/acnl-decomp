@@ -68,13 +68,8 @@ u32 nw::gfx::Fog::Initialize(os::IAllocator* pAllocator)
     if (pBuffer == NULL) {
         result |= RESULT_FAILURE_MASK;
     } else {
-        res::ResFogUpdaterData* pOldUpdater = m_pLastUpdater;
-        os::IAllocator* pOldAllocator = m_pLastUpdaterAllocator;
-        m_pLastUpdater = static_cast<res::ResFogUpdaterData*>(pBuffer);
-        m_pLastUpdaterAllocator = pAllocator;
-        if (pOldUpdater != NULL) {
-            pOldAllocator->Free(pOldUpdater);
-        }
+        UpdaterPtr updater(static_cast<res::ResFogUpdaterData*>(pBuffer), pAllocator);
+        m_LastUpdater.Swap(updater);
     }
     if (result & RESULT_FAILURE_MASK) {
         return result;
@@ -263,9 +258,7 @@ void nw::gfx::Fog::GetMemorySizeInternal(os::MemorySizeCalculator* pSize, res::R
 void nw::gfx::Fog::Accept(ISceneVisitor* pVisitor)
 {
     pVisitor->VisitFog(this);
-    for (SceneNode** ppChild = m_Children.begin(); ppChild != m_Children.end(); ++ppChild) {
-        (*ppChild)->Accept(pVisitor);
-    }
+    AcceptChildren(pVisitor);
 }
 
 // 0x004A52EC (name is ours)
@@ -298,40 +291,20 @@ void nw::gfx::Fog::Update(const Camera* pCamera)
 
     // the table is made again only when the camera or the updater changed
     if (ut::FloatEqualsWeak(m_Near, near) && ut::FloatEqualsWeak(m_Far, far) && ut::FloatEqualsWeak(m_WScale, wScale) &&
-        ut::FloatEqualsWeak(m_pLastUpdater->density, pUpdater->density) &&
-        static_cast<u8>(pUpdater->fogType) == m_pLastUpdater->fogType && ut::FloatEqualsWeak(m_pLastUpdater->end, pUpdater->end) &&
-        ut::FloatEqualsWeak(m_pLastUpdater->start, pUpdater->start)) {
+        ut::FloatEqualsWeak(m_LastUpdater->density, pUpdater->density) &&
+        static_cast<u8>(pUpdater->fogType) == m_LastUpdater->fogType &&
+            ut::FloatEqualsWeak(m_LastUpdater->end, pUpdater->end) &&
+        ut::FloatEqualsWeak(m_LastUpdater->start, pUpdater->start)) {
         return;
     }
     m_Near = near;
     m_Far = far;
     m_WScale = wScale;
-    m_pLastUpdater->density = pUpdater->density;
-    m_pLastUpdater->fogType = static_cast<u8>(pUpdater->fogType);
-    m_pLastUpdater->end = pUpdater->end;
-    m_pLastUpdater->start = pUpdater->start;
+    m_LastUpdater->density = pUpdater->density;
+    m_LastUpdater->fogType = static_cast<u8>(pUpdater->fogType);
+    m_LastUpdater->end = pUpdater->end;
+    m_LastUpdater->start = pUpdater->start;
     SetupFogSampler(res::ResImageLookupTable(pSampler), res::ResFogUpdater(pUpdater), pCamera->m_InverseProjectionMatrix);
-}
-
-// 0x004A5650 slot 0x00 | nintendogs:bytes-fuzzy
-// 0x004A5644 (deleting dtor)
-nw::gfx::Fog::~Fog()
-{
-    if (m_pAnimGroup != NULL) {
-        m_pAnimGroup->~AnimGroup();
-        m_pAnimGroup->GetAllocator()->Free(m_pAnimGroup);
-        m_pAnimGroup = NULL;
-    }
-    if (m_pOriginalValue != NULL) {
-        GetAllocator()->Free(m_pOriginalValue);
-        m_pOriginalValue = NULL;
-    }
-    if (m_pLastUpdater != NULL) {
-        m_pLastUpdaterAllocator->Free(m_pLastUpdater);
-    }
-    if (m_pOwnResource != NULL) {
-        DestroyResFog(m_pResourceAllocator, m_pOwnResource);
-    }
 }
 
 } // namespace gfx

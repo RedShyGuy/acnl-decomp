@@ -57,7 +57,7 @@ inline void ResetConstantColors(g3d::Model* model)
     const u32 count = GetResModel(model)->materials.count;
     for (u32 i = 0; i < count; i++) {
         nw::gfx::res::ResMaterialData* material =
-            static_cast<nw::gfx::res::ResMaterialData*>(GetResModel(model)->materials.GetData(i));
+            static_cast<nw::gfx::res::ResMaterialData*>(GetResModel(model)->materials.dic.GetData(i));
         g3d::SetConstantColor(material, 0, -1, -1, -1, 0);
         g3d::SetConstantColor(material, 3, 0, 0, 0, -1);
     }
@@ -250,7 +250,7 @@ oml::framework::Result BsStrcCatalog::Draw()
         matrix.m[2][1] = 0.0f;
         matrix.m[2][2] = 1.0f;
         matrix.m[2][3] = position.z;
-        ssys::ma::RotateX(&matrix, math::Angle16::Make(static_cast<u16>(rotation)));
+        ssys::ma::RotateX(&matrix, math::Angle16(static_cast<u16>(rotation)));
         sead::Matrix34CalcCtr<f32>::scaleBases(matrix, scale, scale, scale);
         if (m_IsQuestionMark) {
             m_QuestionMark.UpdateAnims();
@@ -393,10 +393,10 @@ void BsStrcCatalog::LoadModel()
         }
         // the light of the field objects stays white
         const nw::gfx::res::ResModelData* model = GetResModel(&m_Models[m_Next]);
-        const s32 index = model->materials.GetDic().GetIndex("m_light");
+        const s32 index = model->materials.dic.GetIndex("m_light");
         if (index >= 0) {
             nw::gfx::res::ResMaterialData* material = static_cast<nw::gfx::res::ResMaterialData*>(
-                GetResModel(&m_Models[m_Next])->materials.GetData(index));
+                GetResModel(&m_Models[m_Next])->materials.dic.GetData(index));
             g3d::SetConstantColor(material, 0, -1, -1, -1, 0);
         }
         g3d::SetLightSetIndex(GetResModel(&m_Models[m_Next]), LIGHT_SET_INDEX);

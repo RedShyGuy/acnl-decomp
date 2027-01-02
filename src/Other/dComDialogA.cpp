@@ -747,7 +747,11 @@ void ComDialogA::State_IconOut()
 // 0x001A86BC
 void ComDialogA::Enter_Out()
 {
-    m_pOutAnim = BsMenuMgr::s_Result == 0 && g_DialogTextRequest.isCancel == true ? &m_OutNgAnim : &m_OutOkAnim;
+    if (BsMenuMgr::s_Result == 0 && g_DialogTextRequest.isCancel == true) {
+        m_pOutAnim = &m_OutNgAnim;
+    } else {
+        m_pOutAnim = &m_OutOkAnim;
+    }
     m_DialogLayout.BindAnimation(m_pOutAnim, m_DialogLayout.FindGroup("G_dialog_A"), false);
     if (g_CommonDialogArg.isLast == 1) {
         m_DialogLayout.BindAnimation(m_pOutAnim, m_DialogLayout.FindGroup("G_black"), false);
@@ -829,7 +833,11 @@ void ComDialogA::State_PageChange()
 // 0x001A9524
 void ComDialogA::Enter_PageChange()
 {
-    m_pOutAnim = BsMenuMgr::s_Result == 0 && g_DialogTextRequest.isCancel == true ? &m_OutNgAnim : &m_OutOkAnim;
+    if (BsMenuMgr::s_Result == 0 && g_DialogTextRequest.isCancel == true) {
+        m_pOutAnim = &m_OutNgAnim;
+    } else {
+        m_pOutAnim = &m_OutOkAnim;
+    }
     m_DialogLayout.BindAnimation(m_pOutAnim, m_DialogLayout.FindGroup("G_dialog_A"), false);
     m_pOutAnim->SetFrame(0.0f);
     if (m_pOneButton != NULL) {

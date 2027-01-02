@@ -24,7 +24,11 @@ bool imgdb::SdArchiveMounter::Mount()
         return false;
     }
     m_IsMounted = nn::fs::MountSdmc(s_MountNames[0]).IsSuccess();
-    m_IsInserted = m_IsMounted ? false : nn::fs::IsSdmcInserted();
+    if (m_IsMounted) {
+        m_IsInserted = false;
+    } else {
+        m_IsInserted = nn::fs::IsSdmcInserted();
+    }
     return m_IsMounted;
 }
 

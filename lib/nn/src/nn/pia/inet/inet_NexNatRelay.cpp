@@ -1,3 +1,4 @@
+#include "nn/pia/common/common_NewArray.h"
 #include "nn/pia/inet/inet_NexNatRelay.h"
 #include "nn/nex/nex_InetAddress.h"
 #include "nn/nex/nex_NATTraversalRelayClient.h"
@@ -146,23 +147,19 @@ nn::pia::inet::NexNatRelay::~NexNatRelay()
     m_RelayInterface.m_pNatRelay = NULL;
     m_RelayInterface.m_pCallContext = NULL;
     if (m_pTargetUrls != NULL) {
-        m_pTargetUrls->~qList();
-        pead::FreeMemory(m_pTargetUrls);
+        common::DeleteObject(m_pTargetUrls);
         m_pTargetUrls = NULL;
     }
     if (m_pSourceUrl != NULL) {
-        m_pSourceUrl->~StationURL();
-        pead::FreeMemory(m_pSourceUrl);
+        common::DeleteObject(m_pSourceUrl);
         m_pSourceUrl = NULL;
     }
     if (m_pNexAddress != NULL) {
-        m_pNexAddress->~InetAddress();
-        pead::FreeMemory(m_pNexAddress);
+        common::DeleteObject(m_pNexAddress);
         m_pNexAddress = NULL;
     }
     if (m_pCallContext != NULL) {
-        m_pCallContext->~ProtocolCallContext();
-        pead::FreeMemory(m_pCallContext);
+        common::DeleteObject(m_pCallContext);
         m_pCallContext = NULL;
     }
 }

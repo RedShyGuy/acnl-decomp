@@ -716,9 +716,9 @@ void BsMenuItem::State_Main()
         BsMenuTab::s_Flags = flags | BsMenuTab::DO_NOT_UPDATE_BUTTONS;
     }
     if (control->m_pFunc == &ButtonActionControl::State_Normal) {
-        control->m_Flags &= ~ButtonActionControl::DISABLED;
+        control->SetFlags(ButtonActionControl::DISABLED, false);
     } else {
-        control->m_Flags |= ButtonActionControl::DISABLED;
+        control->SetFlags(ButtonActionControl::DISABLED, true);
     }
     // the name of the item under the cursor
     if (control->CanShowName() &&
@@ -1944,10 +1944,11 @@ void BsMenuItem::Action_RemoveAccessory()
 {
     SvPlayer* player = SvGetCurrentPlayer();
     SvPlayerInventory* inventory = &player->inventory;
+    SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
     const s32 slot = inventory->FindEmptySlot();
     if (slot >= 0) {
         camera::StartState2B();
-        Func2BFF98(inventory, slot, player->playerAppearance.playerOutfit.GetAccessory(), 0, 1);
+        Func2BFF98(inventory, slot, outfit->GetAccessory(), 0, 1);
         PlayerChangeAccessory(&SvFgName::s_Empty, 0);
         m_ItemWindow.UpdateIcon(slot);
         Change(&BsMenuItem::State_MenuWait);
@@ -2064,10 +2065,11 @@ void BsMenuItem::Action_RemoveShoes()
 {
     SvPlayer* player = SvGetCurrentPlayer();
     SvPlayerInventory* inventory = &player->inventory;
+    SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
     const s32 slot = inventory->FindEmptySlot();
     if (slot >= 0) {
         camera::StartState2B();
-        Func2BFF98(inventory, slot, player->playerAppearance.playerOutfit.GetShoes(), 0, 1);
+        Func2BFF98(inventory, slot, outfit->GetShoes(), 0, 1);
         PlayerChangeShoes(&SvFgName::s_Empty, 0);
         m_ItemWindow.UpdateIcon(slot);
         Change(&BsMenuItem::State_MenuWait);
@@ -2082,10 +2084,11 @@ void BsMenuItem::Action_RemoveSocks()
 {
     SvPlayer* player = SvGetCurrentPlayer();
     SvPlayerInventory* inventory = &player->inventory;
+    SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
     const s32 slot = inventory->FindEmptySlot();
     if (slot >= 0) {
         camera::StartState2B();
-        Func2BFF98(inventory, slot, player->playerAppearance.playerOutfit.GetShownSocks(), 0, 1);
+        Func2BFF98(inventory, slot, outfit->GetShownSocks(), 0, 1);
         PlayerChangeSocks(&SvFgName::s_Empty, 0);
         m_ItemWindow.UpdateIcon(slot);
         Change(&BsMenuItem::State_MenuWait);
@@ -2154,10 +2157,11 @@ void BsMenuItem::Action_RemoveWetSuit()
 {
     SvPlayer* player = SvGetCurrentPlayer();
     SvPlayerInventory* inventory = &player->inventory;
+    SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
     const s32 slot = inventory->FindEmptySlot();
     if (slot >= 0) {
         camera::StartState2B();
-        Func2BFF98(inventory, slot, player->playerAppearance.playerOutfit.GetTopWear(), 0, 1);
+        Func2BFF98(inventory, slot, outfit->GetTopWear(), 0, 1);
         PlayerChangeTopWear(&SvFgName::s_Empty, 0);
         m_ItemWindow.UpdateIcon(slot);
         Change(&BsMenuItem::State_MenuWait);
@@ -2530,7 +2534,7 @@ oml::framework::Result BsMenuItem::Initialize()
         }
         control->m_pCanDrop = &BsMenuItem::CanDrop;
         control->m_pOnDragStart = &BsMenuItem::OnDragStart;
-        control->m_Flags |= ButtonActionControl::DISABLED;
+        control->SetFlags(ButtonActionControl::DISABLED, true);
         m_InitStep++;
     }
     if (!isRead) {
@@ -2580,7 +2584,7 @@ oml::framework::Result BsMenuItem::Calc()
         isBusy = tabControl->IsSelectOkDone() || tabControl->IsSelectOkOngoing();
     }
     if (isBusy) {
-        control->m_Flags |= ButtonActionControl::DISABLED;
+        control->SetFlags(ButtonActionControl::DISABLED, true);
     } else {
         bool isDisabled;
         if (m_IsOut) {
@@ -2593,23 +2597,23 @@ oml::framework::Result BsMenuItem::Calc()
                          letterControl->m_IsDragging;
         }
         if (isDisabled) {
-            control->m_Flags |= ButtonActionControl::DISABLED;
+            control->SetFlags(ButtonActionControl::DISABLED, true);
         } else {
-            control->m_Flags &= ~ButtonActionControl::DISABLED;
+            control->SetFlags(ButtonActionControl::DISABLED, false);
         }
     }
     m_ItemWindow.Update();
     if (m_pLetterWindow != NULL) {
         DragIconControl* letterControl = &m_pLetterWindow->m_Control;
         if (isBusy) {
-            letterControl->m_Flags |= ButtonActionControl::DISABLED;
+            letterControl->SetFlags(ButtonActionControl::DISABLED, true);
         } else {
             const bool isDisabled = m_IsOut || control->IsSelectOkDone() || control->IsSelectOkOngoing() ||
                                     m_ItemWindow.m_Control.m_IsDragging;
             if (isDisabled) {
-                letterControl->m_Flags |= ButtonActionControl::DISABLED;
+                letterControl->SetFlags(ButtonActionControl::DISABLED, true);
             } else {
-                letterControl->m_Flags &= ~ButtonActionControl::DISABLED;
+                letterControl->SetFlags(ButtonActionControl::DISABLED, false);
             }
         }
         m_pLetterWindow->Update();

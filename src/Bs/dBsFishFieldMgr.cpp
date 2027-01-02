@@ -1,4 +1,5 @@
 #include "Bs/dBsFishFieldMgr.h"
+#include "math/dAngle16.h"
 #include "ssys/ma/dVec3.h"
 #include "Ac/dAcPlayer.h"
 #include "Player/dPlayerApi.h"
@@ -124,7 +125,7 @@ inline void MakeCurvedMatrix(nn::math::MTX34* matrix, const ssys::ma::Vec3& posi
     ssys::ma::Vec3 curved;
     const s16 angle = GetWorldCurvePositionFromCamera(&curved, position).value;
     *matrix = nn::math::MTX34(1.0f, 0.0f, 0.0f, curved.x, 0.0f, 1.0f, 0.0f, curved.y, 0.0f, 0.0f, 1.0f, curved.z);
-    ssys::ma::RotateX(matrix, math::Angle16::Make(static_cast<u16>(angle)));
+    ssys::ma::RotateX(matrix, math::Angle16(static_cast<u16>(angle)));
 }
 
 // the net state shared with netgame (only the first MAX_ENTRY)
@@ -658,8 +659,8 @@ void BsFishFieldMgr::SpawnJellyfish()
         m_JellyfishPos = *player;
         const u32 angle = GetRandom(0x10000);
         const f32 distance = GetRandomF(160.0f) + 160.0f;
-        m_JellyfishPos.x += distance * nn::math::SinIdx(angle);
-        m_JellyfishPos.z += distance * nn::math::CosIdx(angle);
+        m_JellyfishPos.x += distance * math::SinIdx(angle);
+        m_JellyfishPos.z += distance * math::CosIdx(angle);
         if (!IsDiveArea(&m_JellyfishPos)) {
             continue;
         }
@@ -871,7 +872,6 @@ void BsFishFieldMgr::UpdateWaterItems()
 void BsFishFieldMgr::MoveWaterItem(u32 index)
 {
     math::Angle16 playerAngle;
-    playerAngle.value = 0;
     ssys::ma::Vec3 player;
     if (!PlayerGetPositionAndAngle(&player, &playerAngle, netgame::PLAYER_NO_MY_NO, true)) {
         return;
@@ -882,18 +882,18 @@ void BsFishFieldMgr::MoveWaterItem(u32 index)
     if (NEAR_DISTANCE_SQ > dx * dx + dz * dz) {
         // (the player is near: a movement away from them, turned along the flow of the water)
         if (water.moveFrames == 0) {
-            const s16 angle = static_cast<s16>(math::Angle16::Atan2(dx, dz).value + (GetRandom(0x4000) - 0x2000));
+            const s16 angle = static_cast<s16>(math::Angle16::Atan2(dx, dz) + (GetRandom(0x4000) - 0x2000));
             ssys::ma::Vec3 direction(0.0f, 0.0f, 1.0f);
-            ssys::ma::RotateY(&direction, math::Angle16::Make(static_cast<u16>(angle)));
+            ssys::ma::RotateY(&direction, math::Angle16(static_cast<u16>(angle)));
             ssys::ma::Vec3 flow(0.0f, 0.0f, 1.0f);
             const s16 flowAngle = static_cast<s16>(GetAttribute95E83FAt(water.pos, FIELD_NAME_CURRENT) << 13);
-            ssys::ma::RotateY(&flow, math::Angle16::Make(static_cast<u16>(flowAngle)));
+            ssys::ma::RotateY(&flow, math::Angle16(static_cast<u16>(flowAngle)));
             if (!(flow.x * direction.x + flow.z * direction.z > 0.0f)) {
-                ssys::ma::RotateY(&flow, math::Angle16::Make(static_cast<u16>(-0x4000)));
+                ssys::ma::RotateY(&flow, math::Angle16(static_cast<u16>(-0x4000)));
                 if (flow.x * direction.x + flow.z * direction.z < 0.0f) {
-                    ssys::ma::RotateY(&direction, math::Angle16::Make(static_cast<u16>(flowAngle - angle + 0x4000)));
+                    ssys::ma::RotateY(&direction, math::Angle16(static_cast<u16>(flowAngle - angle + 0x4000)));
                 } else {
-                    ssys::ma::RotateY(&direction, math::Angle16::Make(static_cast<u16>(flowAngle - angle - 0x4000)));
+                    ssys::ma::RotateY(&direction, math::Angle16(static_cast<u16>(flowAngle - angle - 0x4000)));
                 }
             }
             const FishParam& param = g_FishParams[water.fishId];
@@ -1144,7 +1144,7 @@ void BsFishFieldMgr::SetupJellyfish()
                                    sead::Heap::HEAP_DIRECTION_FORWARD, false);
     void* model = m_JellyfishResource.GetGraphicsFile().GetModels(0);
     m_JellyfishModel.Create(nw::gfx::res::ResSceneObject(model), &m_JellyfishAlloc, &m_JellyfishAlloc, 0, true, 1);
-    void* anim = m_JellyfishResource.GetGraphicsFile().ptr()->skeletalAnims.GetData("swim");
+    void* anim = m_JellyfishResource.GetGraphicsFile().ptr()->skeletalAnims.dic.GetData("swim");
     m_JellyfishAnim.Build(&m_JellyfishModel, nw::anim::res::ResAnim(anim), &m_JellyfishAlloc, 0);
     m_JellyfishModel.SetSkeletalAnim(&m_JellyfishAnim);
     m_JellyfishAnim.SetPlayMode(g3d::FrameController::PLAY_MODE_LOOP);
@@ -1272,12 +1272,11 @@ bool BsFishFieldMgr::GetWaterItemUnit(s32* unitX, s32* unitZ, u32 index)
     if (index >= WATER_ITEM_MAX) {
         return false;
     }
-    const WaterItem& water = m_WaterItems[index];
-    if (water.state == WaterItem::STATE_NONE) {
+    if (m_WaterItems[index].state == WaterItem::STATE_NONE) {
         return false;
     }
-    *unitX = water.unitX;
-    *unitZ = water.unitZ;
+    *unitX = m_WaterItems[index].unitX;
+    *unitZ = m_WaterItems[index].unitZ;
     return true;
 }
 
@@ -1568,7 +1567,8 @@ oml::framework::Result BsFishFieldMgr::Finalize()
         m_ShadowResources[i].Unload();
     }
     m_NormalShadowBank.FinalizeBank();
-    m_FilletShadowBank.FinalizeBank();
+    FilletShadowBank& filletShadowBank = m_FilletShadowBank;
+    filletShadowBank.FinalizeBank();
     m_JellyfishAnim.Finalize();
     m_JellyfishModel.Finalize();
     m_JellyfishAlloc.DestroyHeap();

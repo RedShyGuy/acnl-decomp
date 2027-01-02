@@ -256,7 +256,8 @@ f32 AcFishFieldBase::GetShadowLength(u8 size)
 // 0x0027DF1C slot 0xB8
 bool AcFishFieldBase::LoadFile(const char* /* path */)
 {
-    m_pResourceLoader = BsFishFieldMgr::s_pInstance->GetShadowResource(g_FishParams[m_FishId].shadowResource);
+    BsFishFieldMgr* mgr = BsFishFieldMgr::s_pInstance;
+    m_pResourceLoader = mgr->GetShadowResource(g_FishParams[m_FishId].shadowResource);
     return true;
 }
 

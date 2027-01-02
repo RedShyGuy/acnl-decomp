@@ -28,7 +28,7 @@ struct ResMeshData
     u32 revision;                  // 0x08
     ut::Offset name;               // 0x0C
     s32 userDataCount;             // 0x10
-    ut::Offset userDataDic;        // 0x14
+    ut::DicOffset userDataDic;       // 0x14
     s32 shapeIndex;                // 0x18
     s32 materialIndex;             // 0x1C
     ut::Offset owner;              // 0x20 the ResModelData (of a copy: the model it belongs to)

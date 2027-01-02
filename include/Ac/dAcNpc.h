@@ -9,7 +9,7 @@
 #include "Npc/dNpcAction.h"
 #include "Npc/dNpcHeadCtrl.h"
 #include "Npc/dNpcNetPacketMgr.h"
-#include "Other/dBitFlag40.h"
+#include "Other/dBitFlag.h"
 #include "Other/dEmoticonAction.h"
 #include "Other/dFootMark.h"
 #include "Other/dObjcBody.h"
@@ -103,7 +103,7 @@ public:
         AnimData steps[4];     // 0x08 (the last one: NpcAction states 25/26)
     };
 
-    // m_Flags (bits of BitFlag40; the meanings of most bits are unknown)
+    // m_Flags (bits of BitFlag<40>; the meanings of most bits are unknown)
     enum FlagBit
     {
         FLAG_DRAW = 0,              // the model is drawn
@@ -253,7 +253,7 @@ public:
     void AddHandle(AcNpcHandle* handle); // 0x00578514
     void RemoveHandle(AcNpcHandle* handle); // 0x00578B00
     // the NPC is turned to target within *threshold (*angle: the angle to target)
-    bool IsFacing(s16* angle, const ssys::ma::Vec3* target, const s16* threshold); // 0x00578AA8
+    bool IsFacing(math::Angle16* angle, const ssys::ma::Vec3* target, const math::Angle16& threshold); // 0x00578AA8
     // the NPC gets the default talks of demo (with the own player if the game controls the NPC or vf_0x70 agrees)
     bool OrderTalk(); // 0x00578B3C
     bool OrderTalk1(); // 0x00579588
@@ -319,10 +319,10 @@ public:
     bool Func7533C4(); // 0x007533C4
     bool Func7536D8(); // 0x007536D8
 
-    // the bits of the flags (inline; the calls of BitFlag40 are out of line)
-    bool IsFlag(u32 bit) const { return (m_Flags.m_Bits[bit >> 3] >> (bit & 7)) & 1; }
-    void OnFlag(u32 bit) { m_Flags.m_Bits[bit >> 3] |= 1 << (bit & 7); }
-    void OffFlag(u32 bit) { m_Flags.m_Bits[bit >> 3] &= ~(1 << (bit & 7)); }
+    // the bits of the flags (inline; the calls of BitFlag<40> are out of line)
+    bool IsFlag(u32 bit) const { return m_Flags.Test(bit); }
+    void OnFlag(u32 bit) { m_Flags.On(bit); }
+    void OffFlag(u32 bit) { m_Flags.Clear(bit); }
 
     HumanModel* m_pModel;                  // 0x068 (the model of the NPC; SeaDemoCtrl plays its animations)
     HumanModel::RootCtrl* m_pRootCtrl;     // 0x06C of the NpcModelBase (vf_0xF4); its translation moves the cylinder
@@ -389,7 +389,7 @@ public:
     u16 m_EmoticonKind;                    // 0xB00 (the low byte: 1 selects the second table of 0x2F95C0)
     u16 m_Emoticon;                        // 0xB02 the emoticon of the player that the NPC answers
     u16 m_EmoticonCount;                   // 0xB04 (3)
-    BitFlag40 m_Flags;                     // 0xB06 FlagBit
+    BitFlag<40> m_Flags;                   // 0xB06 FlagBit
     u8 _B0B;
 };
 ASSERT_OFFSET(AcNpc, m_Action, 0x78);

@@ -615,8 +615,7 @@ void BsMenuMain::State_RequestSaveDemo()
 void BsMenuMain::Trans_RequestSaveDemo()
 {
     m_SaveRetries = SAVE_RETRIES;
-    BsMenuMgr* mgr = BsMenuMgr::s_pInstance;
-    if (mgr->m_pBsMenuReaction != NULL || mgr->m_pBsMenuChat != NULL) {
+    if (BsMenuMgr::s_pInstance->m_pBsMenuReaction != NULL || BsMenuMgr::s_pInstance->m_pBsMenuChat != NULL) {
         m_IsBgChangeWanted = true;
     }
 }

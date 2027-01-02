@@ -23,8 +23,7 @@ void audio::bgm::StageOpusOffice::Leave(stage::Name)
 // 0x00587428
 void audio::bgm::StageOpusOffice::OnStart()
 {
-    RequestMgr::Times times(0, -1, 0);
-    GetRequestMgr()->Request(KIND_SHOP, STRM_BGM_IND_OFFICE, 20, times);
+    GetRequestMgr()->Request(KIND_SHOP, STRM_BGM_IND_OFFICE, 20, 0);
 }
 
 // 0x00587460

@@ -117,7 +117,7 @@ ASSERT_OFFSET(SeaDemoCtrl, m_FloatRate, 0xA0);
 ASSERT_SIZE(SeaDemoCtrl, 0xCC);
 
 // (game globals of other files, meaning unknown)
-extern s16 g_Unknown9547E2;
+extern math::Angle16 g_Unknown9547E2;
 extern const f32 g_Unknown8816A4;
 
 // (CRO imports of ModuleOutdoor: functions of the boat AcStrcBoat, names after the thunk addresses)

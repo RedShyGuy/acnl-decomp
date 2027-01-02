@@ -86,9 +86,7 @@ nn::pia::local::LocalCreateNetworkJob::LocalCreateNetworkJob() : m_pCallContext(
 // 0x0041AF80 (deleting dtor)
 nn::pia::local::LocalCreateNetworkJob::~LocalCreateNetworkJob()
 {
-    if (m_pBackgroundCallContext != NULL) {
-        common::DeleteObject(m_pBackgroundCallContext);
-    }
+    common::DeleteObject(m_pBackgroundCallContext);
 }
 
 } // namespace local

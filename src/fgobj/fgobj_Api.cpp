@@ -27,6 +27,7 @@
 #include "field/dField.h"
 #include "ftr/dFtrApi.h"
 #include "Item/item_Api.h"
+#include "math/dAngle16.h"
 #include "netgame/netgame_Api.h"
 #include "nn/math/math_Api.h"
 #include "Npc/dNpcNetShareInfo.h"
@@ -251,7 +252,6 @@ bool PlaceStump(const SvFgName& item, s32 x, s32 z, netgame::PlayerNo player, bo
         return false;
     }
     math::Angle16 angle;
-    angle.value = 0;
     GetAngleFromPlayer(&angle, item, x, z, player);
     ObjectStump* stump;
     if (isBush) {
@@ -357,7 +357,6 @@ bool PlaceCoinStone(const SvFgName& item, s32 x, s32 z)
         return false;
     }
     math::Angle16 angle;
-    angle.value = 0;
     GetAngleFromPlayer(&angle, item, x, z, netgame::GetMyPlayerNo());
     ObjectCoinStone* stone = NewObject<ObjectCoinStone>(s_SmallHeaps, SMALL_HEAP_NUM);
     if (stone != NULL) {
@@ -563,7 +562,7 @@ const void* GetFgSkeletalAnim(const char* name, u8 animKind)
         formatter.append("%s_t_%s").append(name).append(ObjectSwing::s_AnimationSuffixes[animKind]).flush();
     }
     const char* cstr = path.getCString();
-    return s_pProc->m_AnimLoader.m_GraphicsFile.ptr()->skeletalAnims.GetData(cstr);
+    return s_pProc->m_AnimLoader.m_GraphicsFile.ptr()->skeletalAnims.dic.GetData(cstr);
 }
 
 // 0x0059C2B0 (name is ours)
@@ -621,19 +620,19 @@ bool UpdateWobble(s16* x, s16* y, s16* z)
         swing = frame * 0x555;
         turn = ((frame * 0x1555) << 1) & 0xFFFF;
     }
-    const f32 amplitude = nn::math::SinIdx(static_cast<u16>(swing)) * static_cast<f32>(s_Unk94FE64);
-    *z = static_cast<s16>(amplitude * nn::math::CosIdx(static_cast<u16>(turn)));
+    const f32 amplitude = math::SinIdx(static_cast<u16>(swing)) * static_cast<f32>(s_Unk94FE64);
+    *z = static_cast<s16>(amplitude * math::CosIdx(static_cast<u16>(turn)));
     if (s_Unk94FE60) {
         if (frame <= 4) {
-            s_Unk94FE7C = nn::math::SinIdx(static_cast<u16>((frame << 29) >> 16)) * (s_Unk94FE78 * 0.5f);
+            s_Unk94FE7C = math::SinIdx(static_cast<u16>((frame << 29) >> 16)) * (s_Unk94FE78 * 0.5f);
         } else {
-            s_Unk94FE7C = nn::math::SinIdx(static_cast<u16>(((frame << 28) + 0xC0000000) >> 16)) * s_Unk94FE78;
+            s_Unk94FE7C = math::SinIdx(static_cast<u16>(((frame << 28) + 0xC0000000) >> 16)) * s_Unk94FE78;
         }
     } else {
         if (frame <= 6) {
-            s_Unk94FE7C = nn::math::SinIdx(static_cast<u16>(frame * 0x1555)) * (s_Unk94FE78 * 0.5f);
+            s_Unk94FE7C = math::SinIdx(static_cast<u16>(frame * 0x1555)) * (s_Unk94FE78 * 0.5f);
         } else {
-            s_Unk94FE7C = nn::math::SinIdx(static_cast<u16>((frame - 6) * 0x1555)) * s_Unk94FE78;
+            s_Unk94FE7C = math::SinIdx(static_cast<u16>((frame - 6) * 0x1555)) * s_Unk94FE78;
         }
     }
     *x = 0;

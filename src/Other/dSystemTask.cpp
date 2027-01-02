@@ -112,7 +112,7 @@ void SystemTask::calc()
         }
         oml::framework::ProcessManager::Get()->Update();
         // (armlink removed a call on compass::Mgr::s_pInstance)
-        ssys::ma::LoadSplitMgr::Wake();
+        ssys::ma::LoadSplit::WakeThread();
         netgame::NetGameMgr::s_pInstance->Update();
         Func6CFC20(g_pUnknown94F4C8);
         applet::ErrEulaMgr::Calc();

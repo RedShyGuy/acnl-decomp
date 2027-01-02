@@ -4,8 +4,10 @@
 #include "nn/math/math_ARMv6.h"
 #include "nn/math/math_MTX34.h"
 #include "nw/anim/res/anim_ResAnimGroupMember.h"
+#include "nw/gfx/gfx_AnimGroup.h"
 #include "nw/gfx/gfx_GfxObject.h"
 #include "nw/gfx/gfx_IMaterialActivator.h"
+#include "nw/gfx/gfx_Material.h"
 #include "nw/gfx/gfx_NodeCallback.h"
 #include "nw/gfx/gfx_TransformNode.h"
 #include "nw/gfx/res/gfx_ResMesh.h"
@@ -16,10 +18,8 @@
 
 namespace nw {
 namespace gfx {
-class AnimGroup;
 class IMaterialActivator;
 class ISceneVisitor;
-class Material;
 
 // RTTI N2nw3gfx5ModelE @ 0x008D07E4
 // vtable 0x00902A1C (vptr 0x00902A24), offset_to_top 0, 11 entries
@@ -49,7 +49,31 @@ public:
     typedef NodeCallbackList<Model> RenderCallbackList;
 
     Model(os::IAllocator* pAllocator, res::ResModel resource, const Description& description); // (inline)
-    virtual ~Model(); // 0x004AC958 slot 0x00 | nintendogs:bytes
+    // 0x004AC94C (deleting dtor)
+    virtual ~Model() // 0x004AC958 slot 0x00 | nintendogs:bytes
+    {
+        if (m_SharingFlags & SHARING_MESH_NODE_VISIBILITIES) {
+            // the visibilities belong to the other model
+            m_MeshNodeVisibilities.m_pBegin = NULL;
+            m_MeshNodeVisibilities.m_pEnd = NULL;
+            m_MeshNodeVisibilities.m_Capacity &= ut::MoveArray<res::ResMeshNodeVisibilityData>::KIND_MASK;
+        }
+        DestroyResMeshes(GetAllocator(), m_ResMeshes);
+        SafeDestroy(m_pPreRenderCallbacks);
+        SafeDestroy(m_pPostRenderCallbacks);
+        if (!(m_SharingFlags & SHARING_MATERIALS)) {
+            for (Material** ppMaterial = m_Materials.begin(); ppMaterial != m_Materials.end(); ++ppMaterial) {
+                if (*ppMaterial != NULL) {
+                    (*ppMaterial)->~Material();
+                    (*ppMaterial)->GetAllocator()->Free(*ppMaterial);
+                    *ppMaterial = NULL;
+                }
+            }
+            m_Materials.clear();
+        }
+        SafeDestroy(m_pMaterialAnimGroup);
+        SafeDestroy(m_pVisibilityAnimGroup);
+    }
 
     virtual const TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x0073C82C slot 0x08
     virtual void Accept(ISceneVisitor* pVisitor); // 0x004AC53C slot 0x10 | nintendogs:bytes

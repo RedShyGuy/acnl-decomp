@@ -203,9 +203,7 @@ nn::pia::local::LocalDestroyNetworkJob::LocalDestroyNetworkJob() : m_pCallContex
 // 0x0041E474 (deleting dtor)
 nn::pia::local::LocalDestroyNetworkJob::~LocalDestroyNetworkJob()
 {
-    if (m_pBackgroundCallContext != NULL) {
-        common::DeleteObject(m_pBackgroundCallContext);
-    }
+    common::DeleteObject(m_pBackgroundCallContext);
 }
 
 } // namespace local

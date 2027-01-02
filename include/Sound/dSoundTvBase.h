@@ -77,37 +77,27 @@ public:
     void WriteVariable(s32 index, int varNo, s16 value)
     {
         nw::snd::SequenceSoundHandle sequence(&GetHandle(index));
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->WriteVariable(varNo, value);
-        }
+        sequence.WriteVariable(varNo, value);
     }
     void ReadVariable(s32 index, int varNo, s16* value)
     {
         nw::snd::SequenceSoundHandle sequence(&GetHandle(index));
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->ReadVariable(varNo, value);
-        }
+        sequence.ReadVariable(varNo, value);
     }
     void SetTrackVolume(s32 index, u32 tracks, f32 volume)
     {
         nw::snd::SequenceSoundHandle sequence(&GetHandle(index));
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->SetTrackVolume(tracks, volume);
-        }
+        sequence.SetTrackVolume(tracks, volume);
     }
     void SetTrackMute(s32 index, u32 tracks, bool isMute)
     {
         nw::snd::SequenceSoundHandle sequence(&GetHandle(index));
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->SetTrackMute(tracks, isMute);
-        }
+        sequence.SetTrackMute(tracks, isMute);
     }
     void SetTrackSilence(s32 index, u32 tracks, bool isSilence, int frames)
     {
         nw::snd::SequenceSoundHandle sequence(&GetHandle(index));
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->SetTrackSilence(tracks, isSilence, frames);
-        }
+        sequence.SetTrackSilence(tracks, isSilence, frames);
     }
 
     // (static initializer 0x0078505C)

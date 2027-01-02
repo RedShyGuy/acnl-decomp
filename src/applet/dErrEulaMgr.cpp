@@ -30,9 +30,6 @@ bool ErrEulaMgr::IsUnknownFADSet()
 // 0x005CF1AC (name is ours)
 bool ErrEulaMgr::IsInputBlocked()
 {
-    if (s_pInstance->m_Unknown0x10 != 0) {
-        return false;
-    }
-    return s_pInstance->m_UnknownFAC != 0;
+    return s_pInstance->m_Unknown0x10 == 0 && s_pInstance->m_UnknownFAC != 0;
 }
 } // namespace applet

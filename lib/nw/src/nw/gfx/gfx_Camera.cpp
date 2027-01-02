@@ -335,9 +335,7 @@ void nw::gfx::Camera::GetMemorySizeInternal(os::MemorySizeCalculator* pSize, res
 void nw::gfx::Camera::Accept(ISceneVisitor* pVisitor)
 {
     pVisitor->VisitCamera(this);
-    for (SceneNode** ppChild = m_Children.begin(); ppChild != m_Children.end(); ++ppChild) {
-        (*ppChild)->Accept(pVisitor);
-    }
+    AcceptChildren(pVisitor);
 }
 
 // 0x004AE198 | nintendogs:callseq [tier A]

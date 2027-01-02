@@ -8,13 +8,13 @@ namespace lyt {
 // 0x004B56A0 | nintendogs:bytes [tier A]
 nw::lyt::GroupContainer::~GroupContainer()
 {
-    for (GroupList::iterator it = m_GroupList.begin(); it != m_GroupList.end();) {
+    GroupList& groupList = m_GroupList;
+    for (GroupList::iterator it = groupList.begin(); it != groupList.end();) {
         GroupList::iterator currIt = it;
         ++it;
-        m_GroupList.erase(currIt);
-        Group* pGroup = GroupList::GetPointerFromNode(currIt.GetNode());
-        if (!pGroup->IsUserAllocated()) {
-            Layout::DeleteObj(pGroup);
+        groupList.erase(currIt);
+        if (!currIt->IsUserAllocated()) {
+            Layout::DeleteObj(&*currIt);
         }
     }
 }
@@ -29,9 +29,8 @@ void nw::lyt::GroupContainer::AppendGroup(Group* pGroup)
 Group* nw::lyt::GroupContainer::FindGroupByName(const char* findName)
 {
     for (GroupList::iterator it = m_GroupList.begin(); it != m_GroupList.end(); ++it) {
-        Group* pGroup = GroupList::GetPointerFromNode(it.GetNode());
-        if (internal::EqualsResName(pGroup->GetName(), findName)) {
-            return pGroup;
+        if (internal::EqualsResName(it->GetName(), findName)) {
+            return &*it;
         }
     }
     return NULL;

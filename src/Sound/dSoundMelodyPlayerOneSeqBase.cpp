@@ -36,10 +36,10 @@ void SoundMelodyPlayerOneSeqBase::Start(u32 soundId, const u8* notes)
     if (!SoundDataLoadMgr::s_pInstance->IsLoaded(soundId)) {
         return;
     }
-    if (notes != NULL) {
-        m_pNotes = notes;
-    } else {
+    if (notes == NULL) {
         m_pNotes = SoundMgr::s_pInstance->m_MelodyMgr.m_Melody.notes;
+    } else {
+        m_pNotes = notes;
     }
     m_SoundId = soundId;
     Setup();
@@ -63,9 +63,7 @@ void SoundMelodyPlayerOneSeqBase::Setup()
         } else {
             value = SoundMelodyPlayerBase::GetPitch(0, note);
         }
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->WriteVariable(i, value);
-        }
+        sequence.WriteVariable(i, value);
     }
 }
 

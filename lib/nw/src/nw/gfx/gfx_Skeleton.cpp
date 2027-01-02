@@ -15,19 +15,5 @@ void nw::gfx::Skeleton::CreateCallbacks(os::IAllocator* pAllocator, int maxCallb
     m_pPostCalculateCallbacks = CallbackList::Create(pAllocator, isFixedSizeMemory, maxCallbacks);
 }
 
-// 0x004B0944 slot 0x00 | nintendogs:bytes
-// 0x004B0938 (deleting dtor)
-nw::gfx::Skeleton::~Skeleton()
-{
-    if (m_pPreCalculateCallbacks != NULL) {
-        m_pPreCalculateCallbacks->Destroy();
-        m_pPreCalculateCallbacks = NULL;
-    }
-    if (m_pPostCalculateCallbacks != NULL) {
-        m_pPostCalculateCallbacks->Destroy();
-        m_pPostCalculateCallbacks = NULL;
-    }
-}
-
 } // namespace gfx
 } // namespace nw

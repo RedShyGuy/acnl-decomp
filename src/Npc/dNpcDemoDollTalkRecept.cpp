@@ -60,9 +60,9 @@ inline void PlayWait(AcNpc* npc)
     npc->m_Action.RequestState0(0, g_Unknown8816A4);
 }
 
-inline void TurnTo(AcNpc* npc, s16 angle)
+inline void TurnTo(AcNpc* npc, const math::Angle16& angle)
 {
-    npc->m_Action.RequestState4(0, &angle, &g_Unknown9547E2, 0, g_Unknown8816A4);
+    npc->m_Action.RequestState4(0, angle, g_Unknown9547E2, 0, g_Unknown8816A4);
 }
 
 inline void SetHandState(const NpcDemoDollTalkRecept::ItemEvent* event, AcNpc* npc, u8 state)
@@ -221,7 +221,7 @@ s32 NpcDemoDollTalkRecept::RunCommands(const CommandRange* range, const Command*
             case 0: {
                 ssys::ma::Vec3 position;
                 FdInfo::ToCenterWorldWithUnitHeight(&position, place.x, place.z);
-                npc->m_Action.RequestState1(0, &position, &g_Unknown9547DC, 0, NpcAction::ARRIVE_DISTANCES[0]);
+                npc->m_Action.RequestState1(0, &position, g_Unknown9547DC, 0, NpcAction::ARRIVE_DISTANCES[0]);
                 NextEventState();
                 return result;
             }
@@ -292,7 +292,7 @@ s32 NpcDemoDollTalkRecept::RunCommands(const CommandRange* range, const Command*
             }
             switch (GetEventState()) {
             case 0:
-                TurnTo(npc, npc->GetAngleTo(target).value);
+                TurnTo(npc, npc->GetAngleTo(target));
                 NextEventState();
                 return result;
             case 1:
@@ -770,10 +770,10 @@ void* NpcDemoDollTalkRecept::operator new(size_t size, sead::Heap* heap)
 // 0x0032FE98 (name is ours)
 void DemoDollSetNpcCafeHold::SetArmAnim(HumanModel* model)
 {
-    if (model->m_AnimIds[HumanModel::ANIM_SLOT_BODY] == HumanAnimName::NPC_CAFE_DRINK_1) {
-        model->StopAnim(HumanModel::ANIM_SLOT_ARMS, 0.0f);
-    } else {
+    if (model->m_AnimIds[HumanModel::ANIM_SLOT_BODY] != HumanAnimName::NPC_CAFE_DRINK_1) {
         model->PlayArmAnim(HumanAnimName::NPC_CAFE_HOLD_1, true, false, 0.0f);
+    } else {
+        model->StopAnim(HumanModel::ANIM_SLOT_ARMS, 0.0f);
     }
 }
 

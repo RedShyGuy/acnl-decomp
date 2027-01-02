@@ -1,4 +1,5 @@
 #include "Ac/dAcInsectFieldStraight.h"
+#include "math/dAngle16.h"
 #include "ssys/ma/dVec3.h"
 #include "Bs/dBsInsectFieldMgrExtern.h"
 #include "Player/dPlayerApi.h"
@@ -66,7 +67,7 @@ bool AcInsectFieldStraight::GetAwayAngle(math::Angle16* angle, f32 radius)
             angle->value = GetRandom(0x10000);
             return true;
         }
-        angle->value = math::Angle16::Atan2(sumX, sumZ).value - 0x8000;
+        angle->value = math::Angle16::Atan2(sumX, sumZ) - 0x8000;
     } else {
         const ssys::ma::Vec3* player = PlayerGetActorPosition(4, true);
         if (player == NULL) {
@@ -85,7 +86,7 @@ bool AcInsectFieldStraight::GetAwayAngle(math::Angle16* angle, f32 radius)
     }
     const s16 turn = static_cast<s16>(
         (static_cast<s32>(m_TurnTime * FRAMES_PER_SECOND) - (m_BlockedFrameLimit - m_BlockedFrames)) * (2 * ANGLE16_PER_DEGREE));
-    if (nn::math::CosIdx(angle->value) > 0.0f) {
+    if (math::CosIdx(angle->value) > 0.0f) {
         angle->value -= turn;
     } else {
         angle->value += turn;

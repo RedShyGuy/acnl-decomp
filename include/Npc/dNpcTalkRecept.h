@@ -4,7 +4,7 @@
 #include <string.h>
 #include "Bs/dBsHandItem.h"
 #include "netgame/netgame_Api.h"
-#include "Other/dBitFlag19.h"
+#include "Other/dBitFlag.h"
 #include "Other/dSeadParticleHandle.h"
 #include "script/dIFlowRecept.h"
 #include "script/dITalkRecept.h"
@@ -118,7 +118,7 @@ public:
     // after an error; true: the game goes back to the load
     virtual bool vf_0x13C(); // 0x00238720 slot 0x13C | virtual slot, introduced by NpcTalkRecept
 
-    // m_Flags (bits of BitFlag19; the meanings of most bits are unknown)
+    // m_Flags (bits of BitFlag<19>; the meanings of most bits are unknown)
     enum FlagBit
     {
         FLAG_FACE_TALK = 0,   // the face of the NPC talks in this frame (AcNpc::Calc)
@@ -252,8 +252,8 @@ public:
         bool m_IsStartWaiting;                  // 0x0C m_pStartCheck has returned false
         u8 m_State;                             // 0x0D State
         u8 m_NextState;                         // 0x0E State (STATE_NONE: none)
-        s16 m_Angle;                            // 0x10 the angle the NPC turns to
-        s16 m_TurnStep;                         // 0x12
+        math::Angle16 m_Angle;                  // 0x10 the angle the NPC turns to
+        math::Angle16 m_TurnStep;               // 0x12
         bool m_IsCameraKept;                    // 0x14 the camera and the music do not change at the begin
         bool m_IsCameraKeptAtEnd;               // 0x15 the camera does not change at the end
         bool m_Unknown16;                       // 0x16
@@ -755,7 +755,7 @@ public:
     s32 m_BellsDiff;                            // 0x21C the bells the player gets or pays
     u16 m_BellsTiming;                          // 0x220 BellsTiming
     u8 m_FlowFlags[2];                          // 0x222 (bits; the flow events 68/69 and the branch 148)
-    BitFlag19 m_Flags;                          // 0x224 FlagBit
+    BitFlag<19> m_Flags;                        // 0x224 FlagBit
     PartnerList m_Partners;                     // 0x228 (of the leader)
     NpcTalkRecept* m_pLeader;                   // 0x24C the NPC that leads the talk (NULL: no talk)
     NpcTalkRecept* m_pSpeaker;                  // 0x250 the NPC that speaks

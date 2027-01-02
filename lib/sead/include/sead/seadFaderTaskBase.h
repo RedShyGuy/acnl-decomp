@@ -36,6 +36,7 @@ public:
     };
 
     FaderTaskBase(const TaskConstructArg& arg, const char* name); // 0x00542A1C
+    // 0x00542C74 (deleting dtor)
     virtual ~FaderTaskBase(); // 0x00542C84 slot 0x00 | nintendogs:callseq
     // 0x00542C74 slot 0x04 (deleting dtor)
     virtual void pauseCalc(bool pause); // 0x005429B4 slot 0x10

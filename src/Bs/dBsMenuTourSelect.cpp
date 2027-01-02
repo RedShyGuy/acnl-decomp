@@ -141,9 +141,8 @@ void BsMenuTourSelect::InitializeAnimations()
 // 0x002B571C ボタン入場処理
 void BsMenuTourSelect::Trans_ButtonIn()
 {
-    ControlButtonBase& buttons = m_Button.m_Control;
-    buttons.StartIn();
-    buttons.SetButtonDisabled(Control2Button::BUTTON_RIGHT, true);
+    m_Button.m_Control.StartIn();
+    m_Button.m_Control.SetButtonDisabled(Control2Button::BUTTON_RIGHT, true);
 }
 
 // 0x002B5744 ウィンドウ入場
@@ -374,9 +373,9 @@ oml::framework::Result BsMenuTourSelect::Calc()
     const bool isListBusy = m_IsDecided || list->IsSelectOkDone() || list->IsSelectOkOngoing();
     ControlButtonBase* buttons = &m_Button.m_Control;
     if (isListBusy) {
-        buttons->m_Flags |= ButtonActionControl::DISABLED;
+        buttons->SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        buttons->m_Flags &= ~ButtonActionControl::DISABLED;
+        buttons->SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_Button.Update();
     const bool isBusy = m_IsDecided || buttons->IsSelectOkDone() || buttons->IsSelectOkOngoing();

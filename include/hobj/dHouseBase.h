@@ -12,7 +12,7 @@ namespace detail {
 // (inline; names are ours) the position of the material of the name in the model (-1: none)
 inline int GetMaterialIndex(const g3d::SkeletalModel& model, const char* name)
 {
-    return model.GetModel()->GetResModel().ptr()->materials.GetDic().GetIndex(name);
+    return model.GetModel()->GetResModel().ptr()->materials.dic.GetIndex(name);
 }
 
 // the material of the name of the model
@@ -20,7 +20,7 @@ inline nw::gfx::res::ResMaterialData* FindMaterialData(const g3d::SkeletalModel&
 {
     const nw::gfx::res::ResModelData* data = model.GetModel()->GetResModel().ptr();
     const int index = GetMaterialIndex(model, name);
-    return static_cast<nw::gfx::res::ResMaterialData*>(data->materials.GetData(index));
+    return static_cast<nw::gfx::res::ResMaterialData*>(data->materials.dic.GetData(index));
 }
 } // namespace detail
 

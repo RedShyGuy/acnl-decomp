@@ -181,8 +181,8 @@ void AcNpcSpResetsan::vf_0x124()
 {
     AcNpc::vf_0x124();
     if (!m_IsPlayerSelect) {
-        m_pRecept->m_Flags.m_Bits[0] &= ~(1 << NpcTalkRecept::FLAG_UNKNOWN_2);
-        m_pRecept->m_Flags.m_Bits[0] &= ~(1 << NpcTalkRecept::FLAG_UNKNOWN_1);
+        m_pRecept->m_Flags.Clear(NpcTalkRecept::FLAG_UNKNOWN_2);
+        m_pRecept->m_Flags.Clear(NpcTalkRecept::FLAG_UNKNOWN_1);
     }
 }
 
@@ -222,8 +222,8 @@ void AcNpcSpResetsan::Appear()
         }
         m_Flags.Set(FLAG_UNKNOWN_2, true);
         m_Flags.Set(FLAG_UNKNOWN_1, true);
-        m_pRecept->m_Flags.m_Bits[0] |= 1 << NpcTalkRecept::FLAG_UNKNOWN_2;
-        m_pRecept->m_Flags.m_Bits[0] |= 1 << NpcTalkRecept::FLAG_UNKNOWN_1;
+        m_pRecept->m_Flags.On(NpcTalkRecept::FLAG_UNKNOWN_2);
+        m_pRecept->m_Flags.On(NpcTalkRecept::FLAG_UNKNOWN_1);
         // (the original sets the jump name through m_pRecept here)
         m_Recept.LoadName();
         m_pRecept->SetJumpName();

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "decomp.h"
-#include "Other/dBitFlag3.h"
+#include "Other/dBitFlag.h"
 #include "netgame/netgame_Api.h"
 
 class DemoActor;
@@ -64,7 +64,7 @@ enum Flag
     FLAG_2 = 2, // MakeOrder9 does nothing
 };
 
-extern BitFlag3 s_Flags;
+extern BitFlag<3> s_Flags;
 extern u32 s_ActorId;        // the actor of the talk (talk partner if s_PartnerId is 0)
 extern u32 s_PartnerId;
 extern Order* s_pCurrentOrder;

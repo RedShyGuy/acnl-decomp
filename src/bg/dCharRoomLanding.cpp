@@ -35,7 +35,7 @@ const u8 ROOM_SIZE_SHIFTED = 3;
 // (inline) the position of a material in the materials of a model (-1: none)
 inline s32 GetMaterialIndex(const nw::gfx::res::ResModelData* model, const char* name)
 {
-    return model->materials.GetDic().GetIndex(name);
+    return model->materials.dic.GetIndex(name);
 }
 
 // (inline) the alpha of material index of a landing by the camera
@@ -88,7 +88,7 @@ void CharRoomLanding::Part::Initialize(const u32* direction, g3d::ResourceLoader
         matrix.m[2][2] = 1.0f;
         matrix.m[2][3] = m_Position.z;
         const u32 copy = *direction;
-        ssys::ma::RotateY(&matrix, math::Angle16::Make(static_cast<u16>(Func6F9090(&copy))));
+        ssys::ma::RotateY(&matrix, math::Angle16(static_cast<u16>(Func6F9090(&copy))));
         m_Model.SetMatrix(matrix);
         m_Model.Update();
     }
@@ -170,7 +170,8 @@ void CharRoomLanding::Initialize(g3d::ResourceLoader* room, g3d::ResourceLoader*
                 if (extra == NULL) {
                     continue;
                 }
-                const nw::gfx::res::ResTexture texture(extra->GetGraphicsFile().ptr()->textures.GetData("landing1"));
+                const nw::gfx::res::ResTexture texture(
+                    extra->GetGraphicsFile().ptr()->textures.dic.GetData("landing1"));
                 if (!texture.IsValid() || part.m_Model.GetModel() == NULL) {
                     continue;
                 }

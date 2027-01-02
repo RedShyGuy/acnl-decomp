@@ -25,7 +25,7 @@ void ChangeMenuWindow::SetupExtra(const InitArg& arg)
     desc.animNamePrefix = arg.name;
     m_Control.Initialize(desc);
     m_Control.SetCursor(false);
-    m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     m_Control.m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_CURSOR;
     const SvPlayer* player = SvGetCurrentPlayer();
     m_CanUseCensus = player != NULL && player->playerFlags.canUseCensusMenu;

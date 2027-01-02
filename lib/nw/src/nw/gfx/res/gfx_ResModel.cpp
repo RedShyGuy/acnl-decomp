@@ -62,19 +62,19 @@ u32 nw::gfx::res::ResModel::Setup(os::IAllocator* pAllocator, ResGraphicsFile gr
 // 0x004AA41C (name is ours)
 nw::gfx::res::ResMaterial nw::gfx::res::ResModel::GetMaterial(const char* name) const
 {
-    return ResMaterial(ptr()->materials.GetData(name));
+    return ResMaterial(ptr()->materials.dic.GetData(name));
 }
 
 // 0x004AA48C (name is ours)
 nw::gfx::res::ResMaterial nw::gfx::res::ResModel::GetMaterial(int index) const
 {
-    return ResMaterial(ptr()->materials.GetData(index));
+    return ResMaterial(ptr()->materials.dic.GetData(index));
 }
 
 // 0x0073C7B0 (name is ours)
 ResMaterial nw::gfx::res::ResModel::FindMaterial(const char* name) const
 {
-    return ResMaterial(ptr()->materials.GetData(name));
+    return ResMaterial(ptr()->materials.dic.GetData(name));
 }
 
 } // namespace res

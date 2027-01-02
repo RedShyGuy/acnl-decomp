@@ -338,7 +338,7 @@ void PlayerHeadBank::SetBoneMatrix(g3d::SkeletalModel* parent, u32 bone)
             nn::math::MTX34 worldMtx;
             worldMtx = *boneMtx;
             nn::math::MTX34 mtx(worldMtx);
-            ssys::ma::RotateZ(&mtx, math::Angle16::Make(static_cast<u16>(MII_BONE_ROTATE)));
+            ssys::ma::RotateZ(&mtx, math::Angle16(static_cast<u16>(MII_BONE_ROTATE)));
             mii.m_Model.SetMatrix(mtx);
         }
         return;

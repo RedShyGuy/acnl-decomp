@@ -844,7 +844,9 @@ void nn::pia::session::Mesh::SetSyncClockRequestInterval(s32 intervalMSec)
     if (!common::IsValidPointer(pTransport)) {
         return;
     }
-    SyncClockProtocol* pProtocol = pTransport->m_ProtocolManager.GetProtocol<SyncClockProtocol>(m_SyncClockProtocolId, transport::PROTOCOL_TYPE_SYNC_CLOCK);
+    transport::ProtocolId protocolId = m_SyncClockProtocolId;
+    SyncClockProtocol* pProtocol =
+        pTransport->m_ProtocolManager.GetProtocol<SyncClockProtocol>(protocolId, transport::PROTOCOL_TYPE_SYNC_CLOCK);
     if (common::IsValidPointer(pProtocol)) {
         pProtocol->m_RequestIntervalMSec = intervalMSec;
     }

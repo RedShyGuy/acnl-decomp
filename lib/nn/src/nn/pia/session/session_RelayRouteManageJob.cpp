@@ -211,18 +211,10 @@ nn::pia::session::RelayRouteManageJob::RelayRouteManageJob()
 // 0x0043A860 (deleting dtor)
 nn::pia::session::RelayRouteManageJob::~RelayRouteManageJob()
 {
-    if (m_pRttTable != NULL) {
-        common::DeleteArray(m_pRttTable);
-    }
-    if (m_pReportFormats != NULL) {
-        common::DeleteArray(m_pReportFormats);
-    }
-    if (m_pReportSequences != NULL) {
-        common::DeleteArray(m_pReportSequences);
-    }
-    if (m_pKickoutReasons != NULL) {
-        common::DeleteArray(m_pKickoutReasons);
-    }
+    common::DeleteArray(m_pRttTable);
+    common::DeleteArray(m_pReportFormats);
+    common::DeleteArray(m_pReportSequences);
+    common::DeleteArray(m_pKickoutReasons);
 }
 
 } // namespace session

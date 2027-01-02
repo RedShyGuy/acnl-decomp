@@ -276,7 +276,7 @@ enum CameraFieldRect
 };
 } // namespace
 
-// 0x001A17BC (name is ours)
+// 0x001A17C0 (name is ours)
 f32 CameraGame::ResetPerspectiveParam()
 {
     s_Param = s_DefaultParam;
@@ -413,7 +413,7 @@ void CameraGame::WallFader::InitSideWalls(const nn::math::VEC2* eye, const nn::m
     const nn::math::VEC2& normal0 = s_WallNormals[0];
     m_Walls[0].isFacing = normal0.x * (eye->x - first->x) + normal0.y * (eye->y - first->y) > 0.0f;
     m_Walls[0].frame = (ssys::ma::GetAngleDistance(static_cast<s16>(rotationY + 0x8000),
-                                                   math::Angle16::Atan2(normal0.x, normal0.y).value) >= 0x38E4 &&
+                                                   math::Angle16::Atan2(normal0.x, normal0.y)) >= 0x38E4 &&
                         m_Walls[0].isFacing)
                            ? 10
                            : 0;
@@ -422,7 +422,7 @@ void CameraGame::WallFader::InitSideWalls(const nn::math::VEC2* eye, const nn::m
     const nn::math::VEC2& normal2 = s_WallNormals[2];
     m_Walls[2].isFacing = normal2.x * (eye->x - second->x) + normal2.y * (eye->y - second->y) > 0.0f;
     m_Walls[2].frame = (ssys::ma::GetAngleDistance(static_cast<s16>(rotationY + 0x8000),
-                                                   math::Angle16::Atan2(normal2.x, normal2.y).value) >= 0x38E4 &&
+                                                   math::Angle16::Atan2(normal2.x, normal2.y)) >= 0x38E4 &&
                         m_Walls[2].isFacing)
                            ? 10
                            : 0;
@@ -438,7 +438,7 @@ void CameraGame::WallFader::Wall::Update(const nw::math::Frustum* frustum, const
     nw::math::AABB box(*boxMin, *boxMax);
     isInView = frustum->IntersectAABB(box);
     if (ssys::ma::GetAngleDistance(static_cast<s16>(rotationY + 0x8000),
-                                   math::Angle16::Atan2(normal->x, normal->y).value) >= 0x38E4) {
+                                   math::Angle16::Atan2(normal->x, normal->y)) >= 0x38E4) {
         isSideways = true;
         if (isFacing) {
             ssys::ma::Chase(&frame, 10, 1);
@@ -658,15 +658,15 @@ bool CameraGame::IsOutsideRoom(const Setting* setting, const ssys::ma::Vec3* pos
     f32 z = setting->offset.z;
     s16 rotationY = static_cast<s16>(setting->rotation[1]);
     if (rotationY != 0) {
-        f32 c = nn::math::CosIdx(static_cast<u16>(rotationY));
-        f32 s = nn::math::SinIdx(static_cast<u16>(rotationY));
+        f32 c = math::CosIdx(static_cast<u16>(rotationY));
+        f32 s = math::SinIdx(static_cast<u16>(rotationY));
         f32 rx = c * x + s * z;
         z = c * z - s * x;
         x = rx;
     }
-    f32 h = nn::math::CosIdx(setting->rotation[0]) * setting->distance;
-    f32 eyeX = position->x + x + h * nn::math::SinIdx(setting->rotation[1]);
-    f32 eyeZ = position->z + z + h * nn::math::CosIdx(setting->rotation[1]);
+    f32 h = math::CosIdx(setting->rotation[0]) * setting->distance;
+    f32 eyeX = position->x + x + h * math::SinIdx(setting->rotation[1]);
+    f32 eyeZ = position->z + z + h * math::CosIdx(setting->rotation[1]);
     if (eyeX >= m_RoomMax.x || eyeX <= m_RoomMin.x) {
         return true;
     }
@@ -854,8 +854,8 @@ void CameraGame::SetTarget(const Setting* setting)
     m_To.distance = setting->distance;
     s16 rotationY = static_cast<s16>(m_To.rotation[1]);
     if (rotationY != 0) {
-        f32 c = nn::math::CosIdx(static_cast<u16>(rotationY));
-        f32 s = nn::math::SinIdx(static_cast<u16>(rotationY));
+        f32 c = math::CosIdx(static_cast<u16>(rotationY));
+        f32 s = math::SinIdx(static_cast<u16>(rotationY));
         f32 x = m_To.offset.x;
         f32 z = m_To.offset.z;
         m_To.offset.x = c * x + s * z;
@@ -888,7 +888,9 @@ void CameraGame::CalcFollowSetting(const ssys::ma::Vec3* p, Setting* out, ssys::
         GetSetting(&far, m_pZoomSettings[1], rotation);
         a = &near;
         b = &far;
-        ssys::ma::RotateY(&d, math::Angle16::Make(static_cast<u16>(-(rotation != NULL ? *rotation : GetIndexAngle(m_RotationIndex)))));
+        ssys::ma::RotateY(&d,
+                          math::Angle16(static_cast<u16>(-(rotation != NULL ? *rotation
+                                                           : GetIndexAngle(m_RotationIndex)))));
     }
     f32 radius = std::fabs(d.z);
     d.z *= 1.5f;
@@ -903,8 +905,8 @@ void CameraGame::CalcFollowSetting(const ssys::ma::Vec3* p, Setting* out, ssys::
     out->rotation[1] += m_RotationOffset;
     m_FollowBase = *position;
     m_FollowRadius = radius * 0.5f;
-    position->x += nn::math::SinIdx(out->rotation[1]) * m_FollowRadius;
-    position->z += nn::math::CosIdx(out->rotation[1]) * m_FollowRadius;
+    position->x += math::SinIdx(out->rotation[1]) * m_FollowRadius;
+    position->z += math::CosIdx(out->rotation[1]) * m_FollowRadius;
 }
 
 // 0x001A35B0 (name is ours)
@@ -1159,8 +1161,8 @@ inline void TurnBack(CameraGame* camera, CameraBase::Setting* setting, ssys::ma:
 {
     camera->m_RotationOffset = static_cast<s16>(static_cast<f32>(camera->m_RotationOffset) * 0.8f);
     setting->rotation[1] = camera->m_RotationOffset + camera->m_FollowRotationY;
-    position->x = camera->m_FollowBase.x + nn::math::SinIdx(setting->rotation[1]) * camera->m_FollowRadius;
-    position->z = camera->m_FollowBase.z + nn::math::CosIdx(setting->rotation[1]) * camera->m_FollowRadius;
+    position->x = camera->m_FollowBase.x + math::SinIdx(setting->rotation[1]) * camera->m_FollowRadius;
+    position->z = camera->m_FollowBase.z + math::CosIdx(setting->rotation[1]) * camera->m_FollowRadius;
 }
 } // namespace
 
@@ -1283,11 +1285,11 @@ s16 CameraGame::CalcRotationOffset(const ssys::ma::Vec3* p)
     }
     s16 rotation = GetIndexAngle(m_RotationIndex);
     ssys::ma::Vec3 d(m_FocusTarget.x - p->x, m_FocusTarget.y - p->y, m_FocusTarget.z - p->z);
-    ssys::ma::RotateY(&d, math::Angle16::Make(static_cast<u16>(-rotation)));
+    ssys::ma::RotateY(&d, math::Angle16(static_cast<u16>(-rotation)));
     if (d.z >= 0.0f) {
-        m_FocusAngle = math::GetAngleY(p, &m_FocusTarget).value;
+        m_FocusAngle = math::GetAngleY(p, &m_FocusTarget);
     } else {
-        m_FocusAngle = math::GetAngleY(&m_FocusTarget, p).value;
+        m_FocusAngle = math::GetAngleY(&m_FocusTarget, p);
     }
     s16 angle = static_cast<s16>(m_FocusAngle - rotation);
     m_FocusAngle = angle;
@@ -1309,7 +1311,7 @@ f32 CameraGame::GetDistanceTo(const ssys::ma::Vec3* position)
     }
     ssys::ma::Vec3 d(position->x - player->x, position->y - (player->y + 32.0f), position->z - player->z);
     if (stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent())) {
-        ssys::ma::RotateY(&d, math::Angle16::Make(static_cast<u16>(-GetIndexAngle(m_RotationIndex))));
+        ssys::ma::RotateY(&d, math::Angle16(static_cast<u16>(-GetIndexAngle(m_RotationIndex))));
     }
     f32 z = d.z * 1.5f;
     return std::sqrt(d.x * d.x + d.y * d.y + z * z);
@@ -1387,7 +1389,7 @@ inline void BeginTurn(CameraGame* camera, f32 turnAngle)
 {
     ssys::ma::Vec3 p = camera->m_To.position;
     GetPlayerTarget(&p);
-    u16 angle = math::GetAngleY(&camera->m_FocusTarget, &p).value;
+    u16 angle = math::GetAngleY(&camera->m_FocusTarget, &p);
     s32 turn = static_cast<s32>(turnAngle * math::DEG_TO_ANGLE16);
     if (static_cast<s16>(angle - camera->m_Rotation[1]) >= 0) {
         angle = static_cast<u16>(angle - turn);
@@ -2120,8 +2122,8 @@ void CameraGame::PushFromRoomEdge(ssys::ma::Vec3* out, f32* value, bool isClampe
         }
     }
     u16 rotation = m_To.rotation[1];
-    out->x += d * nn::math::SinIdx(rotation);
-    out->z += d * nn::math::CosIdx(rotation);
+    out->x += d * math::SinIdx(rotation);
+    out->z += d * math::CosIdx(rotation);
 }
 
 // 0x001A69A0 (name is ours)
@@ -2594,7 +2596,7 @@ bool CameraGame::IsBeyondDepthRotated(const ssys::ma::Vec3* position, f32 size) 
     if (m_IsDepthTestOn) {
         ssys::ma::Vec3 d = *position - m_DepthLine;
         if (m_DepthRotation != 0) {
-            ssys::ma::RotateY(&d, math::Angle16::Make(static_cast<u16>(m_DepthRotation)));
+            ssys::ma::RotateY(&d, math::Angle16(static_cast<u16>(m_DepthRotation)));
         }
         if (d.z - size > s_DepthMargin) {
             return true;

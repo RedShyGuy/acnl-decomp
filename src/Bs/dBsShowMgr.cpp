@@ -246,13 +246,11 @@ void BsShowMgr::ShowInHand(const SvFgName* item, const ssys::ma::Vec3* position,
         return;
     }
     math::Angle16 angle;
-    angle.value = 0;
     ssys::ma::Vec3 showScale(1.0f, 1.0f, 1.0f);
     ssys::ma::Vec3 showPosition(position->x, position->y + 1.0f, position->z + 1.0f);
     if (stage::IsKind(stage::KIND_HOUSE_OR_GALLERY, stage::GetCurrent())) {
         ssys::ma::Vec3 playerPosition(0.0f, 0.0f, 0.0f);
         math::Angle16 playerAngle;
-        playerAngle.value = 0;
         if (PlayerGetPositionAndAngle(&playerPosition, &playerAngle, player, true)) {
             angle = playerAngle;
         }

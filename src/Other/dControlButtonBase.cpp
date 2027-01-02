@@ -254,8 +254,5 @@ bool ControlButtonBase::IsBusy() const
 // 0x0071FBC8
 u8 ControlButtonBase::GetDecidedIndex() const
 {
-    if (m_pCurrent != NULL && IsSelectOkDone()) {
-        return m_pCurrent->m_Index;
-    }
-    return 2;
+    return m_pCurrent == NULL || !IsSelectOkDone() ? 2 : m_pCurrent->m_Index;
 }

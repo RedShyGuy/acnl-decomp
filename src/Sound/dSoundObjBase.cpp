@@ -316,10 +316,10 @@ void SoundObjBase::SetIsIgnoreMaster(bool isIgnoreMaster)
 // 0x0020B308
 void SoundObjBase::OnEnterStage()
 {
-    if (stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent()) && stage::GetCurrent() != stage::NAME_TITLE) {
-        m_IsUseHeight = 1;
-    } else {
+    if (!stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent()) || stage::GetCurrent() == stage::NAME_TITLE) {
         m_IsUseHeight = 0;
+    } else {
+        m_IsUseHeight = 1;
     }
     if (stage::GetCurrent() == stage::NAME_MINI_GAME_0 && m_Type == 3) {
         m_Type = 13;

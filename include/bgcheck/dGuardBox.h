@@ -21,6 +21,7 @@ public:
     // an unturned box of size on base
     void Set(const ssys::ma::Vec3& base, const ssys::ma::Vec3& size, u32 group, u32 mask,
              Callback callback); // 0x0061546C
+    void SetMask(u32 mask); // 0x006F8954
 
     Callback m_pCallback; // 0x48
 };

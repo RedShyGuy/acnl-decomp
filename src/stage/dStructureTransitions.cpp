@@ -11,7 +11,7 @@
 void TransitionToTownHall()
 {
     // 0x00950378 (guard 0x00950370)
-    static const math::Angle16Vec3 s_Rotation = {0, 0, 0};
+    static const math::Angle16Vec3 s_Rotation(0, 0, 0);
     nn::math::VEC3_ position;
     GetStructurePosition(&position, static_cast<u32>(GetTownHallStructure()));
     position.z -= 16.0f;
@@ -22,7 +22,7 @@ void TransitionToTownHall()
 void TransitionToPostOffice()
 {
     // 0x0095037E (guard 0x00950374)
-    static const math::Angle16Vec3 s_Rotation = {0, 0, 0};
+    static const math::Angle16Vec3 s_Rotation(0, 0, 0);
     nn::math::VEC3_ position;
     GetStructurePosition(&position, static_cast<u32>(STRUCTURE_POST_OFFICE));
     position.x -= 24.0f;

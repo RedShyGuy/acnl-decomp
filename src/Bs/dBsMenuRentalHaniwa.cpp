@@ -278,18 +278,18 @@ oml::framework::Result BsMenuRentalHaniwa::Calc()
     const bool isBusy = m_IsBusy || button->IsSelectOkDone() || button->IsSelectOkOngoing();
     DragIconControl* control = &m_Control;
     if (isBusy) {
-        control->m_Flags |= ButtonActionControl::DISABLED;
+        control->SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        control->m_Flags &= ~ButtonActionControl::DISABLED;
+        control->SetFlags(ButtonActionControl::DISABLED, false);
     }
     control->DragIconControl::Update();
     m_Window.Update();
     const bool isButtonDisabled = m_IsBusy || control->IsSelectOkDone() || control->IsSelectOkOngoing() ||
                                   control->m_IsDragging;
     if (isButtonDisabled) {
-        m_Stock.m_Button.m_Flags |= ButtonActionControl::DISABLED;
+        m_Stock.m_Button.SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        m_Stock.m_Button.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_Stock.m_Button.SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_Stock.Update();
     Call();

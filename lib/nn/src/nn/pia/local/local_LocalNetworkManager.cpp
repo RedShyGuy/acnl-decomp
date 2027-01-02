@@ -47,9 +47,7 @@ template <typename T>
 inline void DestroyObject(T*& p)
 {
     if (common::IsValidPointer(p)) {
-        if (p != NULL) {
-            common::DeleteObject(p);
-        }
+        common::DeleteObject(p);
         p = NULL;
     }
 }
@@ -562,9 +560,7 @@ void nn::pia::local::LocalNetworkManager::ClearIds()
 void nn::pia::local::LocalNetworkManager::Finalize()
 {
     if (common::IsValidPointer(m_pCallContext)) {
-        if (m_pCallContext != NULL) {
-            common::DeleteObject(m_pCallContext);
-        }
+        common::DeleteObject(m_pCallContext);
         m_pCallContext = NULL;
     }
     DestroyObject(m_pParseSystemMessageJob);
@@ -574,9 +570,7 @@ void nn::pia::local::LocalNetworkManager::Finalize()
     DestroyObject(m_pSendMessageJob);
     DestroyObject(m_pSendSystemMessageBackgroundJob);
     if (common::IsValidPointer(m_pApplicationData)) {
-        if (m_pApplicationData != NULL) {
-            common::DeleteArray(m_pApplicationData);
-        }
+        common::DeleteArray(m_pApplicationData);
         m_pApplicationData = NULL;
     }
 }
@@ -732,9 +726,10 @@ bool nn::pia::local::LocalNetworkManager::IsClient() const
 // 0x00730F70
 u8 nn::pia::local::LocalNetworkManager::GetConnectedNodeNum()
 {
-    m_ConnectionStatusCriticalSection.Lock();
+    common::CriticalSection& connectionStatusCriticalSection = m_ConnectionStatusCriticalSection;
+    connectionStatusCriticalSection.Lock();
     u8 num = m_pConnectionStatus->GetNodeCount();
-    m_ConnectionStatusCriticalSection.Unlock();
+    connectionStatusCriticalSection.Unlock();
     return num;
 }
 

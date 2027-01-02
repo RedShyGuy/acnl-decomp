@@ -179,7 +179,7 @@ bool PostDragWindow::Setup(u32 firstSlot, ssys::ma::lyt::ArcResAccReader* resAcc
             button->SetText(SYS_2D_UI_EDIT_BUTTON_BACK, SYS_2D_UI_EDIT_BUTTON_OK, "SYS_2D_UI");
         }
         button->SetSeOk(SE_SYS_CANCEL, SE_SYS_DECIDE_L);
-        m_Button.m_Flags |= ButtonActionControl::DISABLED;
+        m_Button.SetFlags(ButtonActionControl::DISABLED, true);
         break;
     }
     case 1: {
@@ -340,10 +340,10 @@ void PostDragWindow::UpdateLoopAnim()
         const u8 saveNo = SvGetPlayerSaveNo(static_cast<netgame::PlayerNo>(4));
         BsStrcMgr* mgr = BsStrcMgr::s_InitState == BsStrcMgr::INIT_STATE_READY ? BsStrcMgr::s_pInstance : NULL;
         const f32 frame = mgr->Func6DD968(saveNo);
-        if (frame == -1.0f) {
-            m_LoopAnim.SetFrame(LOOP_FRAME_DEFAULT);
-        } else {
+        if (frame != -1.0f) {
             m_LoopAnim.SetFrame(frame);
+        } else {
+            m_LoopAnim.SetFrame(LOOP_FRAME_DEFAULT);
         }
     }
 }

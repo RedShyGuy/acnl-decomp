@@ -552,9 +552,9 @@ void BsMenuBulletinBoard::Trans_DeleteDialogIn()
 {
     g_CommonDialogArg.kind = ComDialogA::KIND_TWO_BUTTONS;
     g_CommonDialogArg.pFile = "SYS_2D_UI";
-    g_CommonDialogArg.labels[3] = SYS_2D_UI_SHOWCASE_ERASE_YES;
     g_CommonDialogArg.labels[0] = SYS_2D_UI_BOARD_ERASE_CONFIRM;
     g_CommonDialogArg.labels[1] = SYS_2D_UI_SHOWCASE_ERASE_NO;
+    g_CommonDialogArg.labels[3] = SYS_2D_UI_SHOWCASE_ERASE_YES;
     g_CommonDialogArg.isCentered = true;
     g_CommonDialogArg.isLast = true;
     g_CommonDialogArg.isIconShown = false;

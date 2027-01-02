@@ -42,9 +42,11 @@ void g3d::ResourceLoader::InitializeCgfx(nw::os::IAllocator* allocator, Resource
     }
     const nw::gfx::res::ResGraphicsFileData* file = m_GraphicsFile.ptr();
     for (s32 i = 0; i < file->models.count; i++) {
-        const nw::gfx::res::ResModelData* model = static_cast<const nw::gfx::res::ResModelData*>(file->models.GetData(i));
+        const nw::gfx::res::ResModelData* model =
+            static_cast<const nw::gfx::res::ResModelData*>(file->models.dic.GetData(i));
         for (s32 j = 0; j < model->materials.count; j++) {
-            nw::gfx::res::ResMaterialData* material = static_cast<nw::gfx::res::ResMaterialData*>(model->materials.GetData(j));
+            nw::gfx::res::ResMaterialData* material =
+                static_cast<nw::gfx::res::ResMaterialData*>(model->materials.dic.GetData(j));
             if (model->typeInfo != nw::gfx::res::ResModelData::TYPE && model->typeInfo != nw::gfx::res::ResSkeletalModelData::TYPE) {
                 continue;
             }
@@ -69,11 +71,13 @@ void g3d::ResourceLoader::InitializeCgfx(nw::os::IAllocator* allocator, Resource
 void g3d::ResourceLoader::Read(u32 textureArea, u32 vertexArea, u32 indexArea)
 {
     for (u32 i = 0; i < static_cast<u32>(m_GraphicsFile.ptr()->models.count); i++) {
-        SetupModelBuffers(static_cast<const nw::gfx::res::ResModelData*>(m_GraphicsFile.ptr()->models.GetData(i)), vertexArea,
+        SetupModelBuffers(static_cast<const nw::gfx::res::ResModelData*>(m_GraphicsFile.ptr()->models.dic.GetData(i)),
+                          vertexArea,
                           indexArea);
     }
     for (u32 i = 0; i < static_cast<u32>(m_GraphicsFile.ptr()->textures.count); i++) {
-        SetupTexture(static_cast<const nw::gfx::res::ResTextureData*>(m_GraphicsFile.ptr()->textures.GetData(i)), textureArea);
+        SetupTexture(static_cast<const nw::gfx::res::ResTextureData*>(m_GraphicsFile.ptr()->textures.dic.GetData(i)),
+                     textureArea);
     }
 }
 
@@ -81,9 +85,11 @@ void g3d::ResourceLoader::Read(u32 textureArea, u32 vertexArea, u32 indexArea)
 void g3d::ResourceLoader::ResolveLookupTables(bool resolveAll)
 {
     for (s32 i = 0; i < m_GraphicsFile.ptr()->models.count; i++) {
-        const nw::gfx::res::ResModelData* model = static_cast<const nw::gfx::res::ResModelData*>(m_GraphicsFile.ptr()->models.GetData(i));
+        const nw::gfx::res::ResModelData* model =
+            static_cast<const nw::gfx::res::ResModelData*>(m_GraphicsFile.ptr()->models.dic.GetData(i));
         for (s32 j = 0; j < model->materials.count; j++) {
-            nw::gfx::res::ResMaterialData* material = static_cast<nw::gfx::res::ResMaterialData*>(model->materials.GetData(j));
+            nw::gfx::res::ResMaterialData* material =
+                static_cast<nw::gfx::res::ResMaterialData*>(model->materials.dic.GetData(j));
             nw::gfx::res::ResFragmentShaderData* fragmentShader = material->fragmentShader.To<nw::gfx::res::ResFragmentShaderData>();
             if (fragmentShader == NULL) {
                 continue;

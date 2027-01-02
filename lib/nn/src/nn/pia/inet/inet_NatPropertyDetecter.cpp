@@ -1,3 +1,4 @@
+#include "nn/pia/common/common_NewArray.h"
 #include "nn/pia/inet/inet_NatPropertyDetecter.h"
 #include "nn/nex/nex_InetAddress.h"
 #include "nn/nex/nex_NATProperties.h"
@@ -168,8 +169,7 @@ nn::pia::inet::NatPropertyDetecter::NatPropertyDetecter() : m_StartTime()
 nn::pia::inet::NatPropertyDetecter::~NatPropertyDetecter()
 {
     if (m_pNexAddress != NULL) {
-        m_pNexAddress->~InetAddress();
-        pead::FreeMemory(m_pNexAddress);
+        common::DeleteObject(m_pNexAddress);
         m_pNexAddress = NULL;
     }
 }

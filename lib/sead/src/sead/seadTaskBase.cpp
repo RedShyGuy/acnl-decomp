@@ -158,9 +158,7 @@ sead::TaskBase::~TaskBase()
     }
     mState = STATE_DEAD;
     TTreeNode<TaskBase*>::detachAll();
-    if (mTaskListNode.mList != NULL) {
-        mTaskListNode.mList->erase(&mTaskListNode);
-    }
+    mTaskListNode.erase();
 }
 
 // 0x0074F97C (name is ours)

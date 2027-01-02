@@ -1136,24 +1136,12 @@ nn::pia::session::ProcessUpdateMeshJob::ProcessUpdateMeshJob()
 // 0x0043E13C (deleting dtor)
 nn::pia::session::ProcessUpdateMeshJob::~ProcessUpdateMeshJob()
 {
-    if (m_pCallContexts != NULL) {
-        common::DeleteArray(m_pCallContexts);
-    }
-    if (m_pStationConnectionInfos != NULL) {
-        common::DeleteArray(m_pStationConnectionInfos);
-    }
-    if (m_pStationIndices != NULL) {
-        common::DeleteArray(m_pStationIndices);
-    }
-    if (m_pNewStationConnectionInfos != NULL) {
-        common::DeleteArray(m_pNewStationConnectionInfos);
-    }
-    if (m_pNewStationIndices != NULL) {
-        common::DeleteArray(m_pNewStationIndices);
-    }
-    if (m_pConnectionFailureReasons != NULL) {
-        common::DeleteArray(m_pConnectionFailureReasons);
-    }
+    common::DeleteArray(m_pCallContexts);
+    common::DeleteArray(m_pStationConnectionInfos);
+    common::DeleteArray(m_pStationIndices);
+    common::DeleteArray(m_pNewStationConnectionInfos);
+    common::DeleteArray(m_pNewStationIndices);
+    common::DeleteArray(m_pConnectionFailureReasons);
 }
 
 // 0x00733930 | fefates:bytes [tier B]

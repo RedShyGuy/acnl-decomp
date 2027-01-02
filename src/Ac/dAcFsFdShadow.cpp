@@ -352,8 +352,8 @@ void AcFsFdShadow::UpdateHit()
     ssys::ma::Vec3 floatPosition;
     ToolBank::GetFloatPositionOfPlayer(holder, &floatPosition);
     const f32 radius = BsFishFieldMgr::Func255A50();
-    m_BasePosition.x = floatPosition.x + nn::math::CosIdx(static_cast<u16>(m_HitAngle)) * radius;
-    m_BasePosition.z = floatPosition.z + nn::math::SinIdx(static_cast<u16>(m_HitAngle)) * radius;
+    m_BasePosition.x = floatPosition.x + math::CosIdx(static_cast<u16>(m_HitAngle)) * radius;
+    m_BasePosition.z = floatPosition.z + math::SinIdx(static_cast<u16>(m_HitAngle)) * radius;
     m_PrevRotation.y.value = static_cast<u16>(-m_HitAngle);
     ToolBank::SetHookedTargetOfPlayer(holder, &m_BasePosition);
     m_HitAngle += BsFishFieldMgr::Func255F18();
@@ -638,7 +638,11 @@ bool AcFsFdShadow::Place(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, 
 // 0x001EB3F4 slot 0xA8
 bool AcFsFdShadow::IsAtFloat()
 {
-    return m_State == STATE_PICK || m_State == STATE_HIT || m_State == STATE_PASS || m_State == STATE_LEAVE;
+    bool result = false;
+    if (m_State == STATE_PICK || m_State == STATE_HIT || m_State == STATE_PASS || m_State == STATE_LEAVE) {
+        result = true;
+    }
+    return result;
 }
 
 // 0x001EB41C slot 0xA0

@@ -115,9 +115,10 @@ void HumanModel::SetAnimSpeed(u32 idx, f32 speed)
 // 0x001AB388
 void HumanModel::SetAnimFrame(u32 idx, f32 frame)
 {
-    if (frame >= 0.0f && idx < ANIM_SLOT_NUM) {
-        m_Anim.m_Anims[idx].SetFrame(frame);
+    if (frame < 0.0f || idx >= ANIM_SLOT_NUM) {
+        return;
     }
+    m_Anim.m_Anims[idx].SetFrame(frame);
 }
 
 // 0x001AB3B8
@@ -183,15 +184,15 @@ inline void ApplyCurveToTransform(nw::gfx::CalculatedTransform* transform, ssys:
                                   f32 distance, u16 rotateY)
 {
     nn::math::MTX34 rotate;
-    ssys::ma::SetRotateX(&rotate, math::Angle16::Make(static_cast<u16>(tilt)));
-    const f32 s = nn::math::SinIdx(tilt);
-    const f32 c = nn::math::CosIdx(tilt);
+    ssys::ma::SetRotateX(&rotate, math::Angle16(static_cast<u16>(tilt)));
+    const f32 s = math::SinIdx(tilt);
+    const f32 c = math::CosIdx(tilt);
     ssys::ma::Vec3 offset;
     offset.x = 0.0f;
     offset.y = (c - 1.0f) * distance;
     offset.z = distance * s;
     sead::Vector3CalcCtr<f32>::add(*translation, *translation, offset);
-    ssys::ma::RotateY(translation, math::Angle16::Make(static_cast<u16>(-rotateY)));
+    ssys::ma::RotateY(translation, math::Angle16(static_cast<u16>(-rotateY)));
     nn::math::MTX34 local = transform->m_TransformMatrix;
     sead::Matrix34CalcCtr<f32>::multiply(rotate, local, rotate);
     rotate.m[0][3] = translation->x;
@@ -648,8 +649,8 @@ void HumanModel::HeadCtrl::Update()
         const f32 dx = m_Target.x - m_pOwner->m_Position.x;
         const f32 dz = m_Target.z - m_pOwner->m_Position.z;
         const f32 dy = m_Target.y + m_TargetOffsetY - m_HeadPosition.y;
-        s32 pitch = math::Angle16::Atan2(dy, std::sqrt(dx * dx + dz * dz)).value;
-        s16 yaw = math::Angle16::Atan2(dx, dz).value - m_pOwner->m_Rotation.y.value;
+        s32 pitch = math::Angle16::Atan2(dy, std::sqrt(dx * dx + dz * dz));
+        s16 yaw = math::Angle16::Atan2(dx, dz) - m_pOwner->m_Rotation.y.value;
         if (m_IsHalfPitch) {
             pitch >>= 1;
         }
@@ -688,8 +689,8 @@ void HumanModel::HeadCtrl::Update()
     nn::math::MTX34 world = transform->m_TransformMatrix;
     nn::math::MTX34 rotate;
     sead::Matrix34CalcCtr<f32>::makeIdentity(rotate);
-    ssys::ma::SetRotateX(&rotate, math::Angle16::Make(static_cast<u16>(m_Yaw)));
-    ssys::ma::RotateY(&rotate, math::Angle16::Make(static_cast<u16>(m_Pitch)));
+    ssys::ma::SetRotateX(&rotate, math::Angle16(static_cast<u16>(m_Yaw)));
+    ssys::ma::RotateY(&rotate, math::Angle16(static_cast<u16>(m_Pitch)));
     sead::Matrix34CalcCtr<f32>::multiply(world, rotate, world);
     transform->m_TransformMatrix = world;
     transform->m_TransformMatrix.m[0][3] = x;
@@ -749,7 +750,7 @@ void HumanModel::SetTransform(const ssys::ma::Vec3* position, const math::Angle1
     mtx.m[2][1] = 0.0f;
     mtx.m[2][2] = 1.0f;
     mtx.m[2][3] = curved.z;
-    ssys::ma::RotateX(&mtx, math::Angle16::Make(static_cast<u16>(m_Tilt)));
+    ssys::ma::RotateX(&mtx, math::Angle16(static_cast<u16>(m_Tilt)));
     ssys::ma::RotateY(&mtx, rotation->y);
     SetMtx(&mtx);
 }
@@ -906,7 +907,7 @@ bool HumanModel::HeadCtrl::IsInView(const ssys::ma::Vec3* from, const math::Angl
     math::Angle16 angle;
     angle.value = static_cast<u16>(-(m_Yaw + rotation->y.value));
     RotateY(&diff, angle);
-    return diff.z >= nn::math::CosIdx(static_cast<u16>(maxAngle)) * distance;
+    return diff.z >= math::CosIdx(static_cast<u16>(maxAngle)) * distance;
 }
 
 // 0x0070B674

@@ -120,9 +120,8 @@ nw::lyt::Pane::~Pane()
         PaneList::iterator currIt = it;
         ++it;
         m_ChildList.erase(currIt);
-        Pane* pChild = FromLink(currIt.GetNode());
-        if (!pChild->IsUserAllocated()) {
-            Layout::DeleteObj(pChild);
+        if (!FromLink(currIt.GetNode())->IsUserAllocated()) {
+            Layout::DeleteObj(FromLink(currIt.GetNode()));
         }
     }
 
@@ -516,7 +515,8 @@ void nw::lyt::Pane::RemoveChild(Pane* pChild)
 // 0x004B7984 | nintendogs:callgraph [tier A]
 void nw::lyt::Pane::AddAnimationLink(AnimationLink* pAnimationLink)
 {
-    m_AnimList.PushBack(pAnimationLink);
+    AnimationList& animList = m_AnimList;
+    animList.PushBack(pAnimationLink);
 }
 
 // 0x004B7E34 (name is ours)
@@ -532,9 +532,8 @@ u32* nw::lyt::Pane::MakeUniformData(u32* pCommand, DrawInfo& drawInfo, Drawer& d
         pCommand = MakeUniformDataSelf(pCommand, drawInfo, drawer);
     }
     for (PaneList::iterator it = m_ChildList.begin(); it != m_ChildList.end(); ++it) {
-        Pane* pChild = FromLink(it.GetNode());
-        if (pChild->IsVisible()) {
-            pCommand = pChild->MakeUniformData(pCommand, drawInfo, drawer);
+        if (FromLink(it.GetNode())->IsVisible()) {
+            pCommand = FromLink(it.GetNode())->MakeUniformData(pCommand, drawInfo, drawer);
         }
     }
     return pCommand;

@@ -1,5 +1,6 @@
 #include "ssys/ma/ma_Math.h"
 #include "collision/dTriangle.h"
+#include "math/dAngle16.h"
 #include "nn/math/math_Api.h"
 #include "sead/seadMathCalcCommon.h"
 
@@ -9,65 +10,12 @@ namespace ssys {
 namespace ma {
 namespace {
 // the rotation matrices (inline)
-inline void MakeRotateX(nn::math::MTX34* mtx, s16 angle)
-{
-    f32 c = nn::math::CosIdx(angle);
-    f32 s = nn::math::SinIdx(angle);
-    mtx->m[0][0] = 1.0f;
-    mtx->m[0][1] = 0.0f;
-    mtx->m[0][2] = 0.0f;
-    mtx->m[0][3] = 0.0f;
-    mtx->m[1][0] = 0.0f;
-    mtx->m[1][1] = c;
-    mtx->m[1][2] = -s;
-    mtx->m[1][3] = 0.0f;
-    mtx->m[2][0] = 0.0f;
-    mtx->m[2][1] = s;
-    mtx->m[2][2] = c;
-    mtx->m[2][3] = 0.0f;
-}
-
-inline void MakeRotateY(nn::math::MTX34* mtx, s16 angle)
-{
-    f32 c = nn::math::CosIdx(angle);
-    f32 s = nn::math::SinIdx(angle);
-    mtx->m[0][0] = c;
-    mtx->m[0][1] = 0.0f;
-    mtx->m[0][2] = s;
-    mtx->m[0][3] = 0.0f;
-    mtx->m[1][0] = 0.0f;
-    mtx->m[1][1] = 1.0f;
-    mtx->m[1][2] = 0.0f;
-    mtx->m[1][3] = 0.0f;
-    mtx->m[2][0] = -s;
-    mtx->m[2][1] = 0.0f;
-    mtx->m[2][2] = c;
-    mtx->m[2][3] = 0.0f;
-}
-
 inline math::Angle16 ToAngle(s16 angle)
 {
-    const math::Angle16 result = {static_cast<u16>(angle)};
+    const math::Angle16 result(static_cast<u16>(angle));
     return result;
 }
 
-inline void MakeRotateZ(nn::math::MTX34* mtx, s16 angle)
-{
-    f32 c = nn::math::CosIdx(angle);
-    f32 s = nn::math::SinIdx(angle);
-    mtx->m[0][0] = c;
-    mtx->m[0][1] = -s;
-    mtx->m[0][2] = 0.0f;
-    mtx->m[0][3] = 0.0f;
-    mtx->m[1][0] = s;
-    mtx->m[1][1] = c;
-    mtx->m[1][2] = 0.0f;
-    mtx->m[1][3] = 0.0f;
-    mtx->m[2][0] = 0.0f;
-    mtx->m[2][1] = 0.0f;
-    mtx->m[2][2] = 1.0f;
-    mtx->m[2][3] = 0.0f;
-}
 } // namespace
 
 // 0x00567F58 (name is ours)
@@ -83,14 +31,27 @@ void RotateX(nn::math::MTX34* mtx, math::Angle16 angle)
         return;
     }
     nn::math::MTX34 rotation;
-    MakeRotateX(&rotation, angle.value);
+    SetRotateX(&rotation, angle);
     sead::Matrix34CalcCtr<f32>::multiply(*mtx, *mtx, rotation);
 }
 
 // 0x00567FF8 (name is ours)
 void SetRotateX(nn::math::MTX34* mtx, math::Angle16 angle)
 {
-    MakeRotateX(mtx, angle.value);
+    f32 c = math::CosIdx(angle.value);
+    f32 s = math::SinIdx(angle.value);
+    mtx->m[0][0] = 1.0f;
+    mtx->m[0][1] = 0.0f;
+    mtx->m[0][2] = 0.0f;
+    mtx->m[0][3] = 0.0f;
+    mtx->m[1][0] = 0.0f;
+    mtx->m[1][1] = c;
+    mtx->m[1][2] = -s;
+    mtx->m[1][3] = 0.0f;
+    mtx->m[2][0] = 0.0f;
+    mtx->m[2][1] = s;
+    mtx->m[2][2] = c;
+    mtx->m[2][3] = 0.0f;
 }
 
 // 0x00568068 (name is ours)
@@ -100,14 +61,27 @@ void RotateY(nn::math::MTX34* mtx, math::Angle16 angle)
         return;
     }
     nn::math::MTX34 rotation;
-    MakeRotateY(&rotation, angle.value);
+    SetRotateY(&rotation, angle);
     sead::Matrix34CalcCtr<f32>::multiply(*mtx, *mtx, rotation);
 }
 
 // 0x005680FC (name is ours)
 void SetRotateY(nn::math::MTX34* mtx, math::Angle16 angle)
 {
-    MakeRotateY(mtx, angle.value);
+    f32 c = math::CosIdx(angle.value);
+    f32 s = math::SinIdx(angle.value);
+    mtx->m[1][0] = 0.0f;
+    mtx->m[1][1] = 1.0f;
+    mtx->m[1][2] = 0.0f;
+    mtx->m[1][3] = 0.0f;
+    mtx->m[0][0] = c;
+    mtx->m[0][1] = 0.0f;
+    mtx->m[0][2] = s;
+    mtx->m[0][3] = 0.0f;
+    mtx->m[2][0] = -s;
+    mtx->m[2][1] = 0.0f;
+    mtx->m[2][2] = c;
+    mtx->m[2][3] = 0.0f;
 }
 
 // 0x0056816C (name is ours)
@@ -125,20 +99,33 @@ void RotateZ(nn::math::MTX34* mtx, math::Angle16 angle)
         return;
     }
     nn::math::MTX34 rotation;
-    MakeRotateZ(&rotation, angle.value);
+    SetRotateZ(&rotation, angle);
     sead::Matrix34CalcCtr<f32>::multiply(*mtx, *mtx, rotation);
 }
 
 // 0x00568234 (name is ours)
 void SetRotateZ(nn::math::MTX34* mtx, math::Angle16 angle)
 {
-    MakeRotateZ(mtx, angle.value);
+    f32 c = math::CosIdx(angle.value);
+    f32 s = math::SinIdx(angle.value);
+    mtx->m[2][0] = 0.0f;
+    mtx->m[2][1] = 0.0f;
+    mtx->m[2][2] = 1.0f;
+    mtx->m[2][3] = 0.0f;
+    mtx->m[0][0] = c;
+    mtx->m[0][1] = -s;
+    mtx->m[0][2] = 0.0f;
+    mtx->m[0][3] = 0.0f;
+    mtx->m[1][0] = s;
+    mtx->m[1][1] = c;
+    mtx->m[1][2] = 0.0f;
+    mtx->m[1][3] = 0.0f;
 }
 
 // 0x005682A4 (name is ours)
 void SetRotateZYX(nn::math::MTX34* mtx, s16 x, s16 y, s16 z)
 {
-    MakeRotateZ(mtx, z);
+    SetRotateZ(mtx, ToAngle(z));
     RotateY(mtx, ToAngle(y));
     RotateX(mtx, ToAngle(x));
 }
@@ -146,7 +133,7 @@ void SetRotateZYX(nn::math::MTX34* mtx, s16 x, s16 y, s16 z)
 // 0x00568334 (name is ours)
 void SetRotateYXZ(nn::math::MTX34* mtx, s16 x, s16 y, s16 z)
 {
-    MakeRotateY(mtx, y);
+    SetRotateY(mtx, ToAngle(y));
     RotateX(mtx, ToAngle(x));
     RotateZ(mtx, ToAngle(z));
 }
@@ -250,8 +237,8 @@ bool Normalize(nn::math::VEC3* v)
 // 0x0056ACBC (name is ours)
 void RotateX(nn::math::VEC3* v, math::Angle16 angle)
 {
-    f32 c = nn::math::CosIdx(static_cast<s16>(angle.value));
-    f32 s = nn::math::SinIdx(static_cast<s16>(angle.value));
+    f32 c = math::CosIdx(angle.value);
+    f32 s = math::SinIdx(angle.value);
     f32 y = v->y;
     f32 z = v->z;
     v->y = c * y - s * z;
@@ -261,8 +248,8 @@ void RotateX(nn::math::VEC3* v, math::Angle16 angle)
 // 0x0056AD0C (name is ours)
 void RotateY(nn::math::VEC3* v, math::Angle16 angle)
 {
-    f32 c = nn::math::CosIdx(static_cast<s16>(angle.value));
-    f32 s = nn::math::SinIdx(static_cast<s16>(angle.value));
+    f32 c = math::CosIdx(angle.value);
+    f32 s = math::SinIdx(angle.value);
     f32 x = v->x;
     f32 z = v->z;
     v->x = c * x + s * z;
@@ -272,8 +259,8 @@ void RotateY(nn::math::VEC3* v, math::Angle16 angle)
 // 0x0056AD5C (name is ours)
 void RotateZ(nn::math::VEC3* v, math::Angle16 angle)
 {
-    f32 c = nn::math::CosIdx(static_cast<s16>(angle.value));
-    f32 s = nn::math::SinIdx(static_cast<s16>(angle.value));
+    f32 c = math::CosIdx(angle.value);
+    f32 s = math::SinIdx(angle.value);
     f32 x = v->x;
     f32 y = v->y;
     v->x = c * x - s * y;
@@ -436,19 +423,13 @@ s16 ChaseDivide(s16* value, s16 target, s32 divisor, s16 maxStep, s16 minStep)
 // 0x0056BAD0 (name is ours)
 bool IsInRange(f32 value, f32 a, f32 b)
 {
-    if (a < b) {
-        return value >= a && value <= b;
-    }
-    return value >= b && value <= a;
+    return a < b ? value >= a && value <= b : value >= b && value <= a;
 }
 
 // 0x0056BB20 (name is ours)
 bool IsInRange(s32 value, s32 a, s32 b)
 {
-    if (a < b) {
-        return value >= a && b >= value;
-    }
-    return value >= b && a >= value;
+    return a < b ? value >= a && b >= value : value >= b && a >= value;
 }
 
 // 0x0056BB54 (name is ours)

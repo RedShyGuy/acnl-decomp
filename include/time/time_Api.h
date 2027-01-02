@@ -8,9 +8,9 @@
 
 // The clock of the game (namespace after the RTTI of time::TimeHioNode; all other names are ours).
 //
-// Times are SvTimes (nanoseconds) since 2000-01-01 00:00 (State::baseDateTime). The real time of the system plus an offset
+// Times are SvTimes (nanoseconds) since 2000-01-01 00:00 (s_BaseDateTime). The real time of the system plus an offset
 // (saved in the town, SvTownData::clock) gives the time of the game; on the islands (stage::KIND_TOUR,
-// stage::KIND_ISLAND_HUT) the offset is another one (the date of State::islandDate in the current year). The game keeps
+// stage::KIND_ISLAND_HUT) the offset is another one (the date of s_IslandDate in the current year). The game keeps
 // its years in [2012, 2051): later years are moved back by 39 years.
 namespace time {
 // the first and the end of the years of the game
@@ -18,7 +18,7 @@ const s32 FIRST_YEAR = 2012;
 const s32 END_YEAR = 2051;
 const s32 YEAR_COUNT = END_YEAR - FIRST_YEAR;
 
-// the bits of State::flags
+// the bits of s_Flags
 enum Flag
 {
     FLAG_BEFORE_FIRST_DAY = 1 << 0, // the time is before 2012-01-01 06:00 or was moved back (also in the save)
@@ -28,32 +28,24 @@ enum Flag
     FLAG_YEAR_CLAMPED = 1 << 4,     // Start moved the year into [2012, 2051)
 };
 
-struct State
-{
-    // (frozen until Initialize; the saved time is none, the play timer starts with the tick now)
-    State() : flags(FLAG_FROZEN), savedTime(0x7FFFFFFFFFFFFFFFLL) {}
-
-    u8 isInitialized;                 // 0x00
-    u8 isPlayTimerStarted;            // 0x01
-    u8 flags;                         // 0x02 Flag
-    s64 now;                       // 0x08 the time of the game
-    s64 realNow;                   // 0x10 the time of the system
-    s64 offset;                    // 0x18 now - realNow (in the town)
-    s64 pendingOffset;             // 0x20 ApplyPendingOffset makes it the offset
-    s64 islandOffset;              // 0x28 now - realNow on the islands
-    s64 pausedSeconds;                // 0x30
-    SvTime savedTime;              // 0x38
-    sead::TickTime playTimerStart;    // 0x40
-    nn::fnd::DateTime pauseDateTime;  // 0x48
-    s64 yearsSpan;                 // 0x50 from 2012-01-01 to 2051-01-01
-    nn::fnd::DateTime baseDateTime;   // 0x58 2000-01-01
-    nn::fnd::DateTime firstDateTime;  // 0x60 2012-01-01
-    nn::fnd::DateTime endDateTime;    // 0x68 2051-01-01
-    nn::fnd::DateTime islandDateTime; // 0x70 2012-08-01
-};
-ASSERT_SIZE(State, 0x78);
-
-extern State s_State;
+// the state of the clock
+extern bool s_IsInitialized;
+extern bool s_IsPlayTimerStarted;
+extern u8 s_Flags; // Flag
+extern s64 s_Now; // the time of the game
+extern s64 s_RealNow; // the time of the system
+extern s64 s_Offset; // s_Now - s_RealNow (in the town)
+extern s64 s_PendingOffset; // ApplyPendingOffset makes it the offset
+extern s64 s_IslandOffset; // s_Now - s_RealNow on the islands
+extern s64 s_PausedSeconds;
+extern SvTime s_SavedTime;
+extern sead::TickTime s_PlayTimerStart;
+extern nn::fnd::DateTime s_PauseDateTime;
+extern nn::fnd::TimeSpan s_YearsSpan; // from 2012-01-01 to 2051-01-01
+extern nn::fnd::DateTime s_BaseDateTime; // 2000-01-01
+extern nn::fnd::DateTime s_FirstDateTime; // 2012-01-01
+extern nn::fnd::DateTime s_EndDateTime; // 2051-01-01
+extern nn::fnd::DateTime s_IslandDateTime; // 2012-08-01
 extern nn::fnd::DateTimeParameters s_CurrentDate;
 extern nn::fnd::DateTimeParameters s_RealDate;
 extern nn::fnd::DateTimeParameters s_FirstDate;

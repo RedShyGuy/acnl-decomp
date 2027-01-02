@@ -533,7 +533,7 @@ oml::framework::Result BsMenuMyDesignKeep::Initialize()
     m_Control.AddGroup(&m_Stock.m_HolderGroup);
     m_Control.AddGroup(&m_Stock.m_PageGroup);
     m_Control.AddGroup(&m_Stock.m_IconGroup);
-    m_Control.m_Flags |= ButtonActionControl::ENABLE_BUTTON_SHORTCUT;
+    m_Control.SetFlags(ButtonActionControl::ENABLE_BUTTON_SHORTCUT, true);
     Start("BsMenuMyDesignKeep", s_StateInfos, 9);
     s_pInstance = this;
     return oml::framework::RESULT_SUCCESS;
@@ -550,18 +550,18 @@ oml::framework::Result BsMenuMyDesignKeep::Calc()
     ButtonActionControl* button = &m_Stock.m_Button;
     const bool isBusy = m_IsBusy || button->IsSelectOkDone() || button->IsSelectOkOngoing();
     if (isBusy) {
-        m_Control.m_Flags |= ButtonActionControl::DISABLED;
+        m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_Control.SetFlags(ButtonActionControl::DISABLED, false);
     }
     DragIconControl* control = &m_Control;
     control->DragIconControl::Update();
     const bool isDisabled = m_IsBusy || control->IsSelectOkDone() || control->IsSelectOkOngoing() ||
                             m_Control.m_IsDragging;
     if (isDisabled) {
-        button->m_Flags |= ButtonActionControl::DISABLED;
+        button->SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        button->m_Flags &= ~ButtonActionControl::DISABLED;
+        button->SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_Stock.ChangeListBase::Update();
     Call();

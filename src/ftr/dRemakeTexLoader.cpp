@@ -25,7 +25,7 @@ inline nw::gfx::res::ResPixelBasedTextureData* GetFirstTexture(RemakeTexLoader* 
 {
     return const_cast<nw::gfx::res::ResPixelBasedTextureData*>(
         nw::gfx::res::DynamicCastData<nw::gfx::res::ResPixelBasedTextureData>(
-            loader->m_GraphicsFile.ptr()->textures.GetData(0), nw::gfx::res::ResTexture::TYPE_PIXEL_BASED));
+            loader->m_GraphicsFile.ptr()->textures.dic.GetData(0), nw::gfx::res::ResTexture::TYPE_PIXEL_BASED));
 }
 
 } // namespace

@@ -110,7 +110,7 @@ void BsMenuLetterEditer::SetupKeyboard()
         m_InAnim.SetFrame(0.0f);
         m_Layout.Animate();
         m_Layout.UnbindAnimation(&m_InAnim, m_Layout.FindGroup("G_inout"), false);
-        m_Control.m_Flags |= ButtonActionControl::DISABLED;
+        m_Control.SetFlags(ButtonActionControl::DISABLED, true);
         m_IsIdle = false;
     }
 }
@@ -139,7 +139,7 @@ void BsMenuLetterEditer::StartMelodyButtonIn()
     m_Layout.BindAnimation(&m_InAnim, m_Layout.FindGroup("G_inout"), false);
     m_InAnim.SetFrame(0.0f);
     m_Layout.Animate();
-    m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     m_IsIdle = false;
     m_IsIn = true;
     m_IsAnimating = true;
@@ -151,7 +151,7 @@ void BsMenuLetterEditer::StartMelodyButtonOut()
     m_Layout.BindAnimation(&m_OutAnim, m_Layout.FindGroup("G_inout"), false);
     m_OutAnim.SetFrame(0.0f);
     m_Layout.Animate();
-    m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     m_IsIdle = false;
     m_IsAnimating = true;
     m_IsIn = false;
@@ -178,7 +178,7 @@ void BsMenuLetterEditer::UpdateMelodyButton()
         m_Control.Reset();
         m_Control.UnselectActive();
     }
-    m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, false);
     m_IsIdle = true;
     m_IsAnimating = false;
 }
@@ -198,7 +198,7 @@ void BsMenuLetterEditer::State_KeyboardOut()
             m_Layout.UnbindAnimation(&m_OutAnim, m_Layout.FindGroup("G_inout"), false);
             m_Control.Reset();
             m_Control.UnselectActive();
-            m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+            m_Control.SetFlags(ButtonActionControl::DISABLED, false);
             m_IsIdle = true;
         } else {
             m_OutAnim.IncreaseFrame();
@@ -240,17 +240,17 @@ void BsMenuLetterEditer::State_Melody()
 // 0x002DAC58 キーボード Out
 void BsMenuLetterEditer::Trans_KeyboardOut()
 {
-    if (m_TextCheck != BsSkb::TEXT_CHECK_OK) {
-        static_cast<MenuBase*>(m_pSkb)->OnClose();
-    } else {
+    if (m_TextCheck == BsSkb::TEXT_CHECK_OK) {
         m_pSkb->Close();
+    } else {
+        static_cast<MenuBase*>(m_pSkb)->OnClose();
     }
     m_IsIdle = true;
     if (m_TextCheck != BsSkb::TEXT_CHECK_OK && m_HasMelody == true) {
         m_Layout.BindAnimation(&m_OutAnim, m_Layout.FindGroup("G_inout"), false);
         m_OutAnim.SetFrame(0.0f);
         m_Layout.Animate();
-        m_Control.m_Flags |= ButtonActionControl::DISABLED;
+        m_Control.SetFlags(ButtonActionControl::DISABLED, true);
         m_IsIdle = false;
     }
 }

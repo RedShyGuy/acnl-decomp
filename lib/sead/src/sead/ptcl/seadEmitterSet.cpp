@@ -87,12 +87,11 @@ s32 sead::ptcl::EmitterSet::preCalc(s32 num, u32* cmd)
     s32 maxSize = 0;
     for (s32 frame = 0; frame < num; frame++) {
         for (s32 i = 0; i < mNumEmitter; i++) {
-            EmitterInstance* emitter = mInstance[i];
-            if (emitter->mCreateID != mCreateID) {
+            if (mInstance[i]->mCreateID != mCreateID) {
                 continue;
             }
             s32 numPtcl;
-            u32* end = emitter->mCalc->calcCTR(cmd, emitter, &numPtcl);
+            u32* end = mInstance[i]->mCalc->calcCTR(cmd, mInstance[i], &numPtcl);
             s32 size = reinterpret_cast<uptr>(end) - reinterpret_cast<uptr>(cmd);
             if (maxSize < size) {
                 maxSize = size;

@@ -75,8 +75,6 @@ const f32 STATION_AREA_SIZE_Z = 660.0f;
 const f32 STATION_AREA_OFFSET_Z = 380.0f;
 // the weather blends with the one of the hour before in its first seconds
 const s8 BLEND_SECONDS = 30;
-// the splash matrices and the view are not turned
-const math::Angle16 ZERO_ANGLE = {0};
 
 // the drops of a weather
 inline s32 GetDropCountOf(weather::Weather weather)
@@ -193,7 +191,7 @@ bool BsWeatherRain::EndInitialize()
     // the texture of the resource
     m_ResourceLoader.Read(TEXTURE_AREA_SIZE, VERTEX_AREA_SIZE, INDEX_AREA_SIZE);
     m_ResourceLoader.InitializeCgfx(&m_Allocator, NULL, false);
-    const void* texture = m_ResourceLoader.GetGraphicsFile().ptr()->textures.GetData(0);
+    const void* texture = m_ResourceLoader.GetGraphicsFile().ptr()->textures.dic.GetData(0);
     const nw::gfx::res::ResImageTextureData* imageTexture =
         nw::gfx::res::DynamicCastData<nw::gfx::res::ResImageTextureData>(texture, nw::gfx::res::ResTexture::TYPE_IMAGE);
     if (texture == NULL) {
@@ -287,7 +285,8 @@ bool BsWeatherRain::EndInitialize()
 // 0x00229CAC (name is ours)
 void BsWeatherRain::DrawFunc(nw::gfx::MeshRenderer* renderer, void* userData)
 {
-    static_cast<BsWeatherRain*>(userData)->DrawDrops(renderer);
+    BsWeatherRain* weather = static_cast<BsWeatherRain*>(userData);
+    weather->DrawDrops(renderer);
 }
 
 // 0x00229CBC (name is ours)
@@ -400,7 +399,7 @@ void BsWeatherRain::ResetDrop(s32 index, bool isTrainStation)
     }
     m_Starts[index] = end;
     m_Starts[index].y += FALL_HEIGHT;
-    MakeWorldCurveMatrix(&m_SplashMtxs[index], &end, ZERO_ANGLE);
+    MakeWorldCurveMatrix(&m_SplashMtxs[index], &end, 0);
 }
 
 // 0x0022A20C
@@ -476,7 +475,7 @@ void BsWeatherRain::UpdateDrops(s32 count, bool isTrainStation)
         return;
     }
     ssys::ma::Vec3 point = camera->m_pCamera->m_Target;
-    MakeWorldCurveMatrix(&m_ViewMtx, &point, ZERO_ANGLE);
+    MakeWorldCurveMatrix(&m_ViewMtx, &point, 0);
     for (u32 i = 0; i < DROP_NUM; i++) {
         m_Counters[i] = (m_Counters[i] + 1) & 15;
         if (m_Counters[i] != 0) {

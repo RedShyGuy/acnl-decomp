@@ -11,6 +11,7 @@
 #include "nw/gfx/gfx_NodeCallback.h"
 #include "nw/gfx/gfx_SceneObject.h"
 #include "nw/os/os_MemorySizeCalculator.h"
+#include "nw/ut/ut_Foreach.h"
 #include "nw/ut/ut_MoveArray.h"
 
 namespace nw {
@@ -55,6 +56,17 @@ public:
     class ChildList
     {
     public:
+        // a child without its parent (name is ours)
+        struct Detach
+        {
+            void operator()(SceneNode* pChild) const
+            {
+                if (pChild != NULL) {
+                    pChild->m_pParent = NULL;
+                }
+            }
+        };
+
         // (inline)
         ChildList() {}
         ChildList(void* pBuffer, s32 capacity, os::IAllocator* pAllocator = NULL)
@@ -62,14 +74,7 @@ public:
         {
         }
         explicit ChildList(os::IAllocator* pAllocator) : m_pOwner(NULL), m_Children(pAllocator) {}
-        ~ChildList()
-        {
-            for (int i = 0; i < m_Children.size(); ++i) {
-                if (m_Children[i] != NULL) {
-                    m_Children[i]->m_pParent = NULL;
-                }
-            }
-        }
+        ~ChildList() { std::for_each(m_Children.m_pBegin, m_Children.m_pEnd, Detach()); }
         ChildList& operator=(ChildList& other)
         {
             m_pOwner = other.m_pOwner;
@@ -85,13 +90,14 @@ public:
             }
             return isSuccess;
         }
+
         // removes the child; true if it was there
-        bool erase(SceneNode* pChild)
+        bool Erase(SceneNode* pChild)
         {
-            SceneNode** pEnd = m_Children.end();
-            SceneNode** pNewEnd = std::remove(m_Children.begin(), pEnd, pChild);
+            SceneNode** pNewEnd = std::remove(begin(), end(), pChild);
+            const bool isErased = end() != pNewEnd;
             m_Children.m_pEnd = pNewEnd;
-            return pEnd != pNewEnd;
+            return isErased;
         }
 
         SceneNode** begin() { return m_Children.begin(); }
@@ -110,7 +116,14 @@ public:
             m_IsBranchVisible = resObject.GetFlags() & res::ResSceneObjectData::FLAG_IS_BRANCH_VISIBLE;
         }
     }
-    virtual ~SceneNode();
+    // 0x004B47F0 (deleting dtor)
+    virtual ~SceneNode() // 0x004B47FC slot 0x00 | nintendogs:bytes
+    {
+        if (m_pParent != NULL) {
+            m_pParent->DetachChild(this);
+        }
+        SafeDestroy(m_pCallbacks);
+    }
 
     virtual const TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x0073C96C slot 0x08
     virtual void UpdateTransform(WorldMatrixUpdater* pWorldMatrixUpdater, SceneContext* pSceneContext);
@@ -165,6 +178,15 @@ public:
     }
     // false if the child has a parent or is above this node
     bool AttachChild(SceneNode* pChild);
+    // (inline; name is ours) removes the child; true if it was there
+    bool DetachChild(SceneNode* pChild)
+    {
+        const bool isErased = m_Children.Erase(pChild);
+        if (isErased) {
+            pChild->m_pParent = NULL;
+        }
+        return isErased;
+    }
     // the frames of the bound animations
     void UpdateFrame();
     u32 CreateChildren(os::IAllocator* pAllocator);
@@ -180,6 +202,15 @@ public:
             return true;
         }
         return m_pParent->IsCircularReference(pNode);
+    }
+
+    // (inline; name is ours) the visitor visits the nodes below this one
+    void AcceptChildren(ISceneVisitor* pVisitor)
+    {
+        NW_UT_FOREACH(SceneNode* pChild, m_Children)
+        {
+            pChild->Accept(pVisitor);
+        }
     }
 
     // (inline)

@@ -62,7 +62,7 @@ void AcFtrBed::UpdateLieDown()
         return;
     }
     ssys::ma::Vec3 offset(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_ZF);
-    ssys::ma::RotateY(&offset, math::Angle16::Make(static_cast<u16>(entry->angle)));
+    ssys::ma::RotateY(&offset, math::Angle16(static_cast<u16>(entry->angle)));
     const ssys::ma::Vec3 position(entry->edge.x + offset.x, 0.0f, entry->edge.z + offset.z);
     if (!IsFreeOfActors(&position, true)) {
         m_LieDownWait = 0;
@@ -78,14 +78,14 @@ void AcFtrBed::UpdateLieDown()
         const ssys::ma::Vec3* bed = static_cast<const ssys::ma::Vec3*>(&entry->edge);
         if (item.IsName(SvFgName::NAME_DREAM_SUITE_BED_INVISIBLE)) {
             if (g_pUnknown94EDE8 != NULL) {
-                Func150298(g_pUnknown94EDE8, bed, math::Angle16::Make(static_cast<u16>(entry->angle)), isFromBack);
+                Func150298(g_pUnknown94EDE8, bed, math::Angle16(static_cast<u16>(entry->angle)), isFromBack);
             }
         } else if (item.IsName(SvFgName::NAME_DREAM_SUITE_COUCH_INVISIBLE)) {
             if (g_pUnknown94EDE8 != NULL) {
-                Func1502A0(g_pUnknown94EDE8, bed, math::Angle16::Make(static_cast<u16>(entry->angle)), isFromBack);
+                Func1502A0(g_pUnknown94EDE8, bed, math::Angle16(static_cast<u16>(entry->angle)), isFromBack);
             }
         } else {
-            PlayerStartFtrBedLiedownPrepare(bed, math::Angle16::Make(static_cast<u16>(entry->angle)), isFromBack);
+            PlayerStartFtrBedLiedownPrepare(bed, math::Angle16(static_cast<u16>(entry->angle)), isFromBack);
         }
         m_LieDownWait = 0;
     }
@@ -180,12 +180,12 @@ bool AcFtrBed::OnModelBuilt()
 }
 
 // 0x00631C7C
-s32 AcFtrBed::CheckGetOut(void*, const ssys::ma::Vec3* position, const math::Angle16* angle,
+s32 AcFtrBed::CheckGetOut(void*, const ssys::ma::Vec3* position, const math::Angle16& angle,
                           const ssys::ma::Vec3* offset, bool checkNpcs)
 {
     ssys::ma::Vec3 target(*position);
     ssys::ma::Vec3 turned(offset->x, offset->y, offset->z + FdInfo::UNIT_WORLD_SIZE_HALF_ZF);
-    ssys::ma::RotateY(&turned, *angle);
+    ssys::ma::RotateY(&turned, angle);
     target.x += turned.x;
     target.y += turned.y;
     target.z += turned.z;

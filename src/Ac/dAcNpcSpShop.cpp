@@ -99,21 +99,21 @@ bool AcNpcSpShop::Func1BF120(f32 nearDistance, f32 farDistance)
         return true;
     }
     const ssys::ma::Vec3* position = static_cast<const ssys::ma::Vec3*>(&m_Position);
-    if (ssys::ma::GetAngleDistance(m_Rotation.y.value, math::GetAngleY(position, &m_WalkTarget).value) > 0x4000) {
+    if (ssys::ma::GetAngleDistance(m_Rotation.y.value, math::GetAngleY(position, &m_WalkTarget)) > 0x4000) {
         if (m_Action.m_State != 4) {
-            s16 angle = math::GetAngleY(position, &m_WalkTarget).value;
-            m_Action.RequestState4(0, &angle, &g_Unknown9547E2, 0, g_Unknown8816A4);
+            const math::Angle16 angle = math::GetAngleY(position, &m_WalkTarget);
+            m_Action.RequestState4(0, angle, g_Unknown9547E2, 0, g_Unknown8816A4);
         }
     } else if (distance > nearDistance) {
         if (m_Action.m_State == 2 || m_Action.m_State == 9) {
             m_Action.SetStartTarget(&m_WalkTarget);
         } else {
-            m_Action.RequestState9(0, &m_WalkTarget, &g_Unknown9547DE, 0, NpcAction::ARRIVE_DISTANCES[1]);
+            m_Action.RequestState9(0, &m_WalkTarget, g_Unknown9547DE, 0, NpcAction::ARRIVE_DISTANCES[1]);
         }
     } else if (m_Action.m_State == 1 || m_Action.m_State == 8) {
         m_Action.SetStartTarget(&m_WalkTarget);
     } else {
-        m_Action.RequestState8(0, &m_WalkTarget, &g_Unknown9547DC, 0, NpcAction::ARRIVE_DISTANCES[0]);
+        m_Action.RequestState8(0, &m_WalkTarget, g_Unknown9547DC, 0, NpcAction::ARRIVE_DISTANCES[0]);
     }
     return false;
 }

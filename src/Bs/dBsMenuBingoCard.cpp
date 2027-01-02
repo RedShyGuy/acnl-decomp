@@ -223,7 +223,7 @@ void BsMenuBingoCard::Trans_Bingo()
 void BsMenuBingoCard::Trans_PushHole()
 {
     for (s32 i = 0; i < MASS_NUM; i++) {
-        m_Masses[i]->m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_Masses[i]->m_Control.SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_ReachNum = CountReaches();
 }
@@ -288,7 +288,7 @@ void BsMenuBingoCard::Trans_Out()
 void BsMenuBingoCard::Trans_PushHoleCenter()
 {
     for (s32 i = 0; i < MASS_NUM; i++) {
-        m_Masses[i]->m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_Masses[i]->m_Control.SetFlags(ButtonActionControl::DISABLED, false);
     }
 }
 

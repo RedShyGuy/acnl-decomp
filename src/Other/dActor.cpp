@@ -1,4 +1,5 @@
 #include "Other/dActor.h"
+#include "math/dAngle16.h"
 #include "nn/math/math_Api.h"
 
 #include "field/dFdInfo.h"
@@ -87,7 +88,7 @@ u32 Actor::GetTypeMask()
 f32 Actor::CalcSlopeAhead(const ssys::ma::Vec3* normal) const
 {
     const u16 angle = m_PrevRotation.y.value;
-    return nn::math::CosIdx(angle) * normal->z + normal->x * nn::math::SinIdx(angle);
+    return math::CosIdx(angle) * normal->z + normal->x * math::SinIdx(angle);
 }
 
 // 0x0057C510 slot 0x40
@@ -118,7 +119,7 @@ oml::framework::Process* Actor::Create(ProcName name, oml::framework::Process* p
 }
 
 // 0x0057C4F0 (name is ours)
-math::Angle16 Actor::CalcAngleY(const nn::math::VEC3_* from, const nn::math::VEC3_* to)
+s16 Actor::CalcAngleY(const nn::math::VEC3_* from, const nn::math::VEC3_* to)
 {
     return math::Angle16::Atan2(to->x - from->x, to->z - from->z);
 }

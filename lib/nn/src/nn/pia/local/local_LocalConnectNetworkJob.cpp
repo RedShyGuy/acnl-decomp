@@ -106,9 +106,7 @@ nn::pia::local::LocalConnectNetworkJob::LocalConnectNetworkJob() : m_pCallContex
 // 0x0041D98C (deleting dtor)
 nn::pia::local::LocalConnectNetworkJob::~LocalConnectNetworkJob()
 {
-    if (m_pBackgroundCallContext != NULL) {
-        common::DeleteObject(m_pBackgroundCallContext);
-    }
+    common::DeleteObject(m_pBackgroundCallContext);
 }
 
 } // namespace local

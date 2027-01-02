@@ -127,7 +127,6 @@ bool Func305240(void* entry); // 0x00305240
 bool Func350D40(); // 0x00350D40
 s32 Func606170(BossMgr* object, u32* index, const libms::FlowNodeBranch& node); // 0x00606170
 bool Func720FC0(void* entry); // 0x00720FC0
-bool Func758CDC(SvGardenData* data); // 0x00758CDC
 bool Func769774(const SvFgName* item); // 0x00769774
 bool Func76A650(const SvFgName* item); // 0x0076A650
 s32 Func118EAC(SvNpc* npcs, u32 value); // 0x00118EAC (Thumb)

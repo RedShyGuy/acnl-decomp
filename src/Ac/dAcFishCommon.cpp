@@ -109,14 +109,19 @@ s16 AcFishCommon::CalcTurnAngle(f32 radius, f32 distance)
 {
     // half of the turn: the angle of the half chord
     const f32 halfDistance = distance * 0.5f;
-    const math::Angle16 half = math::Angle16::Atan2(halfDistance, sqrtf(radius * radius - halfDistance * halfDistance));
+    const f32 height = sqrtf(radius * radius - halfDistance * halfDistance);
+    const math::Angle16 half = math::Angle16::Atan2(halfDistance, height);
     return static_cast<s16>(half.value << 1);
 }
 
 // 0x00712744 (name is ours)
 s16 AcFishCommon::GetTargetAngle() const
 {
-    return math::Angle16::Atan2(m_TargetPosition.x - m_Position.x, m_TargetPosition.z - m_Position.z).value;
+    const f32 x = m_TargetPosition.x - m_Position.x;
+    const f32 z = m_TargetPosition.z - m_Position.z;
+    math::Angle16 angle;
+    angle = math::Angle16::Atan2(x, z);
+    return angle.value;
 }
 
 // 0x001E9340 slot 0x8C (name is ours)

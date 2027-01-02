@@ -1,4 +1,5 @@
 #include "fgobj/dObjectLeaf.h"
+#include "math/dAngle16.h"
 #include "Sound/dSoundLabel.h"
 #include "Sound/dSoundMgr.h"
 #include "fgobj/fgobj_Globals.h"
@@ -52,7 +53,8 @@ s32 fgobj::ObjectLeaf::Execute()
     m_PathPosition.y += m_Velocity.y;
     m_PathPosition.z += m_Velocity.z;
     m_Position = m_PathPosition;
-    m_Position.x += nn::math::SinIdx(static_cast<u16>((LEAF_FRAME_NUM - m_Frame) * LEAF_SWAY_ANGLE_STEP)) * LEAF_SWAY_AMPLITUDE;
+    m_Position.x +=
+        math::SinIdx(static_cast<u16>((LEAF_FRAME_NUM - m_Frame) * LEAF_SWAY_ANGLE_STEP)) * LEAF_SWAY_AMPLITUDE;
     if (m_Frame != 0) {
         m_Frame--;
         UpdateMatrix(false, 0.0f);

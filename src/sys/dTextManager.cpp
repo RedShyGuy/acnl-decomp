@@ -631,9 +631,10 @@ bool sys::TextManager::IsOutsideComposition(s32 index)
             isOutside = false;
         }
     }
-    if (m_CompositionExtra > 0) {
-        const s32 start = m_Cursor - m_CompositionLength - m_CompositionExtra;
-        if (start <= index && index < start + m_CompositionExtra) {
+    const s32 extra = m_CompositionExtra;
+    if (extra > 0) {
+        const s32 start = m_Cursor - m_CompositionLength - extra;
+        if (start <= index && index < start + extra) {
             isOutside = false;
         }
     }

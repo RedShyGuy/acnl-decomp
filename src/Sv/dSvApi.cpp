@@ -125,6 +125,12 @@ SvSecretStorage* GetSecretStorage(SvSharedData* shared, u32 index)
     return &shared->storageBox.playerSecretStorages[index];
 }
 
+// 0x001E08AC (name is ours)
+void SvSharedData::ClearUnk_0x0()
+{
+    unk_0x0.Clear();
+}
+
 // 0x001DF9E8 (name is ours)
 void SvSharedData::Reset()
 {
@@ -242,4 +248,16 @@ void SetSharedUnk_0x1_0(u32 isSet)
     } else {
         GetSharedData()->unk_0x0.ClearUnk_0x1_0();
     }
+}
+
+// 0x00758CDC (name is ours)
+bool SvGardenData::IsSaveVerifier2Valid()
+{
+    return header.IsSaveVerifier2Valid();
+}
+
+// 0x00758CF4 (name is ours)
+bool SvGardenData::IsSaveVerifier1Valid()
+{
+    return header.IsSaveVerifier1Valid();
 }

@@ -180,9 +180,7 @@ void SoundInstrument::Update()
 {
     if (m_Handle.m_pSound != NULL) {
         m_pObj->UpdateChanged();
-        if (m_Handle.m_pSound != NULL) {
-            m_Handle.m_pSound->SetVolume(m_pObj->m_Volume, 0);
-        }
+        m_Handle.SetVolume(m_pObj->m_Volume, 0);
         m_Handle.SetPan(m_pObj->m_Pan);
         m_Handle.SetSurroundPan(m_pObj->m_SurroundPan);
     }
@@ -199,9 +197,7 @@ void SoundInstrument::PlayNote(u32 soundId, s16 note)
     }
     SoundMgr::s_pInstance->StartSound(&m_Handle, soundId);
     nw::snd::SequenceSoundHandle sequence(&m_Handle);
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->WriteVariable(VARIABLE_NOTE, note);
-    }
+    sequence.WriteVariable(VARIABLE_NOTE, note);
     m_pTracker->OnUserPlayed();
     s16 last = m_LastNote;
     if (last - 1 > note || note > last + 2) {

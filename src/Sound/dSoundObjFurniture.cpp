@@ -269,9 +269,7 @@ sead::SoundHandle* SoundObjFurniture::StartSound(u32 soundId)
         sead::SoundHandle* handle = SoundObj<2>::StartSound(soundId);
         if (handle != NULL) {
             nw::snd::SequenceSoundHandle sequence(handle);
-            if (sequence.m_pSound != NULL) {
-                sequence.m_pSound->WriteVariable(VARIABLE_INDEX, m_Index);
-            }
+            sequence.WriteVariable(VARIABLE_INDEX, m_Index);
         }
         return handle;
     }

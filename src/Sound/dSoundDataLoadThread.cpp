@@ -35,7 +35,7 @@ void SoundDataLoadThread::Create(sead::Heap* heap)
     s_pThread->start();
 }
 
-// 0x0013608C
+// 0x00136090
 void SoundDataLoadThread::Destroy()
 {
     if (s_pThread != NULL) {
@@ -53,7 +53,7 @@ void SoundDataLoadThread::Destroy()
     }
 }
 
-// 0x002FF09C
+// 0x002FF0A0
 void SoundDataLoadThread::Wake()
 {
     if (s_pThread == NULL || s_RequestList.GetFirst() == NULL) {

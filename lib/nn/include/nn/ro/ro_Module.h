@@ -74,13 +74,15 @@ public:
     static void Enumerate(EnumerateCallback* callback); // 0x00129B18 (name is ours)
     nn::Result Unload(); // 0x0013B1B4 (name is ours)
     // the sizes for Load (cro: the module file)
-    static nn::Result GetSizeInfo(SizeInfo* info, const void* cro); // 0x0034CC64 (name is ours)
+    static nn::Result GetSizeInfo(SizeInfo* info, const void* cro); // 0x0034CC68 (name is ours)
     // loads the module file cro; buffer gets .data and .bss (SizeInfo::m_BufferSize)
     static Module* Load(const void* cro, size_t croSize, void* buffer, size_t bufferSize, bool isAutoLink, u32 fixLevel, uptr crr); // 0x0034CB08 (name is ours)
     // OnExit and the destructors of the global objects
-    bool DoFinalize(); // 0x0034CD7C (name is ours)
+    bool Finalize(); // 0x0034CD7C (name is ours)
+    bool DoFinalize(); // 0x0034CD80 (name is ours)
     // the constructors of the global objects and OnLoad
-    bool DoInitialize(); // 0x0034CE10 (name is ours)
+    bool Initialize(); // 0x0034CE10 (name is ours)
+    bool DoInitialize(); // 0x0034CE14 (name is ours)
     void GetRegionInfo(RegionInfo* info) const; // 0x0034CF54 (name is ours)
 
     u8 m_Hashes[0x80];                  // 0x000
@@ -156,6 +158,7 @@ public:
 ASSERT_SIZE(RegistrationList, 0x360);
 
 // sets up nn::ro with the static module (CRS) of the program
+nn::Result GetSizeInfo(SizeInfo* info, const void* cro); // 0x0034CC64 (name is ours)
 nn::Result Initialize(uptr crs, size_t size); // 0x0011FC70 (name is ours)
 // registers the registration list (CRR) crr; null if it fails
 RegistrationList* RegisterList(uptr crr, size_t size); // 0x0011FC9C (name is ours)

@@ -98,7 +98,11 @@ inline void ItemDragWindow::SetPartsActive(bool active)
 // 0x0071975C (name is ours)
 bool ItemDragWindow::IsPocketSlot(u32 slot) const
 {
-    return slot <= 15;
+    bool result = false;
+    if (slot <= 15) {
+        result = true;
+    }
+    return result;
 }
 
 // 0x0071976C (name is ours)
@@ -207,7 +211,7 @@ void ItemDragWindow::State_ItemWinIn()
 {
     if (m_InAnim.IsDone()) {
         m_Layout.UnbindAnimation(&m_InAnim);
-        m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_Control.SetFlags(ButtonActionControl::DISABLED, false);
         Change(&ItemDragWindow::State_Wait);
         return;
     }
@@ -475,7 +479,7 @@ void ItemDragWindow::Trans_ItemWinOut()
     m_pOutAnim = m_IsLetterShown ? &m_OutWithLetterAnim : &m_OutAnim;
     m_Layout.BindAnimation(m_pOutAnim);
     m_pOutAnim->SetFrame(0.0f);
-    m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     m_Layout.m_IsAnimationChanged = true;
 }
 
@@ -757,8 +761,9 @@ void ItemDragWindow::Trans_IconChange2()
 void ItemDragWindow::Draw()
 {
     m_Layout.Animate();
-    if (m_CharaLayout.m_IsAnimationChanged) {
-        m_CharaLayout.Animate();
+    ::Layout& charaLayout = m_CharaLayout;
+    if (charaLayout.m_IsAnimationChanged) {
+        charaLayout.Animate();
     }
     m_Control.DrawDraggedIcons();
     ssys::ma::lyt::LayoutMgr::Get()->Register(&m_Layout, true);
@@ -774,7 +779,7 @@ void ItemDragWindow::EndDrag()
             m_Control.Reset();
         }
     }
-    m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, false);
 }
 
 // 0x0026F128 (name is ours)
@@ -941,7 +946,7 @@ bool ItemDragWindow::Setup(u8 kind, bool isMulti)
     }
     SetupTour();
     m_Control.InitializeDrag();
-    m_Control.m_Flags |= ButtonActionControl::ENABLE_BUTTON_SHORTCUT;
+    m_Control.SetFlags(ButtonActionControl::ENABLE_BUTTON_SHORTCUT, true);
     if (m_IsDragEnabled) {
         if (m_IsMulti) {
             m_Control.AddGroup(&m_MultiIconGroup);
@@ -1037,7 +1042,10 @@ bool ItemDragWindow::Func26FE64(const SvFgName* item)
 // 0x0026FEA0 (name after the address)
 bool ItemDragWindow::Func26FEA0(const SvFgName* item, bool isLocked)
 {
-    if (item->IsEmpty() || isLocked) {
+    if (item->IsEmpty()) {
+        return false;
+    }
+    if (isLocked) {
         return false;
     }
     if (stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent()) && !stage::IsInPrivateRoom()) {

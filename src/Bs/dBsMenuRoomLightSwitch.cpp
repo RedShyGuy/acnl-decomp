@@ -141,7 +141,7 @@ void BsMenuRoomLightSwitch::RoomButton::Setup(ssys::ma::lyt::ArcResAccReader* re
         m_Button.m_OkSoundEnabled = true;
     }
     m_Control.SetCursor(false);
-    m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     m_Control.m_Flags2 = ButtonActionControl::ENABLE_TOUCH;
     ButtonActionNode::Info info = {NULL, NULL, nn::math::VEC2(0.0f, 0.0f), 0, 0, NULL};
     info.pane = m_Layout.FindPane("B_btn_00");
@@ -548,7 +548,7 @@ oml::framework::Result BsMenuRoomLightSwitch::Calc()
     for (s32 i = 0; i < BUTTON_NUM; i++) {
         ButtonActionControl& control = m_Buttons[i].m_Control;
         if (Func5C382C() || m_Selected != -1) {
-            control.m_Flags &= ~ButtonActionControl::DISABLED;
+            control.SetFlags(ButtonActionControl::DISABLED, false);
             m_Unknown0xAC0 = 0;
         } else {
             if (control.m_pCurrent != NULL && m_Buttons[i].m_IsDisabled != 0) {
@@ -556,7 +556,7 @@ oml::framework::Result BsMenuRoomLightSwitch::Calc()
                 control.UnselectActive();
                 m_Layout.Animate();
             }
-            control.m_Flags |= ButtonActionControl::DISABLED;
+            control.SetFlags(ButtonActionControl::DISABLED, true);
         }
     }
     Call();
@@ -575,8 +575,9 @@ oml::framework::Result BsMenuRoomLightSwitch::Finalize()
         }
     }
     m_Reader.Clear();
-    BsMenuRoomMgr::s_pInstance->m_IsDone = 1;
-    BsMenuRoomMgr::s_pInstance->m_pLightSwitch = NULL;
+    BsMenuRoomMgr* roomMgr = BsMenuRoomMgr::s_pInstance;
+    roomMgr->m_IsDone = 1;
+    roomMgr->m_pLightSwitch = NULL;
     s_pInstance = NULL;
     return oml::framework::RESULT_SUCCESS;
 }

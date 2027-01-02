@@ -201,10 +201,10 @@ s32 SvItemKindList::GetCount() const
 // 0x00771278 (name is ours)
 SvFgName::ID SvItemKindList::GetName(u8 kind, s32 index) const
 {
-    if (this->kind != kind || Func5360A8(this->kind)->count < static_cast<u32>(index)) {
-        return static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY);
+    if (this->kind == kind && Func5360A8(this->kind)->count >= static_cast<u32>(index)) {
+        return static_cast<SvFgName::ID>(SvFgName::GetNameOfKind(this->kind, indices[index]));
     }
-    return static_cast<SvFgName::ID>(SvFgName::GetNameOfKind(this->kind, indices[index]));
+    return static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY);
 }
 
 // (a copy in the shared code; declared in script/dScriptExtern.h; name is ours) the share of the unlocked items of a kind in

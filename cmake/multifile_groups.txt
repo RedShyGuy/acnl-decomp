@@ -108,3 +108,7 @@ src/Bs/dBsMenuCatalog.cpp src/Other/dCatalogList.cpp src/Catalog/dFtrList.cpp sr
 src/Other/dDragIconControl.cpp src/Item/dItemDragIconGroup.cpp src/Letter/dLetterDragIconGroup.cpp
 
 src/Other/dPassport.cpp src/Other/dSimpleCommentWindow.cpp
+
+# npc models and demo dolls: the inline destructors of NpcModel, NpcSimpleModel and PlayerModel are called by the
+# destructors of the classes below them (too many references in the group to inline them)
+src/Npc/dNpcDemoDollTalkRecept.cpp src/Npc/dNpcKotobukiModel.cpp src/Npc/dNpcBoardingSimpleModel.cpp src/Player/dPlayerBoardingModel.cpp src/Ac/dAcNpcBoardingDemoDollPlayer.cpp src/Ac/dAcNpcBoardingDemoDollSp.cpp src/Ac/dAcNpcDemoDoll.cpp src/Ac/dAcNpcDemoDollBase.cpp src/Ac/dAcNpcDemoDollPlayer.cpp src/Ac/dAcNpcDemoDollSp.cpp src/Ac/dAcNpcKotobukiDemoDollSp.cpp src/Ac/dAcNpcTopsChangeDemoDollSp.cpp src/Ac/dAcNpcTopsChangeDemoDollSpBase.cpp src/Npc/dNpcAccessoryModel.cpp src/Npc/dNpcAmbCamModelBase.cpp src/Npc/dNpcDcoAnimModel.cpp src/Npc/dNpcKameyamaModel.cpp src/Npc/dNpcModel.cpp src/Npc/dNpcRakosukeModel.cpp src/Npc/dNpcResetChairSimpleModel.cpp src/Npc/dNpcSimpleModel.cpp src/Npc/dNpcTopsChangeModel.cpp

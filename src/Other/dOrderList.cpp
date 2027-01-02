@@ -45,10 +45,10 @@ bool OrderList::vf_0x28()
 // 0x00770C8C slot 0x2C
 u32 OrderList::vf_0x2C()
 {
-    if (m_Selected == -1) {
-        return 0;
+    if (m_Selected != -1) {
+        return static_cast<u32>(m_Items[m_Selected].GetItemPrice() * 1.2f);
     }
-    return static_cast<u32>(m_Items[m_Selected].GetItemPrice() * 1.2f);
+    return 0;
 }
 
 // 0x006EF410 slot 0x34

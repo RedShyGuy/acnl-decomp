@@ -26,9 +26,7 @@ template <typename T>
 inline void DestroyObject(T*& p)
 {
     if (common::IsValidPointer(p)) {
-        if (p != NULL) {
-            common::DeleteObject(p);
-        }
+        common::DeleteObject(p);
         p = NULL;
     }
 }
@@ -372,9 +370,7 @@ void nn::pia::local::LocalAroundNetworkSearchManager::Finalize()
     DestroyObject(m_pBackgroundJob);
     DestroyObject(m_pSearchJob);
     if (common::IsValidPointer(m_pCallContext)) {
-        if (m_pCallContext != NULL) {
-            common::DeleteObject(m_pCallContext);
-        }
+        common::DeleteObject(m_pCallContext);
         m_pCallContext = NULL;
     }
 }

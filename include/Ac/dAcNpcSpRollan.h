@@ -130,7 +130,11 @@ public:
     bool vf_0x144(); // 0x00210894 slot 0x144
 
     // the state: its begin function
-    void ChangeState(u32 state); // 0x002109FC
+    void ChangeState(u32 state) // 0x002109FC
+    {
+        m_State = state;
+        (this->*s_States[state].begin)();
+    }
 
     // the begin and update functions of the states (s_States)
     void BeginStateHouse(); // 0x00210858

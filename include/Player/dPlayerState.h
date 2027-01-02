@@ -1,8 +1,7 @@
 #pragma once
 
 #include "decomp.h"
-#include "Other/dBitFlag11.h"
-#include "Other/dBitFlag7.h"
+#include "Other/dBitFlag.h"
 #include "Player/dPlayerAction.h"
 #include "Sv/dSvFgName.h"
 
@@ -42,8 +41,8 @@ struct PlayerState
     PlayerAction::CompactXZ position; // 0x02
     u16 rotation;    // 0x06 the rotation around y
     u8 counter;      // 0x08
-    BitFlag11 flags; // 0x09 (bits 0..10 of libgarden's flags)
-    BitFlag7 flags2; // 0x0B (bits 16..22 of libgarden's flags)
+    BitFlag<11> flags; // 0x09 (bits 0..10 of libgarden's flags)
+    BitFlag<7> flags2; // 0x0B (bits 16..22 of libgarden's flags)
     s8 chairDist;    // 0x0C
     u8 pad;          // 0x0D
     // the raw data of the action (the type, for its size)
@@ -79,8 +78,8 @@ struct PlayerNetState
     PlayerAction::CompactXZ position; // 0x02
     u16 rotation;    // 0x06
     u8 counter;      // 0x08
-    BitFlag11 flags; // 0x09
-    BitFlag7 flags2; // 0x0B
+    BitFlag<11> flags; // 0x09
+    BitFlag<7> flags2; // 0x0B
     s8 chairDist;    // 0x0C
 };
 #pragma pack(pop)

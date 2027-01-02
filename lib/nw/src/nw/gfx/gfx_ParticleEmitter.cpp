@@ -34,9 +34,7 @@ void nw::gfx::ParticleEmitter::GetMemorySizeInternal(os::MemorySizeCalculator* p
 void nw::gfx::ParticleEmitter::Accept(ISceneVisitor* pVisitor)
 {
     pVisitor->VisitParticleEmitter(this);
-    for (SceneNode** ppChild = m_Children.begin(); ppChild != m_Children.end(); ++ppChild) {
-        (*ppChild)->Accept(pVisitor);
-    }
+    AcceptChildren(pVisitor);
 }
 
 // 0x0049B750 | nintendogs:bytes-fuzzy [tier A]

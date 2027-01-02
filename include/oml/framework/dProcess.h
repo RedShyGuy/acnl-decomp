@@ -37,7 +37,7 @@ public:
     // 0x00522184 (deleting dtor)
     virtual bool CanInitialize() const; // 0x00522128 slot 0x08
     // (inline: UtlBase calls it qualified, ARMCC embeds it there)
-    virtual Result Initialize() { return RESULT_SUCCESS; } // 0x005220BC slot 0x0C
+    virtual Result Initialize(); // 0x005220BC slot 0x0C
     virtual void HandleInitializationResult(Result result); // 0x00521614 slot 0x10
     virtual bool CanFinalize() const; // 0x00522130 slot 0x14
     virtual Result Finalize(); // 0x005220DC slot 0x18

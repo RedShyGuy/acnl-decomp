@@ -92,17 +92,17 @@ oml::framework::Result BsMenuItemChange::Calc()
     const bool isBusy = m_IsDecided || button->IsSelectOkDone() || button->IsSelectOkOngoing();
     DragIconControl* control = &m_ItemWindow.m_Control;
     if (isBusy) {
-        control->m_Flags |= ButtonActionControl::DISABLED;
+        control->SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        control->m_Flags &= ~ButtonActionControl::DISABLED;
+        control->SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_ItemWindow.Update();
     const bool isDisabled =
         control->IsSelectOkDone() || control->IsSelectOkOngoing() || control->m_IsDragging || m_IsDecided;
     if (isDisabled) {
-        button->m_Flags |= ButtonActionControl::DISABLED;
+        button->SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        button->m_Flags &= ~ButtonActionControl::DISABLED;
+        button->SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_Button.Update();
     Call();

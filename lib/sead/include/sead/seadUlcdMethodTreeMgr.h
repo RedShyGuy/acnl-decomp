@@ -15,10 +15,7 @@ public:
     // whether the class is the one of typeInfo or derives from it
     virtual bool isKindOf(const RuntimeTypeInfo::Interface* typeInfo) const // 0x0074C9BC (name is ours)
     {
-        if (typeInfo == getTypeInfoStatic()) {
-            return true;
-        }
-        return DualScreenMethodTreeMgr::isKindOf(typeInfo);
+        return typeInfo == getTypeInfoStatic() ? true : DualScreenMethodTreeMgr::isKindOf(typeInfo);
     }
     virtual const RuntimeTypeInfo::Interface* getTypeInfo() const // 0x0074C970 (name is ours)
     {

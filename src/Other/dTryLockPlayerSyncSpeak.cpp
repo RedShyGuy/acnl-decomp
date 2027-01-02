@@ -17,11 +17,11 @@ inline bool IsInState(Unknown976400* object, u32 state)
 bool TryLockPlayerSyncSpeak::Check(u32 /* player */, u32 stage)
 {
     bool isBusy;
-    if (IsInState(g_pUnknown976400, 2) || IsInState(g_pUnknown976404, 2) || IsInState(g_pUnknown976400, 3) ||
-        IsInState(g_pUnknown976404, 3)) {
-        isBusy = true;
-    } else {
+    if (!IsInState(g_pUnknown976400, 2) && !IsInState(g_pUnknown976404, 2) && !IsInState(g_pUnknown976400, 3) &&
+        !IsInState(g_pUnknown976404, 3)) {
         isBusy = false;
+    } else {
+        isBusy = true;
     }
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (stage::GetCurrent() == stage && !isBusy && actor != NULL && Func566AD0()) {

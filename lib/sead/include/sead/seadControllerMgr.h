@@ -25,10 +25,7 @@ public:
     public:
         virtual bool isKindOf(const RuntimeTypeInfo::Interface* typeInfo) const
         {
-            if (typeInfo == getTypeInfoStatic()) {
-                return true;
-            }
-            return TaskParameter::isKindOf(typeInfo);
+            return typeInfo == getTypeInfoStatic() ? true : TaskParameter::isKindOf(typeInfo);
         }
         virtual const RuntimeTypeInfo::Interface* getTypeInfo() const { return getTypeInfoStatic(); }
         // the type information of the class (inline everywhere; name is ours)
@@ -47,10 +44,7 @@ public:
     // whether the class is the one of typeInfo or derives from it
     virtual bool isKindOf(const RuntimeTypeInfo::Interface* typeInfo) const // 0x0074B498 (name is ours)
     {
-        if (typeInfo == getTypeInfoStatic()) {
-            return true;
-        }
-        return CalculateTask::isKindOf(typeInfo);
+        return typeInfo == getTypeInfoStatic() ? true : CalculateTask::isKindOf(typeInfo);
     }
     virtual const RuntimeTypeInfo::Interface* getTypeInfo() const // 0x0074B44C (name is ours)
     {

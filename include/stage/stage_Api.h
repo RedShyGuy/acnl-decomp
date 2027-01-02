@@ -262,7 +262,7 @@ struct ActorEntry
 {
     u16 name;                       // 0x00 ProcName
     nn::math::VEC3_ position;       // 0x04
-    math::Angle16Vec3 rotation;     // 0x10
+    math::Angle16Vec3_ rotation;    // 0x10
     u32 arg;                        // 0x18
 };
 ASSERT_SIZE(ActorEntry, 0x1C);
@@ -271,7 +271,7 @@ ASSERT_SIZE(ActorEntry, 0x1C);
 struct PlayerStart
 {
     nn::math::VEC3_ position;       // 0x00
-    math::Angle16Vec3 rotation;     // 0x0C
+    math::Angle16Vec3_ rotation;    // 0x0C
     u32 action;                     // 0x14 PlayerAction
 };
 ASSERT_SIZE(PlayerStart, 0x18);
@@ -328,7 +328,7 @@ struct NpcEntry
 {
     u16 name;                       // 0x00 ProcName
     nn::math::VEC3_ position;       // 0x04
-    math::Angle16Vec3 rotation;     // 0x10
+    math::Angle16Vec3_ rotation;    // 0x10
     NpcInfo info;                   // 0x18
 };
 ASSERT_SIZE(NpcEntry, 0x20);
@@ -339,7 +339,7 @@ struct Entrance
     u8 targets[4];                  // 0x00 the stage behind it, per house owner (or one of the TARGET_ values)
     u8 targetEntrance;              // 0x04 the entrance of the target stage
     nn::math::VEC3_ position;       // 0x08
-    math::Angle16Vec3 rotation;     // 0x14
+    math::Angle16Vec3_ rotation;    // 0x14
     u32 action;                     // 0x1C the player action on arrival (PlayerAction)
     u8 type;                        // 0x20 EntranceType
 };

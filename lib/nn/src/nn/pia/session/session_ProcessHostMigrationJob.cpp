@@ -678,7 +678,8 @@ bool nn::pia::session::ProcessHostMigrationJob::PrepareForBecomingHostCommonProc
 void nn::pia::session::ProcessHostMigrationJob::UpdateHostStationIndexByLocalStationIndex()
 {
     Mesh::s_pInstance->m_HostStationIndex = m_NewHostStationIndex;
-    transport::StationManager::s_pInstance->m_Unknown0xA8 = m_NewHostStationIndex;
+    transport::StationManager* stationManager = transport::StationManager::s_pInstance;
+    stationManager->m_Unknown0xA8 = m_NewHostStationIndex;
 }
 
 // 0x0044281C | fefates:bytes [tier B]

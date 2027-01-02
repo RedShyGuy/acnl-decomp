@@ -35,21 +35,8 @@ inline const T* DynamicCastData(const void* pData, u32 type)
 // the count and the dictionary of a kind of objects (count first, then the self-relative offset)
 struct ResDicInfo
 {
-    s32 count;      // 0x0
-    ut::Offset dic; // 0x4 ResDicPatricia
-
-    // (inline)
-    ut::ResDicPatricia GetDic() const
-    {
-        ut::ResDicPatricia dic(this->dic.To<ut::ResDicPatricia::Data>());
-        return dic;
-    }
-    // the object at index (the order of the dictionary)
-    void* GetData(int index) const { return GetDic().GetDataByIndex(index); }
-    // the object of the name (NULL: none)
-    void* GetData(const char* name) const { return GetDic().GetData(name); }
-    // the position of the name (-1: none)
-    int GetIndex(const char* name) const { return GetDic().GetIndex(name); }
+    s32 count;         // 0x0
+    ut::DicOffset dic; // 0x4
 };
 ASSERT_SIZE(ResDicInfo, 0x8);
 

@@ -567,9 +567,9 @@ void BsMenuBestFriendList::State_Logon()
 // 0x0030A884 Logon
 void BsMenuBestFriendList::Trans_Logon()
 {
-    m_TopControl.m_Flags &= ~ButtonActionControl::DISABLED;
-    m_NameControl.m_Flags &= ~ButtonActionControl::DISABLED;
-    m_PassportControl.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_TopControl.SetFlags(ButtonActionControl::DISABLED, false);
+    m_NameControl.SetFlags(ButtonActionControl::DISABLED, false);
+    m_PassportControl.SetFlags(ButtonActionControl::DISABLED, false);
     m_ScrollBar.SetFrozen(false);
     BsMenuTab::s_Flags &= ~BsMenuTab::DO_NOT_UPDATE_BUTTONS;
 }
@@ -687,9 +687,9 @@ void BsMenuBestFriendList::Trans_FadeIn()
 // 0x0030B548 Logoff
 void BsMenuBestFriendList::Trans_Logoff()
 {
-    m_TopControl.m_Flags &= ~ButtonActionControl::DISABLED;
-    m_NameControl.m_Flags &= ~ButtonActionControl::DISABLED;
-    m_PassportControl.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_TopControl.SetFlags(ButtonActionControl::DISABLED, false);
+    m_NameControl.SetFlags(ButtonActionControl::DISABLED, false);
+    m_PassportControl.SetFlags(ButtonActionControl::DISABLED, false);
     m_ScrollBar.SetFrozen(false);
     BsMenuTab::s_Flags &= ~BsMenuTab::DO_NOT_UPDATE_BUTTONS;
 }
@@ -926,9 +926,9 @@ void BsMenuBestFriendList::Trans_In()
     m_InAnim.SetFrame(0.0f);
     m_ListLayout.BindAnimation(&m_ListInAnim, m_ListLayout.FindGroup("G_inout"), false);
     m_ListInAnim.SetFrame(0.0f);
-    m_TopControl.m_Flags |= ButtonActionControl::DISABLED;
-    m_NameControl.m_Flags |= ButtonActionControl::DISABLED;
-    m_PassportControl.m_Flags |= ButtonActionControl::DISABLED;
+    m_TopControl.SetFlags(ButtonActionControl::DISABLED, true);
+    m_NameControl.SetFlags(ButtonActionControl::DISABLED, true);
+    m_PassportControl.SetFlags(ButtonActionControl::DISABLED, true);
     m_ScrollBar.SetFrozen(true);
     BsMenuTab::s_Flags = (BsMenuTab::s_Flags & ~BsMenuTab::MENU_IN_DONE) | BsMenuTab::MENU_IN;
     m_ScrollBar.Scroll(BsMenuBestFriendListMgr::s_Unknown95070C);
@@ -974,9 +974,9 @@ bool BsMenuBestFriendList::ProcessTopButtons()
     const bool isNameBusy = IsControlBusy(m_NameControl);
     const bool isPassportBusy = IsControlBusy(m_PassportControl);
     if (isTabBusy | isNameBusy | isPassportBusy) {
-        m_TopControl.m_Flags |= ButtonActionControl::DISABLED;
+        m_TopControl.SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        m_TopControl.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_TopControl.SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_TopControl.ButtonActionControl::Update();
     if (m_TopControl.IsSelectingOk()) {
@@ -1142,9 +1142,9 @@ void BsMenuBestFriendList::Trans_Out()
     m_ListLayout.BindAnimation(&m_ListOutAnim, m_ListLayout.FindGroup("G_inout"), false);
     m_ListOutAnim.SetFrame(0.0f);
     BsMenuTab::s_Flags &= ~BsMenuTab::MENU_OUT;
-    m_TopControl.m_Flags |= ButtonActionControl::DISABLED;
-    m_NameControl.m_Flags |= ButtonActionControl::DISABLED;
-    m_PassportControl.m_Flags |= ButtonActionControl::DISABLED;
+    m_TopControl.SetFlags(ButtonActionControl::DISABLED, true);
+    m_NameControl.SetFlags(ButtonActionControl::DISABLED, true);
+    m_PassportControl.SetFlags(ButtonActionControl::DISABLED, true);
     m_ScrollBar.SetFrozen(true);
     ButtonActionControl::DisableHandCursor();
     if (BsMenuBestFriendListMgr::s_Request != BsMenuBestFriendListMgr::REQUEST_NONE) {
@@ -1253,9 +1253,9 @@ bool BsMenuBestFriendList::ProcessNameButtons()
     const bool isTopBusy = IsControlBusy(m_TopControl);
     const bool isPassportBusy = IsControlBusy(m_PassportControl);
     if (isTabBusy | isTopBusy | isPassportBusy) {
-        m_NameControl.m_Flags |= ButtonActionControl::DISABLED;
+        m_NameControl.SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        m_NameControl.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_NameControl.SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_NameControl.ButtonActionControl::Update();
     if (m_NameControl.IsSelectingOk()) {
@@ -1315,9 +1315,9 @@ void BsMenuBestFriendList::ShowConnecting()
     SetFlagVisible(m_pMessagePane, true);
     SetFlagVisible(m_pListPane, false);
     m_ListLayout.Animate();
-    m_TopControl.m_Flags |= ButtonActionControl::DISABLED;
-    m_NameControl.m_Flags |= ButtonActionControl::DISABLED;
-    m_PassportControl.m_Flags |= ButtonActionControl::DISABLED;
+    m_TopControl.SetFlags(ButtonActionControl::DISABLED, true);
+    m_NameControl.SetFlags(ButtonActionControl::DISABLED, true);
+    m_PassportControl.SetFlags(ButtonActionControl::DISABLED, true);
     m_ScrollBar.SetFrozen(true);
     SetListOff(false);
     if (m_TopNodes[TOP_BUTTON_OFF].m_IsActive == true) {
@@ -1343,9 +1343,9 @@ bool BsMenuBestFriendList::ProcessPassportButtons()
     const bool isTopBusy = IsControlBusy(m_TopControl);
     const bool isNameBusy = IsControlBusy(m_NameControl);
     if (isTabBusy | isTopBusy | isNameBusy) {
-        m_PassportControl.m_Flags |= ButtonActionControl::DISABLED;
+        m_PassportControl.SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        m_PassportControl.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_PassportControl.SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_PassportControl.ButtonActionControl::Update();
     if (m_PassportControl.IsSelectingOk()) {
@@ -1468,7 +1468,7 @@ void BsMenuBestFriendList::SetupTopControl()
     desc.resAcc = &m_Reader;
     desc.layout = &m_Layout;
     m_TopControl.Initialize(desc, NULL);
-    m_TopControl.m_Flags |= ButtonActionControl::ENABLE_BUTTON_SHORTCUT;
+    m_TopControl.SetFlags(ButtonActionControl::ENABLE_BUTTON_SHORTCUT, true);
     ButtonActionNode::Info info = {NULL, NULL, nn::math::VEC2(0.0f, CURSOR_OFFSET_Y), 0, 0, NULL};
     const char* const panes[TOP_BUTTON_NUM] = {"B_on", "B_off", "B_log", "B_sent"};
     const char* const groups[TOP_BUTTON_NUM] = {"G_on", "G_off", "G_log", "G_sent"};
@@ -1481,7 +1481,7 @@ void BsMenuBestFriendList::SetupTopControl()
         m_TopControl.AddNode(&m_TopNodes[i], true);
     }
     m_TopControl.SetCursor(false);
-    m_TopControl.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_TopControl.SetFlags(ButtonActionControl::DISABLED, false);
     m_TopControl.m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_CURSOR;
     m_TopNodes[TOP_BUTTON_ON].m_SeOk = SE_SYS_FRIEND_SHOUT_SW_ON_SELECTED;
     m_TopNodes[TOP_BUTTON_ON].m_OkSoundEnabled = true;
@@ -1508,9 +1508,9 @@ void BsMenuBestFriendList::SetupTopControl()
 // 0x00311FF8 Unregistration
 void BsMenuBestFriendList::Trans_Unregistration()
 {
-    m_TopControl.m_Flags &= ~ButtonActionControl::DISABLED;
-    m_NameControl.m_Flags &= ~ButtonActionControl::DISABLED;
-    m_PassportControl.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_TopControl.SetFlags(ButtonActionControl::DISABLED, false);
+    m_NameControl.SetFlags(ButtonActionControl::DISABLED, false);
+    m_PassportControl.SetFlags(ButtonActionControl::DISABLED, false);
     BsMenuTab::s_Flags &= ~BsMenuTab::DO_NOT_UPDATE_BUTTONS;
 }
 
@@ -1531,7 +1531,7 @@ inline static void SetupRowControl(ButtonActionControl* control, ButtonActionNod
     desc.resAcc = reader;
     desc.layout = layout;
     control->Initialize(desc, NULL);
-    control->m_Flags |= ButtonActionControl::ENABLE_BUTTON_SHORTCUT;
+    control->SetFlags(ButtonActionControl::ENABLE_BUTTON_SHORTCUT, true);
     ButtonActionNode::Info info = {NULL, NULL, nn::math::VEC2(0.0f, CURSOR_OFFSET_Y), 0, 0, NULL};
     for (s32 i = 0; i < BsMenuBestFriendList::ROW_NUM; i++) {
         g_FormatBuffer.format("%s_%02d", pane, i);
@@ -1554,7 +1554,7 @@ inline static void SetupRowControl(ButtonActionControl* control, ButtonActionNod
         node->m_SoundMode = true;
     }
     control->SetCursor(false);
-    control->m_Flags &= ~ButtonActionControl::DISABLED;
+    control->SetFlags(ButtonActionControl::DISABLED, false);
     control->m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_CURSOR;
 }
 

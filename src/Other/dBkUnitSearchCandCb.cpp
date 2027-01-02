@@ -3,10 +3,10 @@
 // 0x002D6BB8 slot 0x04
 bool BkUnitSearchCandCb::IsCandidateXZ(s32 x, s32 z)
 {
-    if (m_pCallback == NULL) {
-        return false;
+    if (m_pCallback != NULL) {
+        return m_pCallback(m_BlockX, m_BlockZ, x, z, m_Arg);
     }
-    return m_pCallback(m_BlockX, m_BlockZ, x, z, m_Arg);
+    return false;
 }
 
 // (the slot of SearchCandXZ<16, 16>: armlink folded it with FdBkSearchCand::IsCandidateXZ)

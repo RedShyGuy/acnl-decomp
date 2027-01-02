@@ -345,9 +345,7 @@ nn::pia::local::LocalAroundNetworkSearchJob::LocalAroundNetworkSearchJob()
 // 0x00422BC4 (deleting dtor)
 nn::pia::local::LocalAroundNetworkSearchJob::~LocalAroundNetworkSearchJob()
 {
-    if (m_pBackgroundCallContext != NULL) {
-        common::DeleteObject(m_pBackgroundCallContext);
-    }
+    common::DeleteObject(m_pBackgroundCallContext);
 }
 
 } // namespace local

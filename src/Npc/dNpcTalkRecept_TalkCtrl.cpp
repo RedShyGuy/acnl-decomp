@@ -149,7 +149,7 @@ void NpcTalkRecept::TalkCtrl::BeginTalk()
 // 0x00239F90 (name is ours)
 void NpcTalkRecept::TalkCtrl::BeginTalkTurn()
 {
-    m_pOwner->m_pNpc->m_Action.RequestState4(0, &m_Angle, &m_TurnStep, 0, g_Unknown8816A4);
+    m_pOwner->m_pNpc->m_Action.RequestState4(0, m_Angle, m_TurnStep, 0, g_Unknown8816A4);
     BeginCamera();
     m_Phase = 0;
 }
@@ -179,7 +179,8 @@ void NpcTalkRecept::TalkCtrl::UpdateTalkTurn()
     switch (m_Phase) {
     case 0: {
         AcNpc* npc = m_pOwner->m_pNpc;
-        if (m_Angle == static_cast<s16>(npc->m_Rotation.y.value) && npc->m_Action.m_State == ACTION_TURN &&
+        if (static_cast<s16>(m_Angle.value) == static_cast<s16>(npc->m_Rotation.y.value) &&
+            npc->m_Action.m_State == ACTION_TURN &&
             npc->m_Action.m_IsInterruptible) {
             npc->m_Action.RequestState0(0, m_MorphFrames);
             m_pOwner->StartMessages();
@@ -211,7 +212,7 @@ bool NpcTalkRecept::TalkCtrl::StartTalk(bool isWait)
     }
     m_NextState = STATE_TALK;
     m_TurnStep = g_Unknown9547E2;
-    m_Angle = m_pOwner->m_pNpc->m_Rotation.y.value;
+    m_Angle = m_pOwner->m_pNpc->m_Rotation.y;
     m_IsWait = isWait;
     return true;
 }
@@ -225,7 +226,7 @@ bool NpcTalkRecept::TalkCtrl::StartTalkTurn(const DemoActor* player, s16 step)
     }
     m_NextState = STATE_TALK_TURN;
     m_TurnStep = step;
-    m_Angle = m_pOwner->m_pNpc->GetAngleTo(player).value;
+    m_Angle = m_pOwner->m_pNpc->GetAngleTo(player);
     m_IsWait = true;
     return true;
 }
@@ -251,9 +252,8 @@ void NpcTalkRecept::TalkCtrl::UpdateLookBody()
     }
     m_IsLooking = true;
     LookHead(npc);
-    const math::Angle16 angle = m_pOwner->m_pNpc->GetAngleTo(actor);
-    const s16 target = angle.value;
-    m_pOwner->m_pNpc->m_Action.RequestState4(0, &target, &g_Unknown9548A6, 0, g_Unknown8816A4);
+    const math::Angle16 target = m_pOwner->m_pNpc->GetAngleTo(actor);
+    m_pOwner->m_pNpc->m_Action.RequestState4(0, target, g_Unknown9548A6, 0, g_Unknown8816A4);
 }
 
 // 0x0023A4B8 (name is ours)
@@ -266,7 +266,7 @@ void NpcTalkRecept::TalkCtrl::BeginPrepare()
 // 0x0023A4E4 (name is ours)
 void NpcTalkRecept::TalkCtrl::BeginPrepareTurn()
 {
-    m_pOwner->m_pNpc->m_Action.RequestState4(0, &m_Angle, &m_TurnStep, 0, g_Unknown8816A4);
+    m_pOwner->m_pNpc->m_Action.RequestState4(0, m_Angle, m_TurnStep, 0, g_Unknown8816A4);
     m_Phase = 0;
 }
 
@@ -321,11 +321,11 @@ void NpcTalkRecept::TalkCtrl::UpdateLookHead()
     AcNpc* self = m_pOwner->m_pNpc;
     const s16 diff = angle - self->m_Rotation.y.value;
     if (diff > g_Unknown869488) {
-        const s16 target = angle - g_Unknown869488;
-        self->m_Action.RequestState4(0, &target, &g_Unknown9548A6, 0, g_Unknown8816A4);
+        const math::Angle16 target(angle - g_Unknown869488);
+        self->m_Action.RequestState4(0, target, g_Unknown9548A6, 0, g_Unknown8816A4);
     } else if (diff < -g_Unknown869488) {
-        const s16 target = angle + g_Unknown869488;
-        self->m_Action.RequestState4(0, &target, &g_Unknown9548A6, 0, g_Unknown8816A4);
+        const math::Angle16 target(angle + g_Unknown869488);
+        self->m_Action.RequestState4(0, target, g_Unknown9548A6, 0, g_Unknown8816A4);
     }
 }
 
@@ -338,7 +338,7 @@ bool NpcTalkRecept::TalkCtrl::Prepare(bool isWait)
     }
     m_NextState = STATE_PREPARE;
     m_TurnStep = g_Unknown9547E2;
-    m_Angle = m_pOwner->m_pNpc->m_Rotation.y.value;
+    m_Angle = m_pOwner->m_pNpc->m_Rotation.y;
     m_IsWait = isWait;
     return true;
 }
@@ -352,7 +352,7 @@ bool NpcTalkRecept::TalkCtrl::PrepareTurn(const DemoActor* player, s16 step)
     }
     m_NextState = STATE_PREPARE_TURN;
     m_TurnStep = step;
-    m_Angle = m_pOwner->m_pNpc->GetAngleTo(player).value;
+    m_Angle = m_pOwner->m_pNpc->GetAngleTo(player);
     m_IsWait = true;
     return true;
 }
@@ -368,7 +368,7 @@ void NpcTalkRecept::TalkCtrl::Update()
             m_pOwner->m_TalkCtrl.Prepare(true);
         } else {
             DemoActor* player = PlayerGetActorEntry(m_pOwner->m_TalkPlayer, false);
-            m_pOwner->m_TalkCtrl.PrepareTurn(player, g_Unknown9547E2);
+            m_pOwner->m_TalkCtrl.PrepareTurn(player, g_Unknown9547E2.value);
         }
         m_pOwner->vf_0xFC();
         m_pStartCheck = NULL;

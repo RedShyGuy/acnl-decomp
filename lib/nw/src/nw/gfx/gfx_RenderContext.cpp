@@ -509,12 +509,5 @@ void nw::gfx::RenderContext::SetModelMatrixForSkeletalModel(SkeletalModel* pMode
     m_pModel = pModel;
 }
 
-// 0x00497454 slot 0x00 | nintendogs:bytes
-// 0x00497448 (deleting dtor)
-nw::gfx::RenderContext::~RenderContext()
-{
-    // (only the members are destroyed)
-}
-
 } // namespace gfx
 } // namespace nw

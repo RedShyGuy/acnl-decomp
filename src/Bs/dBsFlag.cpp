@@ -48,7 +48,7 @@ nn::math::VEC3 g_FlagCreatePosition(1915.0f, 192.0f, 536.0f);
 // 0x0098BF00 (name is ours)
 ssys::ma::Vec3 g_FlagCreateOffset(VEC3_ZERO);
 // 0x009502E0 (name is ours)
-math::Angle16Vec3 g_FlagCreateRotation = {{0}, {0}, {0}};
+math::Angle16Vec3 g_FlagCreateRotation(0, 0, 0);
 
 // 0x005BF404 (name is ours)
 oml::framework::Process* BsFlag::Create(const ssys::ma::Vec3* position, const ssys::ma::Vec3* offset,
@@ -81,15 +81,16 @@ bool BsFlag::EndInitialize()
 {
     m_ModelLoader.InitializeCgfx(&m_Allocator, NULL, true);
     Func52E9D8(&m_Matrix, &m_Position, &m_Rotation);
-    void* texture = m_DesignLoader.GetGraphicsFile().ptr()->textures.GetData(0);
+    void* texture = m_DesignLoader.GetGraphicsFile().ptr()->textures.dic.GetData(0);
     const nw::gfx::res::ResModelData* model =
-        static_cast<const nw::gfx::res::ResModelData*>(m_ModelLoader.GetGraphicsFile().ptr()->models.GetData(0));
-    nw::gfx::res::ResMaterialData* material = static_cast<nw::gfx::res::ResMaterialData*>(model->materials.GetData("m_flag"));
+        static_cast<const nw::gfx::res::ResModelData*>(m_ModelLoader.GetGraphicsFile().ptr()->models.dic.GetData(0));
+    nw::gfx::res::ResMaterialData* material =
+        static_cast<nw::gfx::res::ResMaterialData*>(model->materials.dic.GetData("m_flag"));
     if (material != NULL && texture != NULL) {
         g3d::SetTexture(nw::gfx::res::ResMaterial(material), "cloth", nw::gfx::res::ResTexture(texture));
     }
     m_Functor.Initialize(&m_Allocator, m_Matrix, false);
-    m_Functor.CreateModel(nw::gfx::res::ResSceneObject(m_ModelLoader.GetGraphicsFile().ptr()->models.GetData(0)),
+    m_Functor.CreateModel(nw::gfx::res::ResSceneObject(m_ModelLoader.GetGraphicsFile().ptr()->models.dic.GetData(0)),
                           &m_Allocator);
     if (GetArg() == KIND_0) {
         m_Functor.m_Center.x = g_FlagCenterKind0.x;
@@ -104,7 +105,6 @@ bool BsFlag::EndInitialize()
 void BsFlag::CalcWave()
 {
     math::Angle16 rotateY;
-    rotateY.value = 0;
     MakeWorldCurveMatrix(&m_Matrix, &m_Position, rotateY);
     const nn::math::MTX34 offset(1.0f, 0.0f, 0.0f, m_Offset.x, 0.0f, 1.0f, 0.0f, m_Offset.y, 0.0f, 0.0f, 1.0f, m_Offset.z);
     sead::Matrix34CalcCtr<f32>::multiply(m_Matrix, m_Matrix, offset);
@@ -153,8 +153,9 @@ bool BsFlag::StartInitialize()
 // 0x005BF9B0 slot 0x54 (name is ours)
 bool BsFlag::EndFinalize()
 {
-    m_Functor.m_Model.Finalize();
-    m_Functor.m_Func.Finalize();
+    FlagFunctor& functor = m_Functor;
+    functor.m_Model.Finalize();
+    functor.m_Func.Finalize();
     m_DesignLoader.Release();
     m_ModelLoader.Unload();
     m_Allocator.DestroyHeap();

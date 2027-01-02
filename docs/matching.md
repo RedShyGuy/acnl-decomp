@@ -719,8 +719,8 @@ section after the gap has a different offset.
   `__rt_memcpy_w`); only the fields at odd offsets are packed: `SvTime unk_0x8BE __attribute__((packed));` (SvNpc),
   unk_0x1AE6E and unk_0x1DABE (SvTownData); SvPlayer needs none. Tool: scratchpad unpack.py/offchk.py (removes the
   pack pair and packs the first field that moves until every commented offset holds).
-- BitFlag96::Test has the range test of the class (bit >= 96 gives false; copy 0x316964), BitFlag7::Test
-  0x316984, BitFlag9::Clear 0x814D8C: the Thumb code calls these copies. With the range test ARMCC inlines
+- BitFlag<96>::Test has the range test of the class (bit >= 96 gives false; copy 0x316964), BitFlag<7>::Test
+  0x316984, BitFlag<9>::Clear 0x814D8C: the Thumb code calls these copies. With the range test ARMCC inlines
   AcPlayer::UpdatePostClose into UpdatePostClose2, which falls into it in the original (open).
 
 - Null checks with a return: `if (p == NULL) { return 0; } if (!p->F()) { return 0; }` lets ARMCC reuse the
@@ -934,7 +934,7 @@ section after the gap has a different offset.
   block (`fgobj::FinishCoinStone`).
 - Parameters the original masks with `and #255` at every caller are `u8` (`ftr::Touch::Get`/`GetActor`).
 - "(copy)" lines are read only above definitions (in a .cpp or above an inline definition in a header), not above a
-  declaration: `libms::FlowNode::GetParam(u32*)` 0x756AD0 (+3), `JmpUnit::operator=`, `BitFlag8::Set`.
+  declaration: `libms::FlowNode::GetParam(u32*)` 0x756AD0 (+3), `JmpUnit::operator=`, `BitFlag<8>::Set`.
 - Tables a function addresses through one base literal belong to its translation unit: the EntryData tables
   (dNetGameMgr_EntryDataTables.cpp) are a multifile group with dNetGameMgr_EntryData.cpp; Load/Save index them through
   `GetData(u8)`/`GetDataSize(u8)` (the original masks the index once). Open: the original calls the function under the
@@ -1082,8 +1082,7 @@ inline in its header.
   of the access. If all calls were replaced, the function is missing in the binary. This does not hold for every
   getter: `ssys::st::List::GetFirst` is inline (out of line it cost about 35 matches).
 - `state::Mode` and `state::Step`: the table and its length are one small struct; the loop goes over an info pointer,
-  the comparison is a method of the info. Open: `Mode::Change` (about 80 copies) has the right length and differs in
-  one register (the table pointer).
+  the comparison is a method of the info. `Mode::Change`: see "Open" below.
 - An inline helper with a `const s32&` parameter keeps a constant argument in a register.
 - Whether ARMCC inlines a small function of the same file depends on its form: separate `if (...) { return false; }`
   statements are called, one `return a && b;` is inlined. A `?:` clamp in `AcFtr::GetFtrKind` made its callers match.
@@ -1128,6 +1127,46 @@ inline in its header.
 - nex core: the addresses 0x96C910..0x96CDF4 give the original order of the files in the blob. About 25 variables in
   between are not referenced by anything known, so about 20 functions still differ in one offset.
 
+### Inlining (2027-01-02)
+
+- ARMCC decides per translation unit, by the estimated size of the function times the number of its calls. Out-of-line
+  functions of the same file have a small budget (their calls stay `bl`/`b`), `inline`, in-class and template functions
+  a larger one; above it an inline function becomes a shared copy. Fewer levels of inline helpers lower the estimate.
+- Where we inline more than the original, the called function usually lives in another file. Where the original inlines
+  more, it compiled more files together (a `--multifile` group).
+
+### Local variables, references and flags (2027-01-02)
+
+- A reference to a member object as a local (`Tab<4>& tab = m_Tab; tab.Change(...)`) calculates its address once and
+  before the arguments; writing `m_Tab.` at every use calculates it after them. Both occur in the original.
+- `IWord& dst = m_Tag5_0; dst.Copy(word);` is a virtual tail call. `static_cast<IWord&>(m_Tag5_0).Copy(word)` is not
+  (ARMCC knows the class and inlines the call).
+- An argument with a name of its own (`const s32 slot = GetSlot(index); return GetIcon(slot)...`) is evaluated before
+  the address of the object. The same holds for a value in front of a later call (`item::GetIndex`).
+- `bool result = false; if (...) { result = true; } return result;` keeps the result in its own register
+  (`mov r1, #0 ... moveq r1, #1; mov r0, r1`); `return a == b;` gives `moveq`/`movne`.
+- `if (SvPlayer* player = SvGetCurrentPlayer()) {` and the early return give a different order of the address
+  calculations in front of the call.
+- The address of a member of an object that may be missing is a conditional expression:
+  `inventory = player != NULL ? &player->inventory : NULL;` followed by one test of `inventory`.
+- `m_Timer--; if (m_Timer > 0)` and `if (--m_Timer > 0)` use different registers.
+- Declaring first and assigning afterwards keeps the copy of a structure (`DateTimeParameters date; date = ...;`).
+- `u16& bits = m_Bits; bits &= ~mask;` gives the access with writeback (`ldrh r1, [r0, #14]!; strh r1, [r0]`).
+- The order of two assignments to the same structure matters: the original does not always fill `g_CommonDialogArg` in the
+  order of its members.
+- Flag bytes are bit arrays: `SmallBitArray<N>`, `BitFlag<N>` (g_PlayerWork.flags is a `BitFlag<15>`).
+- A state of a file that is addressed through several literals is a row of variables, no structure (`time_Api.cpp`). A
+  write through a helper with a reference parameter uses the literal of the variable itself.
+- `x % 10u` is `umull`, `x % 10` with a signed x is `smull`. Loops over small tables use s32 and u32 counters; the
+  condition (`blt`/`bcc`) shows which one.
+
+### Angles (2027-01-02)
+
+- `math::Angle16` has a default constructor that stores 0 (copy 0x007C8A08) and the constructor `Angle16(s16)`
+  (0x00304000). Functions that calculate an angle (`Atan2`, `math::GetAngleY`, `Actor::CalcAngleY`) return s16. Angle
+  parameters are `const math::Angle16&` where callers pass a literal, else by value.
+- Rotation matrices write the row of the axis of rotation first.
+
 ### Open
 
 - `AcInsectField*` and the player/NPC model destructors: the original calls the base destructor with `bl` + `pop`
@@ -1139,3 +1178,8 @@ inline in its header.
 - `BsMenuMgr::CountPocketItems/CollectPocketItems` (exact address in BsMenuMgr's own range),
   `SeqEngine::InsertTag5_24OrWord278` (the two branches have different argument orders), `TalkSeq::Tag18_1`,
   `AcFtr::TurnOnAudio`, `SvMyDesign::IsWearable`.
+- Player actions store the bytes 5, 6, 9 and 10 of their action data through the register of the state in the same basic
+  block that calculates `state + 14` (about 60 functions, e.g. 0x661770, 0x65ED68); no form of the source gives that yet.
+- `state::Mode::Change`: about 56 copies in classes with `Mode` as their second base differ in one register. The
+  definition in the header matches the copies of the classes that have it as their first base.
+- `BitFlag<N>::Set`: in 8 copies the original masks the bit (`and r3, r1, #7`) before the `push`.

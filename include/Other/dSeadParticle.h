@@ -116,11 +116,11 @@ public:
 };
 ASSERT_SIZE(SeadParticle, 0x24);
 
-#include "Camera/dCameraGame.h"
+#include "Camera/camera_Api.h"
 #include <math.h>
 
 inline void SeadParticle::SetPerspectiveFactor(sead::ptcl::PtclSystem* system)
 {
     // 1.2 / tan(field of view in radians; pi / 180 is a literal in the original)
-    system->field_0x8C0 = 1.2f / std::tan(CameraGame::ResetPerspectiveParam() * 2.0f * 0.5f * 0.017453292f);
+    system->field_0x8C0 = 1.2f / std::tan(camera::ResetPerspectiveParam() * 2.0f * 0.5f * 0.017453292f);
 }

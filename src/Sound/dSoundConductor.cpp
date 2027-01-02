@@ -29,9 +29,7 @@ inline s32 Ceil(f32 value)
 
 inline void SetSequenceTempo(SoundHandleBindSeq& handle, f32 ratio)
 {
-    if (handle.m_SequenceHandle.m_pSound != NULL) {
-        handle.m_SequenceHandle.m_pSound->SetTempoRatio(ratio);
-    }
+    handle.m_SequenceHandle.SetTempoRatio(ratio);
 }
 } // namespace
 
@@ -117,9 +115,7 @@ void SoundConductor::Follow(u32 song, nw::snd::SoundHandle* musicHandle, u32 pos
     } else {
         m_UpbeatTicks = upbeat % TICKS_PER_BEAT;
     }
-    if (m_Handle.m_pSound != NULL) {
-        m_Handle.m_pSound->Stop(0);
-    }
+    m_Handle.Stop(0);
     m_ControlTick = 0;
     m_MusicTick = 0;
     m_TempoRatio = info->GetTempoRatio(song);
@@ -156,9 +152,7 @@ void SoundConductor::Follow(u32 song, nw::snd::SoundHandle* musicHandle, u32 pos
         next = count * grid;
     }
     m_TicksPerBeat = next - position;
-    if (m_Handle.m_SequenceHandle.m_pSound != NULL) {
-        m_Handle.m_SequenceHandle.m_pSound->WriteVariable(0, next);
-    }
+    m_Handle.m_SequenceHandle.WriteVariable(0, next);
     m_State = STATE_FOLLOWING;
 }
 
@@ -178,8 +172,8 @@ void SoundConductor::Finalize()
     m_State = STATE_NONE;
     s_IsStarted = false;
     static_cast<nw::snd::SoundArchivePlayer*>(SoundMgr::s_pInstance->m_pPlayer)->SetSequenceUserprocCallback(NULL, NULL);
-    if (m_Handle.m_pSound != NULL) {
-        m_Handle.m_pSound->Stop(0);
+    if (m_Handle.IsAttached()) {
+        m_Handle.Stop(0);
     }
 }
 
@@ -188,7 +182,7 @@ s16 SoundConductor::GetTickInBeat()
 {
     s16 result = 0;
     if (m_Handle.m_pSound != NULL) {
-        u32 tick = m_Handle.m_SequenceHandle.m_pSound != NULL ? m_Handle.m_SequenceHandle.m_pSound->GetTick() : 0;
+        u32 tick = m_Handle.m_SequenceHandle.GetTick();
         if ((m_State != STATE_FOLLOWING || m_pMusic != NULL) && m_BaseTick <= tick) {
             result = tick - m_BaseTick;
         }
@@ -252,7 +246,7 @@ void SoundConductor::Update()
     }
     if (m_pMusic != NULL && m_pMusic->m_pSound != NULL) {
         nw::snd::SequenceSoundHandle music(m_pMusic);
-        u32 tick = music.m_pSound != NULL ? music.m_pSound->GetTick() : 0;
+        u32 tick = music.GetTick();
         m_MusicTick = tick;
         if (m_State == STATE_FOLLOWING || m_State == STATE_STOPPING) {
             u32 tempo = DEFAULT_TEMPO;
@@ -269,7 +263,7 @@ void SoundConductor::Update()
         }
     }
     if (m_Handle.m_pSound != NULL) {
-        u32 tick = m_Handle.m_SequenceHandle.m_pSound != NULL ? m_Handle.m_SequenceHandle.m_pSound->GetTick() : 0;
+        u32 tick = m_Handle.m_SequenceHandle.GetTick();
         m_ControlTick = tick;
         m_FramesToBeat = Ceil(static_cast<f32>(m_TicksPerBeat - (tick - m_BaseTick)) * TICK_FRAMES / m_Tempo);
     }

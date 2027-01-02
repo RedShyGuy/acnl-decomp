@@ -25,8 +25,18 @@ public:
     {
         u8 current;
         u8 highest = maxVersion;
-        current = version;
-        pMessage->AppendRaw(&std::min(current, highest), sizeof(u8));
+        const u8 value = version;
+        current = value;
+        pMessage->AppendRaw(&GetLower(highest, current), sizeof(u8));
+    }
+    // (inline) the lower one of two versions
+    static const u8& GetLower(const u8& a, const u8& b)
+    {
+        const u8* lower = &b;
+        if (a < b) {
+            lower = &a;
+        }
+        return *lower;
     }
     // the version and the size (false on an error; the byte read out of line or inline)
     // the reader continues after the members of the size (the unknown ones are skipped)

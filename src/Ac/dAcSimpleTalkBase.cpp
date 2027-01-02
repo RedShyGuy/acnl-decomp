@@ -38,7 +38,7 @@ bool AcSimpleTalkBase::vf_0x4C(DemoActor* actor)
         if (other == NULL || self == NULL) {
             return false;
         }
-        const s16 angle = CalcAngleY(other, self).value;
+        const s16 angle = CalcAngleY(other, self);
         s16 otherTurn = static_cast<s16>(angle - actor->m_Rotation.y.value);
         s16 selfTurn = static_cast<s16>(static_cast<s16>(angle + 0x8000) - m_Rotation.y.value);
         if (otherTurn < 0) {

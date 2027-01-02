@@ -1,4 +1,5 @@
 #include "Bs/dBsShadowMapMgr.h"
+#include "math/dAngle16.h"
 #include "nn/nstd/nstd_String.h"
 #include "Ac/dAcRobjTrain.h"
 #include "Ac/dAcStrc.h"
@@ -695,8 +696,8 @@ oml::framework::Result BsShadowMapMgr::Calc()
     m_ViewTarget = BsCamera::s_pInstance->m_pCamera->m_Target;
     m_Target = m_ViewTarget;
     if (stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent())) {
-        m_Target.z += m_TargetDistance * nn::math::CosIdx(BsCamera::s_pInstance->m_pCamera->m_Rotation[1]);
-        m_Target.x += m_TargetDistance * nn::math::SinIdx(BsCamera::s_pInstance->m_pCamera->m_Rotation[1]);
+        m_Target.z += m_TargetDistance * math::CosIdx(BsCamera::s_pInstance->m_pCamera->m_Rotation[1]);
+        m_Target.x += m_TargetDistance * math::SinIdx(BsCamera::s_pInstance->m_pCamera->m_Rotation[1]);
     } else {
         m_Target.z += m_TargetDistance;
     }
@@ -707,8 +708,8 @@ oml::framework::Result BsShadowMapMgr::Calc()
         return oml::framework::RESULT_SUCCESS;
     }
     const math::Angle16 curve = GetWorldCurvePosition(&m_Target, m_Target);
-    const f32 curveSin = nn::math::SinIdx(curve.value);
-    const f32 curveCos = nn::math::CosIdx(curve.value);
+    const f32 curveSin = math::SinIdx(curve.value);
+    const f32 curveCos = math::CosIdx(curve.value);
     const f32 lightX = 0.0f;
     if (!stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent())) {
         // the angle of the sun at the hour (the result is not used in the original)

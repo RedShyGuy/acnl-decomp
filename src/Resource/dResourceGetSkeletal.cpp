@@ -25,7 +25,7 @@ inline nw::gfx::res::ResMaterialData* GetMaterialData(nw::gfx::Model* model, s32
 // 0x00174BB0 (name is ours)
 void SetMaterialAlpha(g3d::Model* model, s32 alpha, const char* materialName, bool isOriginal, s32 colorIdx)
 {
-    const s32 index = model->GetModel()->GetResModel().ptr()->materials.GetDic().GetIndex(materialName);
+    const s32 index = model->GetModel()->GetResModel().ptr()->materials.dic.GetIndex(materialName);
     if (index < 0 || index >= 2) {
         return;
     }
@@ -153,7 +153,7 @@ void ResourceGetSkeletal::SetAnimSpeed(f32 speed)
 // 0x002FDF90 (name is ours)
 void ResourceGetSkeletal::SetMainAlpha(s32 alpha, bool withHire, bool isOriginal)
 {
-    const s32 main = m_Model.GetModel()->GetResModel().ptr()->materials.GetDic().GetIndex("m_main");
+    const s32 main = m_Model.GetModel()->GetResModel().ptr()->materials.dic.GetIndex("m_main");
     nw::gfx::res::ResMaterialData* material = GetMaterialData(m_Model.GetModel(), main, isOriginal);
     if (material != NULL) {
         g3d::SetConstantColor(material, 1, -1, -1, -1, alpha);
@@ -161,7 +161,7 @@ void ResourceGetSkeletal::SetMainAlpha(s32 alpha, bool withHire, bool isOriginal
     if (!withHire) {
         return;
     }
-    const s32 hire = m_Model.GetModel()->GetResModel().ptr()->materials.GetDic().GetIndex("hire");
+    const s32 hire = m_Model.GetModel()->GetResModel().ptr()->materials.dic.GetIndex("hire");
     material = GetMaterialData(m_Model.GetModel(), hire, isOriginal);
     if (material != NULL) {
         g3d::SetConstantColor(material, 1, -1, -1, -1, alpha);

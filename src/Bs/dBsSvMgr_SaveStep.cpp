@@ -380,7 +380,7 @@ void BsSvMgr::SaveStep::Step_InitializeGameStartNet()
 // 0x00609B30 (name is ours, "駅の中へ")
 void BsSvMgr::SaveStep::Step_IntoStation()
 {
-    math::Angle16Vec3 rotation = {0, 0xA800, 0};
+    math::Angle16Vec3 rotation(0, 0xA800, 0);
     nn::math::VEC3_ position;
     position.x = 237.0f;
     position.y = 32.0f;
@@ -1173,9 +1173,8 @@ void BsSvMgr::SaveStep::Step_WaitNewPlayerReceived()
 // 0x0060AF54 (name is ours, "再接続待ち")
 void BsSvMgr::SaveStep::Step_WaitReconnect()
 {
-    netgame::NetGameMgr* mgr = netgame::NetGameMgr::s_pInstance;
-    if (mgr->m_IslandMgr.unk_0x13E) {
-        mgr->m_IslandMgr.unk_0x13E = false;
+    if (netgame::NetGameMgr::s_pInstance->m_IslandMgr.unk_0x13E) {
+        netgame::NetGameMgr::s_pInstance->m_IslandMgr.SetUnk_0x13E(false);
         Next();
     }
 }
@@ -1218,9 +1217,9 @@ void BsSvMgr::SaveStep::Step_WaitDisconnectVisitor()
 // 0x0060B044 (name is ours, "ツアー準備完了待ち")
 void BsSvMgr::SaveStep::Step_WaitTourReady()
 {
-    netgame::NetGameMgr* mgr = netgame::NetGameMgr::s_pInstance;
-    if (mgr->m_IslandMgr.unk_0x147) {
-        mgr->m_IslandMgr.unk_0x147 = false;
+    netgame::IslandMgr& islandMgr = netgame::NetGameMgr::s_pInstance->m_IslandMgr;
+    if (islandMgr.unk_0x147) {
+        islandMgr.unk_0x147 = false;
         Next();
     }
 }

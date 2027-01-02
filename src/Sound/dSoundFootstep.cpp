@@ -32,7 +32,9 @@ inline u32 GetCoveredSound()
 
 inline void ApplyOwner(nw::snd::SoundHandle& handle, const SoundObjBase* owner)
 {
-    handle.SetPan(owner->m_Pan);
+    if (handle.IsAttached()) {
+        handle.SetPan(owner->m_Pan);
+    }
     handle.SetSurroundPan(owner->m_SurroundPan);
 }
 } // namespace
@@ -86,9 +88,7 @@ void SoundFootstep::PlayOnce(u32 baseSound, u32 walkSound, u32 groundValue)
     handle.SetVolume(m_pOwner->m_Volume, 0);
     ApplyOwner(handle, m_pOwner);
     nw::snd::SequenceSoundHandle sequence(&handle);
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->WriteVariable(10, m_Variable);
-    }
+    sequence.WriteVariable(10, m_Variable);
     if (m_IsBell) {
         nw::snd::SoundHandle bell;
         SoundMgr::s_pInstance->StartSound(&bell, SE_ACT_WALK_BELL);
@@ -146,13 +146,13 @@ void SoundFootstep::Walk(f32 speed, u32 walkSound, u32 groundValue)
     if (!isBellOnly) {
         nw::snd::SoundHandle handle;
         mgr->StartSound(&handle, walkSound + foot);
-        handle.SetVolume(volume, 0);
+        if (handle.IsAttached()) {
+            handle.SetVolume(volume, 0);
+        }
         handle.SetPitch(pitch);
         ApplyOwner(handle, m_pOwner);
         nw::snd::SequenceSoundHandle sequence(&handle);
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->WriteVariable(10, m_Variable);
-        }
+        sequence.WriteVariable(10, m_Variable);
     }
     if (m_IsBell) {
         nw::snd::SoundHandle bell;

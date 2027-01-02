@@ -49,10 +49,7 @@ class AudioFxObjectCtr : public AudioFxObject
 public:
     virtual bool isKindOf(const RuntimeTypeInfo::Interface* typeInfo) const
     {
-        if (typeInfo == getTypeInfoStatic()) {
-            return true;
-        }
-        return AudioFxObject::isKindOf(typeInfo);
+        return typeInfo == getTypeInfoStatic() ? true : AudioFxObject::isKindOf(typeInfo);
     }
     // the type information of the class (inline everywhere; name is ours)
     static const RuntimeTypeInfo::Interface* getTypeInfoStatic()

@@ -99,7 +99,8 @@ void audio::bgm::StageOpusMgr::Initialize()
 // 0x00584D20
 void audio::bgm::StageOpusMgr::StartCarnival()
 {
-    s_EventOpusList.m_Carnival.m_State = 1;
+    EvOpusCarnival& carnival = s_EventOpusList.m_Carnival;
+    carnival.m_State = 1;
     SoundMgr::SPlayCarnival(0);
 }
 
@@ -193,8 +194,7 @@ void audio::bgm::StageOpusMgr::StopOpus()
 void audio::bgm::StageOpusMgr::RequestFortuneDemo(u32 fade)
 {
     if (m_OpusIndex == 24) {
-        RequestMgr::Times times(-1, -1, 0);
-        GetRequestMgr()->Request(KIND_JINGLE_B, STRM_BGM_IND_FORTUNEDEMO, fade, times);
+        GetRequestMgr()->Request(KIND_JINGLE_B, STRM_BGM_IND_FORTUNEDEMO, fade, -1);
     }
 }
 
@@ -206,8 +206,7 @@ void audio::bgm::StageOpusMgr::EndCarnivalLong()
     SoundMgr::SPlayCarnival(2);
     GetRequestMgr()->Remove(KIND_CARNIVAL, carnival.m_BgmId);
     carnival.m_BgmId = SEQ_BGM_EVT_CARNIVAL_END_L;
-    RequestMgr::Times times(-1, -1, 0);
-    GetRequestMgr()->Request(KIND_CARNIVAL, carnival.m_BgmId, 5, times);
+    GetRequestMgr()->Request(KIND_CARNIVAL, carnival.m_BgmId, 5, -1);
 }
 
 // 0x005850B8
@@ -216,8 +215,7 @@ void audio::bgm::StageOpusMgr::StartHarvestCook(u32 fade, u32 delay)
     EvOpusHarvest& harvest = s_EventOpusList.m_Harvest;
     harvest.m_State = EvOpusHarvest::STATE_COOKING;
     harvest.m_CookDelay = delay;
-    RequestMgr::Times times(-1, -1, 0);
-    GetRequestMgr()->Request(KIND_JINGLE_B, harvest.m_CookBgmId, fade, times);
+    GetRequestMgr()->Request(KIND_JINGLE_B, harvest.m_CookBgmId, fade, -1);
 }
 
 // 0x00585104
@@ -227,8 +225,7 @@ void audio::bgm::StageOpusMgr::Begin(stage::Name stage, bool isOnline)
         s_EventOpusList.m_Hide.m_IsStarted = 1;
         if (!s_ClockState.isNearHour) {
             u32 id = s_EventOpusList.m_Hide.GetBgmId();
-            RequestMgr::Times times(-1, -1, 0);
-            GetRequestMgr()->Request(KIND_STAGE_EVENT, id, 20, times);
+            GetRequestMgr()->Request(KIND_STAGE_EVENT, id, 20, -1);
         }
         GetTrackMixer()->m_IsSequenceAlt = 1;
         m_Flags &= ~FLAG_HIDE;
@@ -497,8 +494,7 @@ void audio::bgm::StageOpusMgr::RequestPrologue10()
     }
     StageOpusPrologue4* opus = static_cast<StageOpusPrologue4*>(m_pOpus);
     if (opus->m_IsTown) {
-        RequestMgr::Times times(12, -1, 0);
-        GetRequestMgr()->Request(KIND_JINGLE_B, STRM_BGM_PROLOGUE_10, 5, times);
+        GetRequestMgr()->Request(KIND_JINGLE_B, STRM_BGM_PROLOGUE_10, 5, 12);
         opus->m_IsFanfareHeard = 0;
         opus->m_HasFanfare = 1;
         opus->m_IsHouseChosen = 1;
@@ -554,7 +550,8 @@ void audio::bgm::StageOpusMgr::EndResult()
     if (m_OpusIndex != 40) {
         return;
     }
-    static_cast<StageOpusResult*>(m_pOpus)->m_IsFinished = 0;
+    StageOpusBase* opus = m_pOpus;
+    static_cast<StageOpusResult*>(opus)->m_IsFinished = 0;
     SoundMgr::SStopBgmFade(5);
     SoundMgr::SPlayJingle(SEQ_BGM_ISL_AWARD_FIN);
 }
@@ -584,8 +581,7 @@ void audio::bgm::StageOpusMgr::StopOffice()
 // 0x00585A50
 void audio::bgm::StageOpusMgr::RequestKind10()
 {
-    RequestMgr::Times times(0, -1, 0);
-    GetRequestMgr()->Request(10, 0, 5, times);
+    GetRequestMgr()->Request(10, 0, 5, 0);
 }
 
 // 0x00585A94
@@ -617,7 +613,8 @@ void audio::bgm::StageOpusMgr::RemoveMix21()
 void audio::bgm::StageOpusMgr::SetTownChanged()
 {
     if (m_OpusIndex == 1) {
-        static_cast<StageOpusVillageDowntown*>(m_pOpus)->m_IsEventChanged = 1;
+        StageOpusBase* opus = m_pOpus;
+        static_cast<StageOpusVillageDowntown*>(opus)->m_IsEventChanged = 1;
     }
 }
 
@@ -670,8 +667,7 @@ void audio::bgm::StageOpusMgr::RequestPrologue06()
         return;
     }
     StageOpusPrologue2* opus = static_cast<StageOpusPrologue2*>(m_pOpus);
-    RequestMgr::Times times(50, -1, 0);
-    GetRequestMgr()->Request(KIND_JINGLE_C, STRM_BGM_PROLOGUE_06, 0, times);
+    GetRequestMgr()->Request(KIND_JINGLE_C, STRM_BGM_PROLOGUE_06, 0, 50);
     opus->m_StartsLater = 1;
 }
 
@@ -800,8 +796,7 @@ void audio::bgm::StageOpusMgr::EndCarnivalShort()
     EvOpusCarnival& carnival = s_EventOpusList.m_Carnival;
     carnival.m_State = 0;
     carnival.m_BgmId = SEQ_BGM_EVT_CARNIVAL_END_S;
-    RequestMgr::Times times(-1, -1, 0);
-    GetRequestMgr()->Request(KIND_CARNIVAL, carnival.m_BgmId, 5, times);
+    GetRequestMgr()->Request(KIND_CARNIVAL, carnival.m_BgmId, 5, -1);
 }
 
 // 0x00585EF8

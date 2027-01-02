@@ -99,8 +99,8 @@ void SoundRiverMgr::Update()
         pan /= volumeSum;
         surroundPan /= volumeSum;
         SoundMgr::s_pInstance->HoldSound(&m_Handle, SE_ENV_RIVER);
-        if (m_Handle.m_pSound != NULL) {
-            m_Handle.m_pSound->SetVolume(maxVolume, 0);
+        if (m_Handle.IsAttached()) {
+            m_Handle.SetVolume(maxVolume, 0);
         }
         m_Handle.SetPan(pan);
         m_Handle.SetSurroundPan(surroundPan);

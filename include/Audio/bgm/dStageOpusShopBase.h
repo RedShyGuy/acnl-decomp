@@ -34,13 +34,13 @@ public:
     // the hour when the shop closes (32: never)
     virtual void InitCloseHour(); // 0x00587DA0 slot 0x48
 
-    u32 m_ShopBgmId;     // 0x20
-    u8 m_HasMix36;       // 0x24 the mix 36 is on in the shop
-    u8 m_HasMix36Online; // 0x25 also in an online game
-    u8 m_ShopState;      // 0x26 ShopState
-    s8 m_LastHour;       // 0x27 the last hour before the closing
-    s8 m_LastSecond;     // 0x28
-    s8 m_CloseHour;      // 0x29 (hours after midnight count from 24)
+    u32 m_ShopBgmId;       // 0x20
+    bool m_HasMix36;       // 0x24 the mix 36 is on in the shop
+    bool m_HasMix36Online; // 0x25 also in an online game
+    u8 m_ShopState;        // 0x26 ShopState
+    s8 m_LastHour;         // 0x27 the last hour before the closing
+    s8 m_LastSecond;       // 0x28
+    s8 m_CloseHour;        // 0x29 (hours after midnight count from 24)
 };
 ASSERT_OFFSET(StageOpusShopBase, m_ShopBgmId, 0x20);
 ASSERT_SIZE(StageOpusShopBase, 0x2C);

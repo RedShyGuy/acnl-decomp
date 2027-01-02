@@ -34,8 +34,7 @@ void audio::bgm::EvOpusCountdown::Begin()
 // 0x00586DEC
 void audio::bgm::EvOpusCountdown::OnStart()
 {
-    RequestMgr::Times times(0, -1, 0);
-    GetRequestMgr()->Request(KIND_STAGE_EVENT, m_BgmId, 20, times);
+    GetRequestMgr()->Request(KIND_STAGE_EVENT, m_BgmId, 20, 0);
 }
 
 // 0x00586E24

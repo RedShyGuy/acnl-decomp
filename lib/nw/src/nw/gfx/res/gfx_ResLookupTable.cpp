@@ -105,7 +105,7 @@ ReferenceTarget<ResLookupTable> GetReferenceLutTarget(ResReferenceLookupTable lu
     bool isFound = false;
     const char* pPath = lut.ptr()->path.To<char>();
     const char* pTableName = lut.ptr()->tableName.To<char>();
-    ResLookupTableSet tableSet(graphicsFile.ptr()->luts.GetData(pPath));
+    ResLookupTableSet tableSet(graphicsFile.ptr()->luts.dic.GetData(pPath));
     if (tableSet.IsValid()) {
         const void* pTable = DynamicCastData<ResLookupTableData>(tableSet.GetTable(pTableName).ptr(), ResLookupTable::TYPE_IMAGE);
         if (pTable != NULL) {

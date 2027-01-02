@@ -26,8 +26,8 @@ public:
     const ResLookupTableSetData* ptr() const { return m_pData; }
     bool IsValid() const { return m_pData != NULL; }
     s32 GetTableCount() const { return m_pData->tables.count; }
-    ResLookupTable GetTable(int index) const { return ResLookupTable(m_pData->tables.GetData(index)); }
-    ResLookupTable GetTable(const char* name) const { return ResLookupTable(m_pData->tables.GetData(name)); }
+    ResLookupTable GetTable(int index) const { return ResLookupTable(m_pData->tables.dic.GetData(index)); }
+    ResLookupTable GetTable(const char* name) const { return ResLookupTable(m_pData->tables.dic.GetData(name)); }
 
     void Cleanup(); // 0x00137638 | nintendogs:bytes [tier A]
     u32 Setup(os::IAllocator* pAllocator, ResGraphicsFile graphicsFile); // 0x004A7C5C | nintendogs:bytes [tier A]

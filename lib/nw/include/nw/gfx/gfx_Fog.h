@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "nn/math/math_MTX44.h"
+#include "nw/gfx/gfx_AnimGroup.h"
 #include "nw/gfx/gfx_TransformNode.h"
 #include "nw/gfx/res/gfx_ResFog.h"
 #include "nw/gfx/res/gfx_ResLookupTable.h"
@@ -9,7 +10,6 @@
 
 namespace nw {
 namespace gfx {
-class AnimGroup;
 class Camera;
 
 // RTTI N2nw3gfx3FogE @ 0x008D07CC
@@ -28,12 +28,20 @@ public:
     // (inline) a resource of its own is freed with the fog
     Fog(os::IAllocator* pAllocator, res::ResTransformNode resNode, const Description& description, res::ResFogData* pOwnResource,
         os::IAllocator* pResourceAllocator)
-        : TransformNode(pAllocator, resNode, description), m_pOwnResource(pOwnResource), m_pResourceAllocator(pResourceAllocator),
-          m_pLastUpdater(NULL), m_pLastUpdaterAllocator(NULL), m_Near(0.0f), m_Far(0.0f), m_WScale(0.0f), m_pAnimGroup(NULL),
+        : TransformNode(pAllocator, resNode, description), m_OwnResource(pOwnResource, pResourceAllocator),
+          m_LastUpdater(NULL, NULL), m_Near(0.0f), m_Far(0.0f), m_WScale(0.0f), m_pAnimGroup(NULL),
           m_pOriginalValue(NULL)
     {
     }
-    virtual ~Fog();
+    // 0x004A5644 (deleting dtor)
+    virtual ~Fog() // 0x004A5650 slot 0x00 | nintendogs:bytes-fuzzy
+    {
+        SafeDestroy(m_pAnimGroup);
+        if (m_pOriginalValue != NULL) {
+            GetAllocator()->Free(m_pOriginalValue);
+            m_pOriginalValue = NULL;
+        }
+    }
 
     virtual const TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x0073C6AC slot 0x08 | nintendogs:bytes
     virtual void Accept(ISceneVisitor* pVisitor); // 0x004A5298 slot 0x10 | nintendogs:bytes
@@ -53,12 +61,13 @@ public:
     static Fog* Create(SceneNode* pParent, res::ResSceneObject resObject, const Description& description, os::IAllocator* pAllocator); // 0x004A52EC (name is ours)
     void Update(const Camera* pCamera); // 0x004A550C | nintendogs:bytes [tier A]
 
+    typedef DynamicResPtr<res::ResFogUpdaterData, FreeDynamicRes<res::ResFogUpdaterData> > UpdaterPtr;
+
     static const TypeInfo s_TypeInfo;
 
-    res::ResFogData* m_pOwnResource;            // 0x148 (DynamicBuilder)
-    os::IAllocator* m_pResourceAllocator;       // 0x14C
-    res::ResFogUpdaterData* m_pLastUpdater;     // 0x150 the updater the table was made with
-    os::IAllocator* m_pLastUpdaterAllocator;    // 0x154
+    DynamicResPtr<res::ResFogData, DestroyResFog> m_OwnResource; // 0x148 (DynamicBuilder)
+    // the updater the table was made with
+    UpdaterPtr m_LastUpdater; // 0x150
     f32 m_Near;                                 // 0x158 the camera the table was made for
     f32 m_Far;                                  // 0x15C
     f32 m_WScale;                               // 0x160

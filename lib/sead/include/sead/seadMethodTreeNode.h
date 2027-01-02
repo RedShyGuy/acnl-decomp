@@ -92,7 +92,10 @@ public:
         unlock_();
     }
     // pauses the node and the nodes below it or calls them again (name is ours)
-    void pause(bool pause) { setPauseFlag(pause ? PAUSE_FLAG_ALL : PAUSE_FLAG_NONE); }
+    void pause(bool pause)
+    {
+        setPauseFlag(pause ? PAUSE_FLAG_ALL : PAUSE_FLAG_NONE);
+    }
 
     // binds the delegate to a method of obj (under the lock; name is ours)
     template <typename T>

@@ -20,6 +20,14 @@
 
 namespace {
 
+// (name is ours) the bytes of a received state (NULL: none)
+inline void CopyState(void* state, const void* value, u32 size)
+{
+    if (value != NULL) {
+        std::memcpy(state, value, size);
+    }
+}
+
 // (inline) the value is copied (a NULL value leaves the state)
 template <typename T>
 inline void CopyState(void* state, const void* value)
@@ -1959,65 +1967,49 @@ void InitNpcRecordState62(void* state)
 // 0x0018655C (name is ours)
 void UpdatePlayerState0(void* state, const void* value)
 {
-    if (value != NULL) {
-        std::memcpy(state, value, sizeof(PlayerNetState));
-    }
+    CopyState(state, value, sizeof(PlayerNetState));
 }
 
 // 0x00186570 (name is ours)
 void UpdatePlayerState1(void* state, const void* value)
 {
-    if (value != NULL) {
-        std::memcpy(state, value, sizeof(PlayerNetState));
-    }
+    CopyState(state, value, sizeof(PlayerNetState));
 }
 
 // 0x00186584 (name is ours)
 void UpdatePlayerState2(void* state, const void* value)
 {
-    if (value != NULL) {
-        std::memcpy(state, value, sizeof(PlayerNetState));
-    }
+    CopyState(state, value, sizeof(PlayerNetState));
 }
 
 // 0x00186598 (name is ours)
 void UpdatePlayerState3(void* state, const void* value)
 {
-    if (value != NULL) {
-        std::memcpy(state, value, sizeof(PlayerNetState));
-    }
+    CopyState(state, value, sizeof(PlayerNetState));
 }
 
 // 0x001865AC (name is ours)
 void UpdatePlayerActionState0(void* state, const void* value)
 {
-    if (value != NULL) {
-        std::memcpy(state, value, sizeof(PlayerState::ActionData));
-    }
+    CopyState(state, value, sizeof(PlayerState::ActionData));
 }
 
 // 0x001865C0 (name is ours)
 void UpdatePlayerActionState1(void* state, const void* value)
 {
-    if (value != NULL) {
-        std::memcpy(state, value, sizeof(PlayerState::ActionData));
-    }
+    CopyState(state, value, sizeof(PlayerState::ActionData));
 }
 
 // 0x001865D4 (name is ours)
 void UpdatePlayerActionState2(void* state, const void* value)
 {
-    if (value != NULL) {
-        std::memcpy(state, value, sizeof(PlayerState::ActionData));
-    }
+    CopyState(state, value, sizeof(PlayerState::ActionData));
 }
 
 // 0x001865E8 (name is ours)
 void UpdatePlayerActionState3(void* state, const void* value)
 {
-    if (value != NULL) {
-        std::memcpy(state, value, sizeof(PlayerState::ActionData));
-    }
+    CopyState(state, value, sizeof(PlayerState::ActionData));
 }
 
 // 0x00186A74 (name is ours)

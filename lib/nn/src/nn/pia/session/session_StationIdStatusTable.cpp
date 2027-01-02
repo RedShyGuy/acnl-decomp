@@ -538,7 +538,10 @@ bool nn::pia::session::StationIdStatusTable::IsJointSessionStation(const nn::pia
             }
             // while the joint session is made, only the stations of status 2
             if (pJob->m_Phase == 6 || pJob->m_Phase == 7 || pJob->m_Phase == 8) {
-                return it->m_Status == 2;
+                if (it->m_Status == 2) {
+                    return true;
+                }
+                return false;
             }
             return true;
         }

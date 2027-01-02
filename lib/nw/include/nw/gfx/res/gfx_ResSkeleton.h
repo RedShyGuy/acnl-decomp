@@ -87,7 +87,7 @@ struct ResSkeletonData
 
     u32 m_Unknown0x0[6];   // 0x00
     s32 boneCount;         // 0x18
-    ut::Offset boneDic;    // 0x1C ResDicPatricia of the ResBoneData
+    ut::DicOffset boneDic;   // 0x1C ResDicPatricia of the ResBoneData
     u32 m_Unknown0x20;     // 0x20
     u32 scalingRule;       // 0x24 ScalingRule (low byte)
     u32 flags;             // 0x28 Flag
@@ -105,8 +105,7 @@ public:
     s32 GetBoneCount() const { return m_pData->boneCount; }
     ResBone GetBone(int index) const
     {
-        ut::ResDicPatricia dic(m_pData->boneDic.To<ut::ResDicPatricia::Data>());
-        return ResBone(dic.GetDataByIndex(index));
+        return ResBone(m_pData->boneDic.GetData(index));
     }
     // the local transform of the bone at index (the game reads it; name is ours)
     const nn::math::Transform3& GetBoneTransform(int index) const // 0x0073C924 (name is ours)

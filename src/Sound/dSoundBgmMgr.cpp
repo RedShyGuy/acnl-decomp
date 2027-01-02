@@ -250,18 +250,14 @@ void SoundBgmMgr::ApplyTracks()
     case 6:
         if (mgr->m_EnvMgr.IsRaining()) {
             nw::snd::StreamSoundHandle stream(&m_Handle);
-            if (stream.m_pSound != NULL) {
-                stream.m_pSound->SetTrackVolume(1, 0.71f, 0);
-            }
+            stream.SetTrackVolume(1, 0.71f, 0);
         }
         break;
     case 7:
         mgr->StartSound(&m_MixHandle, m_MixId);
         if (mgr->m_EnvMgr.IsRaining()) {
             nw::snd::StreamSoundHandle stream(&m_Handle);
-            if (stream.m_pSound != NULL) {
-                stream.m_pSound->SetTrackVolume(1, 0.71f, 0);
-            }
+            stream.SetTrackVolume(1, 0.71f, 0);
         }
         break;
     case 8:
@@ -279,9 +275,7 @@ void SoundBgmMgr::ApplyTracks()
         nw::snd::SequenceSoundHandle sequence(&m_Handle);
         if (sequence.m_pSound != NULL) {
             sequence.m_pSound->SetTrackVolume(0x80, 0.0f);
-            if (sequence.m_pSound != NULL) {
-                sequence.m_pSound->SetTrackMute(0x80, nw::snd::SEQ_MUTE_STOP);
-            }
+            sequence.SetTrackMute(0x80, nw::snd::SEQ_MUTE_STOP);
         }
         break;
     }
@@ -309,9 +303,7 @@ void SoundBgmMgr::ApplyTracks()
     }
     case 16: {
         nw::snd::StreamSoundHandle stream(&m_Handle);
-        if (stream.m_pSound != NULL) {
-            stream.m_pSound->SetTrackVolume(2, 0.0f, 0);
-        }
+        stream.SetTrackVolume(2, 0.0f, 0);
         break;
     }
     }
@@ -435,7 +427,9 @@ void SoundBgmMgr::Update()
     if (m_VolumeDelay > 0 && --m_VolumeDelay == 0) {
         m_VolumeFader.SetTarget(1.0f, 30);
     }
-    m_Handle.SetVolume(m_VolumeFader.GetValue());
+    if (m_Handle.IsAttached()) {
+        m_Handle.SetVolume(m_VolumeFader.GetValue());
+    }
     switch (m_State) {
     case STATE_PREPARING:
         if (m_Handle.IsAttached() && m_Handle.m_pSound->IsPrepared()) {
@@ -464,20 +458,14 @@ void SoundBgmMgr::Update()
             m_TrackFader.Update();
             {
                 nw::snd::SequenceSoundHandle sequence(&m_MixHandle);
-                if (sequence.m_pSound != NULL) {
-                    sequence.m_pSound->SetTrackVolume(m_SeqTracksOn, m_TrackFader.GetValue());
-                }
-                if (sequence.m_pSound != NULL) {
-                    sequence.m_pSound->SetTrackVolume(m_SeqTracksOff, 1.0f - m_TrackFader.GetValue());
-                }
+                sequence.SetTrackVolume(m_SeqTracksOn, m_TrackFader.GetValue());
+                sequence.SetTrackVolume(m_SeqTracksOff, 1.0f - m_TrackFader.GetValue());
             }
             if (--m_MixCounter != 0) {
                 return;
             }
             nw::snd::SequenceSoundHandle sequence(&m_MixHandle);
-            if (sequence.m_pSound != NULL) {
-                sequence.m_pSound->SetTrackMute(m_SeqTracksOff, true);
-            }
+            sequence.SetTrackMute(m_SeqTracksOff, true);
             return;
         }
         case 8:
@@ -498,9 +486,7 @@ void SoundBgmMgr::Update()
                 return;
             }
             nw::snd::SequenceSoundHandle sequence(&m_Handle);
-            if (sequence.m_pSound != NULL) {
-                sequence.m_pSound->SetTrackVolume(0x80, m_TrackFader.GetValue());
-            }
+            sequence.SetTrackVolume(0x80, m_TrackFader.GetValue());
             return;
         }
         case 14:
@@ -679,15 +665,11 @@ void SoundBgmMgr::SetShopTracks(s32 frames)
     switch (stage::GetCurrent()) {
     case stage::NAME_ACCESSORY_SHOP:
         stream.m_pSound->SetTrackVolume(1, 0.0f, frames);
-        if (stream.m_pSound != NULL) {
-            stream.m_pSound->SetTrackVolume(2, 1.0f, frames);
-        }
+        stream.SetTrackVolume(2, 1.0f, frames);
         break;
     case stage::NAME_TAILOR:
         stream.m_pSound->SetTrackVolume(1, 1.0f, frames);
-        if (stream.m_pSound != NULL) {
-            stream.m_pSound->SetTrackVolume(2, 0.0f, frames);
-        }
+        stream.SetTrackVolume(2, 0.0f, frames);
         break;
     default:
         break;
@@ -812,33 +794,23 @@ void SoundBgmMgr::CrossfadeTracks(s32 from, s32 to, s32 frames)
     m_SeqTracksOn = seqTo & seqDiff;
     {
         nw::snd::StreamSoundHandle stream(&m_Handle);
-        if (stream.m_pSound != NULL) {
-            stream.m_pSound->SetTrackVolume(m_StreamTracksOn, 1.0f, frames);
-        }
-        if (stream.m_pSound != NULL) {
-            stream.m_pSound->SetTrackVolume(m_StreamTracksOff, 0.0f, frames);
-        }
+        stream.SetTrackVolume(m_StreamTracksOn, 1.0f, frames);
+        stream.SetTrackVolume(m_StreamTracksOff, 0.0f, frames);
         nw::snd::SequenceSoundHandle sequence(&m_MixHandle);
         if (m_SeqTracksOn != 0 && sequence.m_pSound != NULL) {
             sequence.m_pSound->SetTrackMute(m_SeqTracksOn, false);
         }
         m_TrackFader.SetTarget(0.0f, 0);
         m_TrackFader.SetTarget(1.0f, frames);
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->SetTrackVolume(m_SeqTracksOn, m_TrackFader.GetValue());
-        }
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->SetTrackVolume(m_SeqTracksOff, 1.0f - m_TrackFader.GetValue());
-        }
+        sequence.SetTrackVolume(m_SeqTracksOn, m_TrackFader.GetValue());
+        sequence.SetTrackVolume(m_SeqTracksOff, 1.0f - m_TrackFader.GetValue());
     }
     if (frames != 0) {
         m_MixCounter = frames;
         return;
     }
     nw::snd::SequenceSoundHandle sequence(&m_MixHandle);
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->SetTrackMute(m_SeqTracksOff, true);
-    }
+    sequence.SetTrackMute(m_SeqTracksOff, true);
 }
 
 inline void SoundBgmMgr::Reset()
@@ -1069,30 +1041,18 @@ void SoundBgmMgr::UpdateDistanceTracks()
         farVolume = (minVolume + (1.0f + (1.0f - minVolume) * c)) * 0.5f;
     }
     nw::snd::StreamSoundHandle stream(&m_Handle);
-    if (stream.m_pSound != NULL) {
-        stream.m_pSound->SetTrackVolume(1, farVolume, 0);
-    }
-    if (stream.m_pSound != NULL) {
-        stream.m_pSound->SetTrackVolume(2, nearVolume, 0);
-    }
+    stream.SetTrackVolume(1, farVolume, 0);
+    stream.SetTrackVolume(2, nearVolume, 0);
     if (nearVolume <= 0.0f) {
         return;
     }
     m_pObj->Calc();
     if (s_IsTrackSurround[_B4] == 1) {
-        if (stream.m_pSound != NULL) {
-            stream.m_pSound->SetTrackPan(2, m_pObj->m_Pan);
-        }
-        if (stream.m_pSound != NULL) {
-            stream.m_pSound->SetTrackSurroundPan(2, m_pObj->m_SurroundPan);
-        }
+        stream.SetTrackPan(2, m_pObj->m_Pan);
+        stream.SetTrackSurroundPan(2, m_pObj->m_SurroundPan);
     } else {
-        if (stream.m_pSound != NULL) {
-            stream.m_pSound->SetTrackPan(2, m_pObj->m_Pan);
-        }
-        if (stream.m_pSound != NULL) {
-            stream.m_pSound->SetTrackSurroundPan(2, 0.0f);
-        }
+        stream.SetTrackPan(2, m_pObj->m_Pan);
+        stream.SetTrackSurroundPan(2, 0.0f);
     }
 }
 
@@ -1146,9 +1106,7 @@ void SoundBgmMgr::SetPuzzleLevel(f32 level)
         nw::snd::StreamSoundHandle stream(&m_Handle);
         if (stream.m_pSound != NULL) {
             stream.m_pSound->SetTrackVolume(1, volume1, 0);
-            if (stream.m_pSound != NULL) {
-                stream.m_pSound->SetTrackVolume(2, volume2, 0);
-            }
+            stream.SetTrackVolume(2, volume2, 0);
         }
     }
     if (m_Handle.IsAttached()) {
@@ -1224,15 +1182,11 @@ void SoundBgmMgr::SetHomeCenterTracks(s32 frames)
     switch (stage::GetCurrent()) {
     case stage::NAME_HOME_CENTER:
         stream.m_pSound->SetTrackVolume(1, 1.0f, frames);
-        if (stream.m_pSound != NULL) {
-            stream.m_pSound->SetTrackVolume(2, 0.0f, frames);
-        }
+        stream.SetTrackVolume(2, 0.0f, frames);
         break;
     case stage::NAME_FLORISTS_HOME_IMPROVEMENT_CENTER:
         stream.m_pSound->SetTrackVolume(1, 0.0f, frames);
-        if (stream.m_pSound != NULL) {
-            stream.m_pSound->SetTrackVolume(2, 1.0f, frames);
-        }
+        stream.SetTrackVolume(2, 1.0f, frames);
         break;
     default:
         break;
@@ -1246,9 +1200,7 @@ void SoundBgmMgr::SetTrackVolume(u32 trackBitFlag, f32 volume, s32 frames)
         return;
     }
     nw::snd::StreamSoundHandle stream(&m_Handle);
-    if (stream.m_pSound != NULL) {
-        stream.m_pSound->SetTrackVolume(trackBitFlag, volume, frames);
-    }
+    stream.SetTrackVolume(trackBitFlag, volume, frames);
 }
 
 // 0x001D7DE4

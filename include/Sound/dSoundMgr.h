@@ -192,6 +192,9 @@ public:
     static void SUpdateBarcarolle(); // 0x00583BB8
     static s16 SGetBarcarolleNoteKind(); // 0x00583BC8
     static void SCalc(); // 0x0058D9EC
+    // the thread that loads the sound data
+    static void SWakeDataLoadThread(); // 0x002FF09C
+    static void SDestroyDataLoadThread(); // 0x0013608C
     static void SSetHeldSoundPan(u32 soundId, f32 pan); // 0x0058DDF8
     static void SStopSound(u32 soundId, s32 fadeFrames); // 0x0058DE0C
     static void SPause2(); // 0x0058DE24

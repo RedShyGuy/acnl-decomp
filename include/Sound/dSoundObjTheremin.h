@@ -11,13 +11,13 @@ class SoundObjTheremin
 {
 public:
     SoundObjTheremin(); // 0x00247850
-    ~SoundObjTheremin(); // 0x0024786C
+    ~SoundObjTheremin(); // 0x00247870
 
     // the furniture object starts (off)
     void Start(); // 0x00247520
     void Update(const nn::math::VEC3* position, f32 distance); // 0x00247554
     // the sound stops (after a frame with sound the playing flag is cleared first)
-    void StopSound(); // 0x002477FC
+    void StopSound(); // 0x00247800
     void Stop(); // 0x00247838
 
     nw::snd::SoundHandle m_Handle;   // 0x00

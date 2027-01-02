@@ -33,10 +33,7 @@ public:
     // 0x007360FC slot 0x00
     virtual bool isKindOf(const pead::RuntimeTypeInfo::Interface* typeInfo) const
     {
-        if (typeInfo == getTypeInfoStatic()) {
-            return true;
-        }
-        return PacketHandler::isKindOf(typeInfo);
+        return typeInfo == getTypeInfoStatic() ? true : PacketHandler::isKindOf(typeInfo);
     }
     virtual const pead::RuntimeTypeInfo::Interface* getTypeInfo() const { return getTypeInfoStatic(); } // 0x007360B0 slot 0x04
     virtual ~StationPacketHandler(); // 0x0045A16C slot 0x08

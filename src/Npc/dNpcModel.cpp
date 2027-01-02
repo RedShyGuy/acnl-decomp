@@ -156,7 +156,7 @@ u32 NpcModel::vf_0x4C()
                 isReady = false;
             } else if (result == 2) {
                 tops->SetClothTexture(
-                    static_cast<const nw::gfx::res::ResModelData*>(m_ResourceLoader.m_GraphicsFile.GetModels(0)));
+                    static_cast<const nw::gfx::res::ResModelData*>(m_Resources.loader.m_GraphicsFile.GetModels(0)));
                 isChanged = true;
             }
         }
@@ -319,7 +319,7 @@ bool NpcModel::Unload()
 // 0x006AD148
 bool NpcModel::SetupAccessory(u16 kind, const stage::NpcInfo* info)
 {
-    m_ResourceLoader.m_GraphicsFile.GetModels(0);
+    m_Resources.loader.m_GraphicsFile.GetModels(0);
     Bank<10240u, 1u, false, BankVramConfig<0u, 0u, 0u, 0u, false> >* bank =
         m_pBankTables->m_Accessory.GetBank(&m_AccessoryHandle);
     return m_Accessory.Setup(kind, &bank->m_Allocators[0], &m_Model, info);
@@ -368,13 +368,6 @@ NpcModel::NpcModel(bool hasTops, bool hasTool, bool hasAccessory)
     } else {
         m_ItemFlags &= ~ITEM_FLAG_ACCESSORY;
     }
-}
-
-// 0x006AD30C
-// 0x006AD2FC (deleting dtor)
-NpcModel::~NpcModel()
-{
-    // (only the members are destroyed)
 }
 
 // 0x00213968

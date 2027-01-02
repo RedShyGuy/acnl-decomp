@@ -59,8 +59,8 @@ public:
     SoundBarcarollePlayer(); // 0x0032BDBC
     ~SoundBarcarollePlayer()
     {
-        if (m_Handle.m_pSound != NULL) {
-            m_Handle.m_pSound->Stop(0);
+        if (m_Handle.IsAttached()) {
+            m_Handle.Stop(0);
         }
     }
     static SoundBarcarollePlayer* createInstance(sead::Heap* heap); // 0x0032B410

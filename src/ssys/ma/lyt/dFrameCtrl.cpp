@@ -30,9 +30,10 @@ void ssys::ma::lyt::FrameCtrl::SetFrame(f32 frame)
 {
     m_PrevFrame = frame;
     m_Frame = frame;
-    if (m_pAnimTransform != NULL) {
-        m_pAnimTransform->SetFrame(frame);
+    if (m_pAnimTransform == NULL) {
+        return;
     }
+    m_pAnimTransform->SetFrame(frame);
 }
 
 // 0x0056A2E0 (name is ours)

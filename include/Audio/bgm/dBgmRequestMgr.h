@@ -131,40 +131,12 @@ public:
 
     RequestMgr(); // 0x0058C8E8
 
-    // the times of a request (passed by value)
-    struct Times
-    {
-        Times(s32 delay_, s32 time_, s32 stopWait_) : delay(delay_), time(time_), stopWait(stopWait_) {}
-
-        s32 delay;
-        s32 time;
-        s32 stopWait;
-    };
-    struct EventParam
-    {
-        EventParam(u32 fade_, s32 delay_, s32 time_, s32 stopWait_)
-            : fade(fade_), delay(delay_), time(time_), stopWait(stopWait_)
-        {
-        }
-
-        u32 fade;
-        s32 delay;
-        s32 time;
-        s32 stopWait;
-    };
-    struct StageTimes
-    {
-        StageTimes(s32 time_, s32 stopWait_) : time(time_), stopWait(stopWait_) {}
-
-        s32 time;
-        s32 stopWait;
-    };
-
-    bool Request(u8 kind, u32 id, u32 fade, Times times); // 0x0058C764
+    bool Request(u8 kind, u32 id, u32 fade, s32 delay, s32 time = -1, s32 stopWait = 0); // 0x0058C764
     // a request with a mix of the tracks
-    bool RequestEvent(u8 kind, u32 id, u8 eventIndex, EventParam param, u8 startFlag); // 0x0058C100
+    bool RequestEvent(u8 kind, u32 id, u8 eventIndex, u32 fade, s32 delay, s32 time, s32 stopWait,
+                      u8 startFlag); // 0x0058C100
     // a request with mix 19 that waits for the stage
-    bool RequestStage(u8 kind, u32 id, s32 delay, StageTimes times); // 0x0058C838
+    bool RequestStage(u8 kind, u32 id, s32 delay, s32 time = -1, s32 stopWait = 0); // 0x0058C838
     bool RequestHeldSound(u32 id, s32 delay); // 0x0058BC3C
     bool RequestJingleDelayed(u32 id, s32 delay); // 0x0058C1E4
     void CancelEvent(u8 kind, u8 eventIndex); // 0x0058C17C

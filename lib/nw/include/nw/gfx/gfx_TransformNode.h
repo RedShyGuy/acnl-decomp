@@ -24,7 +24,11 @@ public:
     };
 
     TransformNode(os::IAllocator* pAllocator, res::ResTransformNode resNode, const Description& description); // 0x0049926C | nintendogs:callgraph [tier A]
-    virtual ~TransformNode();
+    // 0x004995EC (deleting dtor)
+    virtual ~TransformNode() // 0x004995F8 slot 0x00 | nintendogs:bytes
+    {
+        SafeDestroy(m_pCalculatedCallbacks);
+    }
 
     virtual const TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x00738B80 slot 0x08
     virtual void UpdateTransform(WorldMatrixUpdater* pWorldMatrixUpdater, SceneContext* pSceneContext);

@@ -16,7 +16,7 @@ const f32 DESIGN_SCALE_LARGE = 8.0f;
 // (inline) the first texture of a loaded file
 inline nw::gfx::res::ResTexture GetFirstTexture(item::ResLoader* loader)
 {
-    return nw::gfx::res::ResTexture(loader->GetGraphicsFile().ptr()->textures.GetData(0));
+    return nw::gfx::res::ResTexture(loader->GetGraphicsFile().ptr()->textures.dic.GetData(0));
 }
 } // namespace
 

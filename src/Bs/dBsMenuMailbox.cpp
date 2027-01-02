@@ -71,17 +71,17 @@ oml::framework::Result BsMenuMailbox::Calc()
     const bool isBusy = m_IsBusy || button->IsSelectOkDone() || button->IsSelectOkOngoing();
     DragIconControl* control = &m_Control;
     if (isBusy) {
-        control->m_Flags |= ButtonActionControl::DISABLED;
+        control->SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        control->m_Flags &= ~ButtonActionControl::DISABLED;
+        control->SetFlags(ButtonActionControl::DISABLED, false);
     }
     control->DragIconControl::Update();
     const bool isDisabled = m_IsBusy || control->IsSelectOkDone() || control->IsSelectOkOngoing() ||
                             control->m_IsDragging;
     if (isDisabled) {
-        button->m_Flags |= ButtonActionControl::DISABLED;
+        button->SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        button->m_Flags &= ~ButtonActionControl::DISABLED;
+        button->SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_Post.Update();
     m_LetterWindow.LetterDragPostWindow::Update();

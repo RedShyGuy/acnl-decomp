@@ -543,7 +543,7 @@ void BsMenuMyDesign::Trans_Main()
     if (!m_HasNoMii) {
         m_ButtonControl.ButtonActionControl::Reset();
         m_ButtonControl.UnselectActive();
-        m_ButtonControl.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_ButtonControl.SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_IsBusy = false;
 }
@@ -613,16 +613,15 @@ void BsMenuMyDesign::Trans_Warning()
 // 0x00258A2C (name is ours)
 void BsMenuMyDesign::Action_Copy()
 {
-    DragIconControl* control = &m_Control;
-    control->GetDropTargetIndex();
-    control->GetCurrentIndex();
+    m_Control.GetDropTargetIndex();
+    m_Control.GetCurrentIndex();
     SvPlayerDesigns* designs = &SvGetCurrentPlayer()->designs;
-    SvMyDesign* target =
-        static_cast<SvMyDesign*>(designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(control->GetDropTargetIndex()))));
-    target->Assign(
-        static_cast<SvMyDesign*>(designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(control->GetCurrentIndex())))));
-    m_Nodes[control->GetDropTargetIndex()].Refresh();
-    control->EndDrag(false, SE_SYS_ITEM_ICON_SET);
+    SvMyDesign* target = static_cast<SvMyDesign*>(
+        designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetDropTargetIndex()))));
+    target->Assign(static_cast<SvMyDesign*>(
+        designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetCurrentIndex())))));
+    m_Nodes[m_Control.GetDropTargetIndex()].Refresh();
+    m_Control.EndDrag(false, SE_SYS_ITEM_ICON_SET);
     Change(&BsMenuMyDesign::State_Layer1End);
 }
 
@@ -647,8 +646,7 @@ void BsMenuMyDesign::Action_Swap()
 void BsMenuMyDesign::Action_WearHat()
 {
     SvPlayerDesigns* designs = GetDesigns();
-    SvPlayer* player = SvGetCurrentPlayer();
-    if (player != NULL) {
+    if (SvPlayer* player = SvGetCurrentPlayer()) {
         Func2BFDE0(&player->inventory, player->playerAppearance.playerOutfit.GetHat(), 0, 1);
     }
     PlayerWearDesignHat(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())), SvMyDesign::PATTERN_TYPE_FROM_DESIGN);
@@ -1228,8 +1226,7 @@ void BsMenuMyDesign::Action_Erase()
 void BsMenuMyDesign::Action_WearClothes()
 {
     SvPlayerDesigns* designs = GetDesigns();
-    SvPlayer* player = SvGetCurrentPlayer();
-    if (player != NULL) {
+    if (SvPlayer* player = SvGetCurrentPlayer()) {
         Func2BFDE0(&player->inventory, player->playerAppearance.playerOutfit.GetTopWear(), 0, 1);
     }
     PlayerWearDesignClothes(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())), SvMyDesign::PATTERN_TYPE_FROM_DESIGN);
@@ -1271,13 +1268,12 @@ void BsMenuMyDesign::State_UndressForErase()
     if (PlayerIsChangingOutfit()) {
         return;
     }
-    DragIconControl* control = &m_Control;
-    const s32 index = control->GetSelectedIndex();
+    const s32 index = m_Control.GetSelectedIndex();
     SvPlayerDesigns* designs = &SvGetCurrentPlayer()->designs;
     const_cast<SvMyDesign*>(static_cast<const SvPlayerDesigns*>(designs)->GetDesign(designs->GetOrderedIndex(static_cast<u8>(index))))
         ->InitNew();
-    m_Nodes[control->GetSelectedIndex()].Refresh();
-    SoundMgr::PlaySound(SE_SYS_ERASE, control->GetCurrentPan());
+    m_Nodes[m_Control.GetSelectedIndex()].Refresh();
+    SoundMgr::PlaySound(SE_SYS_ERASE, m_Control.GetCurrentPan());
     Change(&BsMenuMyDesign::State_Layer1End);
 }
 
@@ -1308,8 +1304,7 @@ void BsMenuMyDesign::Action_RoomPainting()
 void BsMenuMyDesign::Action_WearUmbrella()
 {
     SvPlayerDesigns* designs = GetDesigns();
-    SvPlayer* player = SvGetCurrentPlayer();
-    if (player != NULL) {
+    if (SvPlayer* player = SvGetCurrentPlayer()) {
         Func2BFDE0(&player->inventory, player->playerAppearance.playerOutfit.GetHeldItem(), 0, 1);
     }
     PlayerTakeDesignUmbrella(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())));
@@ -1581,7 +1576,7 @@ oml::framework::Result BsMenuMyDesign::Initialize()
         m_ButtonControl.AddNode(&m_Button, true);
         m_ButtonControl.m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_CURSOR_PERMANENT |
                                    ButtonActionControl::ENABLE_NODE_SHORTCUT;
-        m_ButtonControl.m_Flags &= ~ButtonActionControl::FLAG_80;
+        m_ButtonControl.SetFlags(ButtonActionControl::FLAG_80, false);
         g_FormatBuffer.format("%s_%s.bclan", "m_design_scrn", "in");
         m_InAnim.Initialize(g_FormatBuffer.getCString(), &m_Reader);
         g_FormatBuffer.format("%s_%s.bclan", "m_design_scrn", "out");
@@ -1611,18 +1606,18 @@ oml::framework::Result BsMenuMyDesign::Calc()
     ButtonActionControl* buttonControl = &m_ButtonControl;
     const bool isBusy = m_IsBusy || buttonControl->IsSelectOkDone() || buttonControl->IsSelectOkOngoing();
     if (isBusy) {
-        m_Control.m_Flags |= ButtonActionControl::DISABLED;
+        m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_Control.SetFlags(ButtonActionControl::DISABLED, false);
     }
     DragIconControl* control = &m_Control;
     control->DragIconControl::Update();
     const bool isDisabled = m_HasNoMii || m_IsBusy || control->IsSelectOkDone() || control->IsSelectOkOngoing() ||
                             m_Control.m_IsDragging;
     if (isDisabled) {
-        buttonControl->m_Flags |= ButtonActionControl::DISABLED;
+        buttonControl->SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        buttonControl->m_Flags &= ~ButtonActionControl::DISABLED;
+        buttonControl->SetFlags(ButtonActionControl::DISABLED, false);
     }
     buttonControl->ButtonActionControl::Update();
     Call();
@@ -1710,9 +1705,9 @@ void BsMenuMyDesign::SetupFigure()
     m_Button.m_SoundEnabled = true;
     m_Button.m_SoundMode = true;
     if (m_HasNoMii) {
-        m_ButtonControl.m_Flags |= ButtonActionControl::DISABLED;
+        m_ButtonControl.SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        m_ButtonControl.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_ButtonControl.SetFlags(ButtonActionControl::DISABLED, false);
     }
 }
 

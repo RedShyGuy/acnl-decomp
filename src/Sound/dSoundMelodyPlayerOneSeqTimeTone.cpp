@@ -25,12 +25,10 @@ inline void SoundMelodyPlayerOneSeqTimeTone::ApplyFaders()
 {
     m_FilterFader.SoundFader::Update();
     m_VolumeFader.SoundFader::Update();
-    if (m_Handle.m_pSound != NULL) {
-        m_Handle.m_pSound->SetBiquadFilter(1, m_FilterFader.GetValue());
+    if (m_Handle.IsAttached()) {
+        m_Handle.SetBiquadFilter(1, m_FilterFader.GetValue());
     }
-    if (m_Handle.m_pSound != NULL) {
-        m_Handle.m_pSound->SetVolume(m_VolumeFader.GetValue(), 0);
-    }
+    m_Handle.SetVolume(m_VolumeFader.GetValue(), 0);
 }
 
 // 0x004DBBC8

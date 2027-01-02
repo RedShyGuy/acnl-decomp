@@ -138,9 +138,7 @@ void nw::gfx::SceneNode::InheritTraversalResults()
 void nw::gfx::SceneNode::Accept(ISceneVisitor* pVisitor)
 {
     pVisitor->VisitSceneNode(this);
-    for (SceneNode** ppChild = m_Children.begin(); ppChild != m_Children.end(); ++ppChild) {
-        (*ppChild)->Accept(pVisitor);
-    }
+    AcceptChildren(pVisitor);
 }
 
 // 0x004B45CC (name is ours)
@@ -154,19 +152,6 @@ nw::gfx::SceneNode* nw::gfx::SceneNode::Create(SceneNode* pParent, res::ResScene
         pParent->AttachChild(pNode);
     }
     return pNode;
-}
-
-// 0x004B47FC slot 0x00 | nintendogs:bytes
-// 0x004B47F0 (deleting dtor)
-nw::gfx::SceneNode::~SceneNode()
-{
-    if (m_pParent != NULL && m_pParent->m_Children.erase(this)) {
-        m_pParent = NULL;
-    }
-    if (m_pCallbacks != NULL) {
-        m_pCallbacks->Destroy();
-        m_pCallbacks = NULL;
-    }
 }
 
 } // namespace gfx

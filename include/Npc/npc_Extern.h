@@ -23,10 +23,10 @@ u32 Func6C92FC(s32 x, s32 z); // 0x006C92FC
 // (a constant of the file of HumanModel: the angle of the view of a NPC for AcNpc::FindNearestPlayer)
 extern const s16 g_Unknown869488;
 // (globals of other files)
-extern s16 g_Unknown9547E2;
+extern math::Angle16 g_Unknown9547E2;
 // (the file of NpcTalkRecept: steps of turns)
 extern s16 g_Unknown9548A4;
-extern s16 g_Unknown9548A6;
+extern math::Angle16 g_Unknown9548A6;
 // (constants of other files, defined in dNpcActionConstants.cpp: the speeds 4 and 5 of the movement of the NPCs and a value
 // of the shadow)
 extern const f32 g_Unknown881B3C;

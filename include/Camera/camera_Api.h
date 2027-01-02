@@ -19,6 +19,8 @@ bool IsBeyondDepthRotated(const ssys::ma::Vec3* position, f32 size); // 0x0068F5
 bool IsBeyondDepthRotated2(const ssys::ma::Vec3* position, f32 size); // 0x0068F5C8
 bool IsBeyondDepth(const ssys::ma::Vec3* position, f32 size); // 0x0068F5E8
 bool IsUpwardTilt(); // 0x0068F608
+// the defaults of the projection; the fovy
+f32 ResetPerspectiveParam(); // 0x001A17BC
 // the ratio of the ceiling of the room (1 without a camera)
 f32 GetCeilingRatio(); // 0x0068F630
 void UpdateManual(); // 0x0068F664

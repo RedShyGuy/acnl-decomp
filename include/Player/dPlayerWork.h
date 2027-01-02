@@ -4,9 +4,7 @@
 #include "math/dAngle16.h"
 #include "nn/fnd/fnd_DateTime.h"
 #include "nn/math/math_Vector3.h"
-#include "Other/dBitFlag2.h"
-#include "Other/dBitFlag4.h"
-#include "Other/dBitFlag9.h"
+#include "Other/dBitFlag.h"
 #include "Player/dPlayerAnnouncement.h"
 #include "Player/dPlayerApi.h"
 #include "Player/dPlayerState.h"
@@ -171,14 +169,14 @@ ASSERT_SIZE(PlayerStageWork, 0x143C);
 struct PlayerOwnWork
 {
     // (inline in PlayerWork)
-    inline PlayerOwnWork() : unk_0x18(27000), savedStateFlags2(0) { Reset(); }
+    inline PlayerOwnWork() : unk_0x18(27000) { Reset(); }
 
     void Reset(); // 0x005C0424
 
     // an announcement for the own player (started by AcPlayer::UpdateDoorExit with bit 0 of PlayerWork::unkFlags)
     PlayerAnnouncement announcement;      // 0x000
     u16 unk_0x18;                         // 0x018 27000 after a reset
-    u8 savedStateFlags2;                  // 0x01A PlayerState::flags2 of the own player when it was removed
+    BitFlag<7> savedStateFlags2;                // 0x01A PlayerState::flags2 of the own player when it was removed
                                           // (AcPlayer::StartFinalize), given back by AcPlayer::InitializeOwnState
     u8 pad_0x1B;                          // 0x01B
     SvFgName unk_0x1C[2][4];              // 0x01C
@@ -186,9 +184,9 @@ struct PlayerOwnWork
     SvPlayerInventory storedInventories[2]; // 0x04C the pockets of the own player (PlayerStoreInventory)
     SvPlayerInventory unk_0xEC;           // 0x0EC (Func5C6C4C copies storedInventories[0] into it)
     SvPlayerOutfit outfits[4];            // 0x13C the outfits of the players (Func5C9D54 copies one into a player)
-    BitFlag2 unk_0x1C4[4];                // 0x1C4
-    BitFlag2 storedInventoryFlags;        // 0x1C8 one bit per stored inventory
-    BitFlag4 unk_0x1C9;                   // 0x1C9 (Func5C9D54: one bit per player)
+    BitFlag<2> unk_0x1C4[4];              // 0x1C4
+    BitFlag<2> storedInventoryFlags;      // 0x1C8 one bit per stored inventory
+    BitFlag<4> unk_0x1C9;                 // 0x1C9 (Func5C9D54: one bit per player)
     u8 pad_0x1CA[2];                      // 0x1CA
     PlayerStartInfo startInfo;            // 0x1CC
     nn::fnd::DateTimeParameters date;     // 0x228 time::GetFirstDate2 after a reset
@@ -242,7 +240,7 @@ struct PlayerWork
     UnknownAAEAD4 flags;                  // 0x29344
     u8 pad_0x29346[2];                    // 0x29346
     PlayerStageWork stage;                // 0x29348
-    BitFlag9 unkFlags;                    // 0x2A784
+    BitFlag<9> unkFlags;                  // 0x2A784
     u8 pad_0x2A786[2];                    // 0x2A786
     PlayerOwnWork own;                    // 0x2A788
     PlayerPocketSlot pocketSlot;          // 0x2A9C4

@@ -1,4 +1,5 @@
 #include "Other/dSeaDemoCtrl.h"
+#include "math/dAngle16.h"
 #include "ssys/ma/dVec3.h"
 #include "Npc/dNpcBoardingSimpleModel.h"
 #include "Ac/dAcNpc.h"
@@ -23,7 +24,7 @@
 
 // (a game global of another file, meaning unknown; defined here until its owner is written)
 // 0x009547E2
-s16 g_Unknown9547E2;
+math::Angle16 g_Unknown9547E2(0);
 
 // 0x009582C8
 SeaDemoCtrl::StateFuncs SeaDemoCtrl::s_States[1] = {
@@ -78,7 +79,7 @@ void SeaDemoCtrl::Rock(s32 turn)
     }
     f32 base = 4.0f + static_cast<f32>(512 - turn) * (1.0f / 1024.0f) * 31.0f;
     m_WaveAngle += 2048;
-    ssys::ma::Chase(&m_DriveFrame, base + nn::math::SinIdx(m_WaveAngle) * 4.0f, 1.0f);
+    ssys::ma::Chase(&m_DriveFrame, base + math::SinIdx(m_WaveAngle) * 4.0f, 1.0f);
     HumanModel* model = GetNpc(this)->m_pModel;
     if (model->m_AnimIds[0] == HumanAnimName::KPP_DRIVE_1) {
         model->SetAnimFrame(0, m_DriveFrame);
@@ -99,8 +100,8 @@ void SeaDemoCtrl::Move(bool isMoving)
     Actor* boat = m_pBoat;
     nn::math::VEC3_* position = &boat->m_Position;
     math::Angle16Vec3* rotation = &boat->m_Rotation;
-    f32 lift = 3.0f + (0.5f + nn::math::SinIdx(m_FloatAngle2) * 0.5f) * 3.0f;
-    f32 target = 28.0f + lift * (0.5f + nn::math::CosIdx(m_FloatAngle) * 0.5f) + m_Lift;
+    f32 lift = 3.0f + (0.5f + math::SinIdx(m_FloatAngle2) * 0.5f) * 3.0f;
+    f32 target = 28.0f + lift * (0.5f + math::CosIdx(m_FloatAngle) * 0.5f) + m_Lift;
     ssys::ma::ChaseScale(&position->y, target, m_FloatRate, 2.0f);
     m_FloatAngle += 1300;
     s32 turn = 0;
@@ -176,7 +177,7 @@ void SeaDemoCtrl::UpdateBob()
         Actor* boat = m_pBoat;
         m_SwingAngle += 0x5DB0;
         boat->m_Position = m_DockPosition;
-        boat->m_Position.y += m_SwingRatio * nn::math::SinIdx(m_SwingAngle);
+        boat->m_Position.y += m_SwingRatio * math::SinIdx(m_SwingAngle);
     }
 }
 
@@ -216,8 +217,7 @@ void SeaDemoCtrl::UpdateStepUnmoor()
         return;
     }
     if (timer == 70) {
-        GetNpc(this)->m_Action.RequestState4(0, reinterpret_cast<const s16*>(&m_pBoat->m_Rotation.y.value),
-                                              &g_Unknown9547E2, 0, g_Unknown8816A4);
+        GetNpc(this)->m_Action.RequestState4(0, m_pBoat->m_Rotation.y, g_Unknown9547E2, 0, g_Unknown8816A4);
     }
     NpcAction& action = GetNpc(this)->m_Action;
     if (action.m_State == 4) {
@@ -270,7 +270,7 @@ void SeaDemoCtrl::UpdateStepDepart()
     SetTargetAhead(this, boat);
     s16 oldAngle = static_cast<s16>(m_SwingAngle);
     m_SwingAngle += 1024;
-    m_SwingRatio = 0.5f - nn::math::CosIdx(m_SwingAngle) * 0.5f;
+    m_SwingRatio = 0.5f - math::CosIdx(m_SwingAngle) * 0.5f;
     ssys::ma::Vec3 push(0.0f, 0.0f, m_SwingRatio * 1.5f);
     ssys::ma::RotateY(&push, rotation->y);
     if (std::sqrt(push.x * push.x + push.z * push.z) >
@@ -296,9 +296,9 @@ void SeaDemoCtrl::UpdateStepDepart()
 void SeaDemoCtrl::BeginStepCrank()
 {
     AcNpc* npc = GetNpc(this);
-    s16 angle = static_cast<s16>(m_pBoat->m_Rotation.y.value - 0x7107);
+    const math::Angle16 angle(m_pBoat->m_Rotation.y.value - 0x7107);
     GetBoardingModel(npc)->StartTurning();
-    npc->m_Action.RequestState4(0, &angle, &g_Unknown9547E2, 0, g_Unknown8816A4);
+    npc->m_Action.RequestState4(0, angle, g_Unknown9547E2, 0, g_Unknown8816A4);
     npc->m_HeadCtrl.LookAtNothing(1);
     nn::fnd::DateTimeParameters now = time::GetSavedTime();
     m_DriveFrame = 20.0f;

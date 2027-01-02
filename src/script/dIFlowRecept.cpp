@@ -714,10 +714,11 @@ s32 IFlowRecept::Branch21(u32* index, const libms::FlowNodeBranch& node)
 // 0x005DAE24 (name is ours)
 s32 IFlowRecept::EventStartMessage(libms::Flow* flow, const libms::FlowNodeEvent& node)
 {
-    if (m_pOwner == NULL || m_pOwner->m_pCurrent == NULL) {
-        return RESULT_NONE;
+    s32 result = RESULT_NONE;
+    if (m_pOwner != NULL && m_pOwner->m_pCurrent != NULL) {
+        result = m_pOwner->m_pCurrent->StartMessage(flow, node);
     }
-    return m_pOwner->m_pCurrent->StartMessage(flow, node);
+    return result;
 }
 
 // 0x005DAE48 (name is ours)
@@ -1455,7 +1456,7 @@ s32 IFlowRecept::Branch34(u32* index, const libms::FlowNodeBranch& node)
 s32 IFlowRecept::Branch54(u32* index, const libms::FlowNodeBranch& node)
 {
     node.GetCaseNum();
-    if ((g_PlayerWork.flags.flags0 & UnknownAAEAD4::FLAG0_UNKNOWN_5) != 0) {
+    if (g_PlayerWork.flags.Test(UnknownAAEAD4::FLAG_UNKNOWN_5)) {
         *index = 0;
     } else {
         *index = 1;
@@ -1525,7 +1526,7 @@ s32 IFlowRecept::BranchMeowCoupons(u32* index, const libms::FlowNodeBranch& node
 s32 IFlowRecept::Branch15(u32* index, const libms::FlowNodeBranch& node)
 {
     node.GetCaseNum();
-    if (Func758CDC(&GetGardenPlus()->data)) {
+    if (GetGardenPlus()->data.IsSaveVerifier2Valid()) {
         *index = 0;
     } else {
         *index = 1;
@@ -2248,10 +2249,10 @@ s32 IFlowRecept::Branch57(u32* index, const libms::FlowNodeBranch& node)
 s32 IFlowRecept::Event22(libms::Flow* flow, const libms::FlowNodeEvent& node)
 {
     (void)flow;
-    if (node.GetParam() != 0) {
-        BsTimeBelWindow::HideMoney();
-    } else {
+    if (node.GetParam() == 0) {
         BsTimeBelWindow::ShowMoney(4);
+    } else {
+        BsTimeBelWindow::HideMoney();
     }
     return RESULT_DONE;
 }

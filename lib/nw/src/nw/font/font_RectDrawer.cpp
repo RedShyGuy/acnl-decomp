@@ -269,7 +269,8 @@ void nw::font::RectDrawer::Initialize(void* pVertexBuffer, void* pCommandBuffer,
 // 0x004D6FBC (name is ours)
 void nw::font::RectDrawer::SetParameter(f32 x, f32 y, f32 z)
 {
-    f32* pData = m_ProjectionUniforms.data[4];
+    UniformBlock<5>& projectionUniforms = m_ProjectionUniforms;
+    f32* pData = projectionUniforms.data[4];
     pData[0] = x;
     pData[1] = y;
     pData[2] = z;

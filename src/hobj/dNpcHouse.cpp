@@ -16,7 +16,7 @@ namespace {
 // the first texture of a loaded file
 inline nw::gfx::res::ResTexture GetFirstTexture(g3d::ResourceLoader* file)
 {
-    return nw::gfx::res::ResTexture(file->GetGraphicsFile().ptr()->textures.GetData(0));
+    return nw::gfx::res::ResTexture(file->GetGraphicsFile().ptr()->textures.dic.GetData(0));
 }
 } // namespace
 

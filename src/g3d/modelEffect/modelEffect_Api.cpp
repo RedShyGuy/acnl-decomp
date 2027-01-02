@@ -96,7 +96,6 @@ bool Create(ModelEffectHandle* handle, u8 resourceIdx, const nn::math::VEC3& pos
     angles[1] = rotation[1];
     angles[2] = rotation[2];
     math::Angle16 curveAngle;
-    curveAngle.value = 0;
     if (stage::HasWorldCurve(stage::GetCurrent())) {
         curveAngle = fromCamera ? GetWorldCurvePositionFromCamera(&curvedPosition, position) : GetWorldCurvePosition(&curvedPosition, position);
     }

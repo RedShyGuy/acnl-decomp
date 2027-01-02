@@ -269,10 +269,10 @@ bool BalloonLine::AddToRenderer()
     if (BsGrRenderer::GetInstance() == NULL) {
         return false;
     }
-    if (m_Alpha != 255) {
-        BsGrRenderer::GetInstance()->AddTranslucent(this);
-    } else {
+    if (m_Alpha == 255) {
         BsGrRenderer::GetInstance()->AddOpaque(this);
+    } else {
+        BsGrRenderer::GetInstance()->AddTranslucent(this);
     }
     return true;
 }

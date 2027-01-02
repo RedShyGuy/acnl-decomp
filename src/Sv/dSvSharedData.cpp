@@ -81,13 +81,13 @@ void SvSharedDataUnk0::ClearUnk_0x1_0()
     sharedFlags.unk_0x1_0 = 0;
 }
 
-// 0x001E08AC (name is ours)
+// 0x001E08B0 (name is ours)
 void SvSharedDataUnk0::Clear()
 {
     transferableIdHigh = 0;
     transferableIdLow = 0;
     netgame::ClearPlayerId(&playerId);
-    sharedFlags = SvSharedFlags();
+    sharedFlags.Clear();
 }
 
 // 0x001E08D4 (name is ours)

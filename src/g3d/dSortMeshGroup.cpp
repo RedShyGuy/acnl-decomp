@@ -69,7 +69,8 @@ bool g3d::SortMeshGroup::Add(nw::gfx::Model* model)
 // 0x004EE57C (name is ours)
 void g3d::SortMeshGroup::DrawOpaqueFunc(nw::gfx::MeshRenderer* renderer, void* userData)
 {
-    static_cast<SortMeshGroup*>(userData)->DrawOpaque(renderer);
+    SortMeshGroup* group = static_cast<SortMeshGroup*>(userData);
+    group->DrawOpaque(renderer);
 }
 
 // 0x004EE58C (name is ours)

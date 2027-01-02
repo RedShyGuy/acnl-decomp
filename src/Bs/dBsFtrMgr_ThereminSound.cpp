@@ -31,3 +31,15 @@ void BsFtrMgr::ThereminSound::Stop()
         m_IsStarted = false;
     }
 }
+
+// 0x002477FC
+void BsFtrMgr::ThereminSound::StopSound()
+{
+    SoundObjTheremin::StopSound();
+}
+
+// 0x0024786C
+BsFtrMgr::ThereminSound::~ThereminSound()
+{
+    // (only the base is destroyed)
+}

@@ -178,7 +178,7 @@ inline void ApplyTown()
 {
     GetGardenData()->townData.clock.Setup();
     GetGardenData()->SetupNewTown();
-    GetSharedData()->unk_0x0.Clear();
+    GetSharedData()->ClearUnk_0x0();
     Func51D3F4();
 }
 

@@ -23,9 +23,7 @@ nn::pia::inet::NatProbeRequestList::~NatProbeRequestList()
         return;
     }
     Clear();
-    if (m_pNodeBuffer != NULL) {
-        common::DeleteArray(m_pNodeBuffer);
-    }
+    common::DeleteArray(m_pNodeBuffer);
     m_pNodeBuffer = NULL;
 }
 

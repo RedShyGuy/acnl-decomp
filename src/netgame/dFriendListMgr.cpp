@@ -101,8 +101,7 @@ bool netgame::FriendListMgr::SendStatus(bool isConnected, bool isFirst)
     if (!m_IsInitialized) {
         return true;
     }
-    net::Net& net = net::Net::s_Instance;
-    if (net.IsError()) {
+    if (net::Net::s_Instance.IsError()) {
         m_IsSending = false;
         return false;
     }
@@ -111,7 +110,7 @@ bool netgame::FriendListMgr::SendStatus(bool isConnected, bool isFirst)
         m_IsSending = true;
         m_StatusFlags[1] = isFirst;
     }
-    bool result = net.SendNotification103(1, m_StatusParam, reinterpret_cast<const wchar_t*>(m_Text));
+    bool result = net::Net::s_Instance.SendNotification103(1, m_StatusParam, reinterpret_cast<const wchar_t*>(m_Text));
     if (result) {
         m_IsSending = false;
     }
@@ -368,9 +367,8 @@ s8 netgame::FriendListMgr::GetBestFriendFlag(u32 index)
     }
     s8 flag = 0;
     m_CriticalSection.Enter();
-    OnlineFriend* onlineFriend = m_BestFriendsOnline[index];
-    if (onlineFriend != NULL && onlineFriend->ids.Find(m_MyAvatarId) >= 0) {
-        flag = static_cast<s8>(onlineFriend->flags[0]);
+    if (m_BestFriendsOnline[index] != NULL && m_BestFriendsOnline[index]->ids.Find(m_MyAvatarId) >= 0) {
+        flag = static_cast<s8>(m_BestFriendsOnline[index]->flags[0]);
     }
     m_CriticalSection.Exit();
     return flag;

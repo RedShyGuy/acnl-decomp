@@ -234,8 +234,8 @@ fgobj::ObjectStumpAnim* fgobj::ObjectStumpAnim::Create(const SvFgName& item, con
     stump->Setup(item, x, z);
     stump->m_Delay = STUMP_ANIM_DELAY;
     stump->m_FlightFrame = STUMP_ANIM_FLIGHT_FRAMES;
-    stump->m_Velocity.x = nn::math::SinIdx(angle->value);
-    stump->m_Velocity.z = nn::math::CosIdx(angle->value);
+    stump->m_Velocity.x = math::SinIdx(angle->value);
+    stump->m_Velocity.z = math::CosIdx(angle->value);
     stump->m_Velocity.y = STUMP_ANIM_START_SPEED_Y;
     stump->m_Gravity = STUMP_ANIM_GRAVITY;
     stump->m_Alpha = 255;

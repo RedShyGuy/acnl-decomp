@@ -30,18 +30,11 @@ const nw::ut::ResDicPatricia::Node* nw::ut::ResDicPatricia::Get(const char* key,
             pNode = &pData->nodes[pNode->idxLeft];
         }
     }
-    if (pNode->ofsName != 0) {
-        const char* pName = reinterpret_cast<const char*>(&pNode->ofsName) + pNode->ofsName;
-        if (std::strcmp(key, pName) == 0) {
-            return pNode;
-        }
+    const char* pName = pNode->name.To<char>();
+    if (pName != NULL && std::strcmp(key, pName) == 0) {
+        return pNode;
     }
     return NULL;
-}
-
-// 0x0048B8F8
-nw::ut::ResDicPatricia::ResDicPatricia(const Data* data) : m_pData(data)
-{
 }
 
 } // namespace ut

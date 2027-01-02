@@ -60,7 +60,8 @@ void ExcavateList::Update()
 // 0x00200520 slot 0x14
 void ExcavateList::Draw()
 {
-    ssys::ma::lyt::LayoutMgr::Get()->Register(&m_Tab.m_Layout, true);
+    Tab<TAB_NUM>& tab = m_Tab;
+    ssys::ma::lyt::LayoutMgr::Get()->Register(&tab.m_Layout, true);
     CatalogBase::Draw();
 }
 
@@ -104,7 +105,8 @@ bool ExcavateList::SetupItems()
 // 0x002004FC slot 0x38
 void ExcavateList::InitializeScroll()
 {
-    m_ScrollBar.Scroll(m_Tab.m_Scroll[m_Tab.m_Current]);
+    Tab<TAB_NUM>& tab = m_Tab;
+    m_ScrollBar.Scroll(tab.m_Scroll[tab.m_Current]);
 }
 
 // 0x002004BC slot 0x44
@@ -119,7 +121,8 @@ void ExcavateList::UpdateItemNum()
 // 0x0020085C slot 0x4C
 void ExcavateList::OnEnterIn()
 {
-    m_Tab.Change(&Tab<TAB_NUM>::State_In);
+    Tab<TAB_NUM>& tab = m_Tab;
+    tab.Change(&Tab<TAB_NUM>::State_In);
     Reset();
 }
 

@@ -24,7 +24,11 @@ void sead::CalculateTask::detachDrawImpl()
 // 0x005418CC slot 0x20
 void sead::CalculateTask::pauseCalcChild(bool pause)
 {
-    mCalcNode.setPauseFlag(pause ? MethodTreeNode::PAUSE_FLAG_CHILDREN : MethodTreeNode::PAUSE_FLAG_NONE);
+    if (pause) {
+        mCalcNode.setPauseFlag(MethodTreeNode::PAUSE_FLAG_CHILDREN);
+    } else {
+        mCalcNode.setPauseFlag(MethodTreeNode::PAUSE_FLAG_NONE);
+    }
 }
 
 // 0x00541934 slot 0x24
@@ -51,7 +55,11 @@ void sead::CalculateTask::calc()
 // 0x0054194C slot 0x10
 void sead::CalculateTask::pauseCalc(bool pause)
 {
-    mCalcNode.setPauseFlag(pause ? MethodTreeNode::PAUSE_FLAG_SELF : MethodTreeNode::PAUSE_FLAG_NONE);
+    if (pause) {
+        mCalcNode.setPauseFlag(MethodTreeNode::PAUSE_FLAG_SELF);
+    } else {
+        mCalcNode.setPauseFlag(MethodTreeNode::PAUSE_FLAG_NONE);
+    }
 }
 
 // 0x005419B4 slot 0x14
@@ -82,7 +90,11 @@ sead::CalculateTask::~CalculateTask()
 // 0x0012C978 slot 0x18
 void sead::CalculateTask::pauseCalcRec(bool pause)
 {
-    mCalcNode.setPauseFlag(pause ? MethodTreeNode::PAUSE_FLAG_ALL : MethodTreeNode::PAUSE_FLAG_NONE);
+    if (pause) {
+        mCalcNode.setPauseFlag(MethodTreeNode::PAUSE_FLAG_ALL);
+    } else {
+        mCalcNode.setPauseFlag(MethodTreeNode::PAUSE_FLAG_NONE);
+    }
 }
 
 // 0x00138CB8 slot 0x3C

@@ -70,9 +70,7 @@ void nw::gfx::AmbientLight::GetMemorySizeInternal(os::MemorySizeCalculator* pSiz
 void nw::gfx::AmbientLight::Accept(ISceneVisitor* pVisitor)
 {
     pVisitor->VisitAmbientLight(this);
-    for (SceneNode** ppChild = m_Children.begin(); ppChild != m_Children.end(); ++ppChild) {
-        (*ppChild)->Accept(pVisitor);
-    }
+    AcceptChildren(pVisitor);
 }
 
 // 0x0048E028 (name is ours)
@@ -90,16 +88,6 @@ nw::gfx::AmbientLight* nw::gfx::AmbientLight::Create(SceneNode* pParent, res::Re
         pParent->AttachChild(pLight);
     }
     return pLight;
-}
-
-// 0x0048E240 slot 0x00 | nintendogs:bytes
-// 0x0048E234 (deleting dtor)
-nw::gfx::AmbientLight::~AmbientLight()
-{
-    DestroyOriginalValue();
-    if (m_pOwnResource != NULL) {
-        res::DestroyDynamicResSceneObject(m_pResourceAllocator, m_pOwnResource);
-    }
 }
 
 } // namespace gfx

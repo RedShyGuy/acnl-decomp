@@ -31,9 +31,7 @@ inline f32 WindDownRatio(u32 tempo, u32 frame)
 inline void ApplyObj(SoundObjFurnitureOrgel* obj)
 {
     obj->UpdateChanged();
-    if (obj->m_Handle.m_pSound != NULL) {
-        obj->m_Handle.m_pSound->SetVolume(obj->m_Volume * obj->m_Fader.GetValue(), 0);
-    }
+    obj->m_Handle.SetVolume(obj->m_Volume * obj->m_Fader.GetValue(), 0);
     obj->m_Handle.SetPan(obj->m_Pan);
     obj->m_Handle.SetSurroundPan(obj->m_SurroundPan);
 }
@@ -86,12 +84,8 @@ void SoundObjFurnitureOrgel::Pause(bool isPause)
         if (m_State == STATE_PLAYING) {
             if (m_Handle.m_pSound == NULL || !m_Handle.m_pSound->IsPause()) {
                 nw::snd::SequenceSoundHandle sequence(&m_Handle);
-                if (sequence.m_pSound != NULL) {
-                    sequence.m_pSound->SetTrackMute(MUTE_ALL_TRACKS, nw::snd::SEQ_MUTE_RELEASE);
-                }
-                if (m_Handle.m_pSound != NULL) {
-                    m_Handle.m_pSound->Pause(true, 0);
-                }
+                sequence.SetTrackMute(MUTE_ALL_TRACKS, nw::snd::SEQ_MUTE_RELEASE);
+                m_Handle.Pause(true, 0);
             }
             m_State = STATE_PAUSED;
         } else if (m_State == STATE_WAITING) {
@@ -100,14 +94,10 @@ void SoundObjFurnitureOrgel::Pause(bool isPause)
     } else {
         if (m_State == STATE_PAUSED) {
             if (m_Handle.m_pSound != NULL && m_Handle.m_pSound->IsPause()) {
-                if (m_Handle.m_pSound != NULL) {
-                    m_Handle.m_pSound->Pause(false, 0);
-                }
+                m_Handle.Pause(false, 0);
             }
             nw::snd::SequenceSoundHandle sequence(&m_Handle);
-            if (sequence.m_pSound != NULL) {
-                sequence.m_pSound->SetTrackMute(0xFFFFFFFF, nw::snd::SEQ_MUTE_OFF);
-            }
+            sequence.SetTrackMute(0xFFFFFFFF, nw::snd::SEQ_MUTE_OFF);
             m_State = STATE_PLAYING;
         } else if (m_State == STATE_WAITING_PAUSED) {
             m_State = STATE_WAITING;
@@ -197,9 +187,7 @@ void SoundObjFurnitureOrgel::Start(u32 song, u32 frame)
         }
         if (ratio != 1.0f) {
             nw::snd::SequenceSoundHandle sequence(&m_Handle);
-            if (sequence.m_pSound != NULL) {
-                sequence.m_pSound->SetTempoRatio(ratio);
-            }
+            sequence.SetTempoRatio(ratio);
         }
         m_Fader.Reset(0.0f);
         m_Fader.SetTarget(1.0f, FADE_IN_FRAMES);
@@ -215,9 +203,7 @@ void SoundObjFurnitureOrgel::Update(const nn::math::VEC3* world, const nn::math:
     m_Fader.SoundFader::Update();
     if (m_State == STATE_PLAYING) {
         if (GetSongFrames(m_Song) <= m_Frame) {
-            if (m_Handle.m_pSound != NULL) {
-                m_Handle.m_pSound->Stop(0);
-            }
+            m_Handle.Stop(0);
             m_SoundId = 0xFFFFFFFF;
             m_Song = 0xFFFFFFFF;
             m_Frame = 0;
@@ -231,9 +217,7 @@ void SoundObjFurnitureOrgel::Update(const nn::math::VEC3* world, const nn::math:
         ApplyObj(this);
         if (ratio < 1.0f) {
             nw::snd::SequenceSoundHandle sequence(&m_Handle);
-            if (sequence.m_pSound != NULL) {
-                sequence.m_pSound->SetTempoRatio(ratio);
-            }
+            sequence.SetTempoRatio(ratio);
         }
         m_Frame++;
     } else if (m_State == STATE_WAITING && m_Wait < 0) {
@@ -255,12 +239,12 @@ void SoundObjFurnitureOrgel::StopSong()
     if (m_State == STATE_NONE) {
         return;
     }
-    if (m_Handle.m_pSound != NULL) {
-        m_Handle.m_pSound->Stop(0);
+    if (m_Handle.IsAttached()) {
+        m_Handle.Stop(0);
     }
     m_Song = 0xFFFFFFFF;
-    m_Frame = 0;
     m_SoundId = 0xFFFFFFFF;
+    m_Frame = 0;
     m_Wait = 0;
     m_State = STATE_NONE;
 }

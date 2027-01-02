@@ -19,9 +19,9 @@ public:
 
     // the thread and its heap "SoundDataLoadThread"
     static void Create(sead::Heap* heap); // 0x0011F540
-    static void Destroy(); // 0x0013608C
+    static void Destroy(); // 0x00136090
     // wakes the thread up if there is a request
-    static void Wake(); // 0x002FF09C
+    static void Wake(); // 0x002FF0A0
 
     static void AddRequest(SoundDataLoadRequest* request)
     {

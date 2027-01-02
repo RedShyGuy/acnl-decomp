@@ -169,9 +169,9 @@ void BsMenuBestFriendListMgr::Trans_FriendChatLog()
 void BsMenuBestFriendListMgr::Trans_RequestDialog()
 {
     g_CommonDialogArg.kind = ComDialogA::KIND_ONE_BUTTON;
-    g_CommonDialogArg.labels[3] = SYS_2D_UI_BUTTON_OK;
     g_CommonDialogArg.pFile = "SYS_2D_UI";
     g_CommonDialogArg.labels[0] = SYS_2D_UI_BEST_FRIEND_PIN_WRONG;
+    g_CommonDialogArg.labels[3] = SYS_2D_UI_BUTTON_OK;
     g_CommonDialogArg.openSound = CommonDialogArg::OPEN_SOUND_ERROR;
     g_CommonDialogArg.isCentered = true;
     g_CommonDialogArg.isLast = true;

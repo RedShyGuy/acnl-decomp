@@ -200,7 +200,7 @@ public:
     void Draw(); // 0x001A6BD8 slot 0x14
 
     // the defaults of the projection; the fovy
-    static f32 ResetPerspectiveParam(); // 0x001A17BC
+    static f32 ResetPerspectiveParam(); // 0x001A17C0
 
     // the setting from the table, then the transition (-1: none) from the current placement
     void SetSetting(const Setting* setting, s8 transition); // 0x001A2074

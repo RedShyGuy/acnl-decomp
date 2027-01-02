@@ -115,20 +115,7 @@ u32 nw::gfx::SkeletalModel::CreateSkeletalAnimGroup(os::IAllocator* pAllocator)
 void nw::gfx::SkeletalModel::Accept(ISceneVisitor* pVisitor)
 {
     pVisitor->VisitSkeletalModel(this);
-    for (SceneNode** ppChild = m_Children.begin(); ppChild != m_Children.end(); ++ppChild) {
-        (*ppChild)->Accept(pVisitor);
-    }
-}
-
-// 0x00498360 slot 0x00 | nintendogs:bytes
-// 0x00498354 (deleting dtor)
-nw::gfx::SkeletalModel::~SkeletalModel()
-{
-    if (m_pSkeletalAnimGroup != NULL) {
-        m_pSkeletalAnimGroup->~AnimGroup();
-        m_pSkeletalAnimGroup->GetAllocator()->Free(m_pSkeletalAnimGroup);
-        m_pSkeletalAnimGroup = NULL;
-    }
+    AcceptChildren(pVisitor);
 }
 
 // 0x00738A3C | nintendogs:bytes [tier A]

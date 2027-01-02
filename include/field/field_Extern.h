@@ -91,7 +91,7 @@ u8 Func6F9FE4(u8 field); // 0x006F9FE4
 u8 Func76A388(const SvFgName* item); // 0x0076A388
 SvFgName Func1AD2E0(SvFgNameSet* set, u32 random); // 0x001AD2E0
 // the orientation of an item (0..3) for an angle
-u32 GetQuarterOfAngle(const u16* angle); // 0x00692070 (in the file of BsFtrMgr; name is ours)
+u32 GetQuarterOfAngle(const math::Angle16& angle); // 0x00692070 (in the file of BsFtrMgr; name is ours)
 // the angle of a quarter (0..3; others: 0)
 u16 GetAngleOfQuarter(u32 quarter); // 0x006947A0 (in the file of BsFtrMgr; name is ours)
 

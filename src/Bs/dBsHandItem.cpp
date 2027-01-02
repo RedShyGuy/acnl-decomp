@@ -809,8 +809,8 @@ void BsHandItem::Item::EnterPlayerAppear()
         ssys::ma::RotateY(&direction, player->m_Rotation.y);
         if (camera != NULL) {
             const s16 angle = static_cast<s16>(camera->m_pCamera->m_Rotation[1]);
-            ssys::ma::RotateY(&front, math::Angle16::Make(static_cast<u16>(angle)));
-            ssys::ma::RotateY(&left, math::Angle16::Make(static_cast<u16>(angle)));
+            ssys::ma::RotateY(&front, math::Angle16(static_cast<u16>(angle)));
+            ssys::ma::RotateY(&left, math::Angle16(static_cast<u16>(angle)));
         }
         if (direction.x * front.x + direction.z * front.z < 0.0f && direction.x * left.x + direction.z * left.z > 0.0f) {
             m_Side = SIDE_RIGHT;
@@ -1039,7 +1039,7 @@ void BsHandItem::Plane::Set(const ssys::ma::Vec3* a, const ssys::ma::Vec3* b)
     const BsCamera* camera = BsCamera::s_pInstance;
     ssys::ma::Vec3 view(0.0f, 0.0f, -1.0f);
     if (camera != NULL) {
-        ssys::ma::RotateY(&view, math::Angle16::Make(static_cast<u16>(camera->m_pCamera->m_Rotation[1])));
+        ssys::ma::RotateY(&view, math::Angle16(static_cast<u16>(camera->m_pCamera->m_Rotation[1])));
     }
     sead::Vector3CalcCtr<f32>::sub(m_Normal, *a, *b);
     m_Normal.y = 0.0f;

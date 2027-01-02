@@ -86,9 +86,7 @@ void SoundObjHaniwa::ApplyTempo()
     sead::SoundHandle* handle = FindHandle(m_HandleSet.m_Handles, m_SoundId);
     if (handle != NULL) {
         nw::snd::SequenceSoundHandle sequence(handle);
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->SetTempoRatio(m_pMgr->m_BeatScale);
-        }
+        sequence.SetTempoRatio(m_pMgr->m_BeatScale);
     }
 }
 
@@ -103,9 +101,7 @@ f32 SoundObjHaniwa::UpdateDance(const nn::math::VEC3* world, const nn::math::VEC
         if (handle != NULL) {
             if (state == DANCE_PREPARING) {
                 if (handle->m_pSound != NULL && handle->m_pSound->IsPrepared()) {
-                    if (handle->m_pSound != NULL) {
-                        handle->m_pSound->StartPrepared();
-                    }
+                    handle->StartPrepared();
                     ApplyTempo();
                     if (m_IsFree) {
                         m_Variation = GetRandom(6) + 2;
@@ -117,12 +113,10 @@ f32 SoundObjHaniwa::UpdateDance(const nn::math::VEC3* world, const nn::math::VEC
                         m_Variation = 1;
                     }
                     nw::snd::SequenceSoundHandle sequence(handle);
-                    if (sequence.m_pSound != NULL) {
-                        sequence.m_pSound->WriteTrackVariable(TRACK_DANCE, 7, ~m_Variation);
+                    if (sequence.IsAttached()) {
+                        sequence.WriteTrackVariable(TRACK_DANCE, 7, ~m_Variation);
                     }
-                    if (sequence.m_pSound != NULL) {
-                        sequence.m_pSound->WriteTrackVariable(TRACK_DJ, 13, 1);
-                    }
+                    sequence.WriteTrackVariable(TRACK_DJ, 13, 1);
                     m_DanceState = DANCE_STARTING;
                 }
             } else if (state == DANCE_STARTING) {
@@ -130,18 +124,14 @@ f32 SoundObjHaniwa::UpdateDance(const nn::math::VEC3* world, const nn::math::VEC
                 if (ReadVariables()) {
                     m_Note = s_LevelNotes[m_Group][m_pMgr->m_Level];
                     nw::snd::SequenceSoundHandle sequence(handle);
-                    if (sequence.m_pSound != NULL) {
-                        sequence.m_pSound->WriteTrackVariable(TRACK_DANCE, 6, m_Note);
-                    }
+                    sequence.WriteTrackVariable(TRACK_DANCE, 6, m_Note);
                     m_DanceState = DANCE_DANCING;
                 }
             } else if (state == DANCE_DANCING) {
                 ApplyTempo();
                 nw::snd::SequenceSoundHandle sequence(handle);
                 s16 beat = -1;
-                if (sequence.m_pSound != NULL) {
-                    sequence.m_pSound->ReadVariable(9, &beat);
-                }
+                sequence.ReadVariable(9, &beat);
                 if (m_Beat != beat) {
                     if (m_Mode != 3 && m_Step == beat) {
                         // the next step that the mask allows, from the beat on
@@ -159,22 +149,14 @@ f32 SoundObjHaniwa::UpdateDance(const nn::math::VEC3* world, const nn::math::VEC
                         goto done;
                     found:
                         m_Step = 15 - bit;
-                        if (sequence.m_pSound != NULL) {
-                            sequence.m_pSound->WriteVariable(11, m_Step);
-                        }
+                        sequence.WriteVariable(11, m_Step);
                     }
                 done:
                     m_Beat = beat;
                 }
-                if (sequence.m_pSound != NULL) {
-                    sequence.m_pSound->ReadVariable(8, &m_StartBeat);
-                }
-                if (sequence.m_pSound != NULL) {
-                    sequence.m_pSound->ReadVariable(12, &m_Beats);
-                }
-                if (sequence.m_pSound != NULL) {
-                    sequence.m_pSound->ReadVariable(7, &m_BeatsFallback);
-                }
+                sequence.ReadVariable(8, &m_StartBeat);
+                sequence.ReadVariable(12, &m_Beats);
+                sequence.ReadVariable(7, &m_BeatsFallback);
                 phase = CalcPhase();
             }
         }
@@ -231,13 +213,9 @@ void SoundObjHaniwa::SetLevel(u8 level, u32 index)
         if (note > m_Note && index > 0) {
             // the gyroids join one after the other
             s16 delay = (GetRandom(4) + 1) * 0xFFFE;
-            if (sequence.m_pSound != NULL) {
-                sequence.m_pSound->WriteTrackVariable(TRACK_DANCE, 7, delay);
-            }
+            sequence.WriteTrackVariable(TRACK_DANCE, 7, delay);
         }
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->WriteTrackVariable(TRACK_DANCE, 6, note);
-        }
+        sequence.WriteTrackVariable(TRACK_DANCE, 6, note);
     }
     m_Note = note;
 }
@@ -252,30 +230,14 @@ bool SoundObjHaniwa::ReadVariables()
     }
     if (m_Mode == -1) {
         s16 steps[4] = {-1, -1, -1, -1};
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->ReadVariable(0, &m_Mode);
-        }
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->ReadVariable(1, &steps[0]);
-        }
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->ReadVariable(2, &steps[1]);
-        }
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->ReadVariable(3, &steps[2]);
-        }
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->ReadVariable(4, &steps[3]);
-        }
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->ReadVariable(5, &m_Beats3);
-        }
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->ReadVariable(6, &m_Group);
-        }
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->ReadVariable(8, &m_StartBeat);
-        }
+        sequence.ReadVariable(0, &m_Mode);
+        sequence.ReadVariable(1, &steps[0]);
+        sequence.ReadVariable(2, &steps[1]);
+        sequence.ReadVariable(3, &steps[2]);
+        sequence.ReadVariable(4, &steps[3]);
+        sequence.ReadVariable(5, &m_Beats3);
+        sequence.ReadVariable(6, &m_Group);
+        sequence.ReadVariable(8, &m_StartBeat);
         if (m_Mode != -1) {
             if (m_Group >= GROUP_NUM) {
                 m_Group = 0;
@@ -358,9 +320,7 @@ s32 SoundObjHaniwa::GetFramesToStart()
         return -1;
     }
     s16 beat = -1;
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->ReadVariable(9, &beat);
-    }
+    sequence.ReadVariable(9, &beat);
     if (beat >= 0) {
         return 0;
     }

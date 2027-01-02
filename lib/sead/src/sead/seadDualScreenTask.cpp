@@ -29,7 +29,11 @@ sead::DualScreenTask::DualScreenTask(const TaskConstructArg& arg, const char* na
 // 0x00544928 slot 0x18
 void sead::DualScreenTask::pauseCalcRec(bool pause)
 {
-    mCalcNode.setPauseFlag(pause ? MethodTreeNode::PAUSE_FLAG_ALL : MethodTreeNode::PAUSE_FLAG_NONE);
+    if (pause) {
+        mCalcNode.setPauseFlag(MethodTreeNode::PAUSE_FLAG_ALL);
+    } else {
+        mCalcNode.setPauseFlag(MethodTreeNode::PAUSE_FLAG_NONE);
+    }
 }
 
 // 0x00544990 slot 0x1C
@@ -142,7 +146,11 @@ void sead::DualScreenTask::drawTop()
 // 0x00544DB0 slot 0x10
 void sead::DualScreenTask::pauseCalc(bool pause)
 {
-    mCalcNode.setPauseFlag(pause ? MethodTreeNode::PAUSE_FLAG_SELF : MethodTreeNode::PAUSE_FLAG_NONE);
+    if (pause) {
+        mCalcNode.setPauseFlag(MethodTreeNode::PAUSE_FLAG_SELF);
+    } else {
+        mCalcNode.setPauseFlag(MethodTreeNode::PAUSE_FLAG_NONE);
+    }
 }
 
 // 0x00544E18 slot 0x14 | nintendogs:bytes

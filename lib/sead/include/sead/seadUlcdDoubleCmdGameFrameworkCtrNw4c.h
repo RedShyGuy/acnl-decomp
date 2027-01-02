@@ -16,10 +16,7 @@ public:
     // whether the class is the one of typeInfo or derives from it
     virtual bool isKindOf(const RuntimeTypeInfo::Interface* typeInfo) const // 0x0074E614 (name is ours)
     {
-        if (typeInfo == getTypeInfoStatic()) {
-            return true;
-        }
-        return DoubleCmdGameFrameworkCtrNw4c::isKindOf(typeInfo);
+        return typeInfo == getTypeInfoStatic() ? true : DoubleCmdGameFrameworkCtrNw4c::isKindOf(typeInfo);
     }
     virtual const RuntimeTypeInfo::Interface* getTypeInfo() const // 0x0074E5B0 (name is ours)
     {

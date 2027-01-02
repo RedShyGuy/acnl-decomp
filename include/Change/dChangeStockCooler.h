@@ -25,7 +25,7 @@ class ArcResAccReader;
 class ChangeStockCooler : public ::ChangeListBase
 {
 public:
-    static const s32 ICON_NUM = 10;
+    static const u32 ICON_NUM = 10;
 
     ChangeStockCooler(); // 0x002CC5D8 (name after the RTTI)
     // 0x002CC694 (deleting dtor)

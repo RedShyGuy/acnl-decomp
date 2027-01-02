@@ -1,4 +1,5 @@
 #include "Ac/dAcFtr.h"
+#include "math/dAngle16.h"
 #include "ssys/ma/dVec3.h"
 #include "ftr/dFtrApi.h"
 
@@ -282,8 +283,7 @@ bool AcFtr::EndInitialize()
 {
     bool result = PrepareResources();
     SetupResLoader();
-    const math::Angle16 angle = {0};
-    SetIndexOnly(GetUnitInfo(NULL, &angle));
+    SetIndexOnly(GetUnitInfo(NULL, 0));
     result |= OnPrepared();
     bool isBuilt;
     if (m_CreateArg.placeType != BsFtrMgr::CreateFtrArg::PLACE_TYPE_DISPLAY_2) {
@@ -493,7 +493,7 @@ bool AcFtr::StartInitialize()
         isPlaced =
             FdInfo::GetCurrentField()->PlaceItem(m_CreateArg.item, m_CreateArg.x, m_CreateArg.y, m_CreateArg.layer);
     }
-    const math::Angle16Vec3 rotation = {{0}, {static_cast<u16>(m_CreateArg.rotation << 14)}, {0}};
+    const math::Angle16Vec3 rotation(0, static_cast<u16>(m_CreateArg.rotation << 14), 0);
     m_Rotation = rotation;
     m_PreviewAngle.value = 0xF1C7;
     m_PreviewItem = SvFgName(GetFtrPreview()->m_Name);
@@ -548,8 +548,7 @@ bool AcFtr::StartInitialize()
     } else {
         s32 x;
         s32 z;
-        const math::Angle16 angle = {0};
-        if (GetPlacedUnit(&x, &z, NULL, &angle)) {
+        if (GetPlacedUnit(&x, &z, NULL, 0)) {
             isOn = Func583604(x, z, GetLayer(), stage::GetCurrent());
         }
     }
@@ -559,7 +558,7 @@ bool AcFtr::StartInitialize()
     UpdateUnits(placeType == BsFtrMgr::CreateFtrArg::PLACE_TYPE_DISPLAY
                     ? !stage::IsKind(stage::KIND_OUTDOOR_OTHER, stage::GetCurrent())
                     : false,
-                NULL, math::Angle16::Make(0), false);
+                NULL, math::Angle16(0), false);
     s_IsFirstUnitUpdate = false;
     bool isModelBankAllocated = true;
     if (placeType != BsFtrMgr::CreateFtrArg::PLACE_TYPE_DISPLAY_2 && BsFtrMgr::s_pInstance != NULL) {
@@ -670,7 +669,7 @@ void AcFtr::AddToScene()
 }
 
 // 0x0056FE34
-u32 AcFtr::GetUnitInfo(const ssys::ma::Vec3* offset, const math::Angle16* angle)
+u32 AcFtr::GetUnitInfo(const ssys::ma::Vec3* offset, const math::Angle16& angle)
 {
     const stage::Name stage = stage::GetCurrent();
     if (stage::IsKind(stage::KIND_VILLAGE, stage) || stage::IsKind(stage::KIND_DOWNTOWN, stage) ||
@@ -723,7 +722,8 @@ bool AcFtr::SetupRemake(nw::os::IAllocator* allocator)
             nw::gfx::res::ResMaterial material = model.FindMaterial("m_b_j");
             if (material.IsValid()) {
                 const char* name = s_RemakeEnvTextures[Func76CF84(&item) & 1];
-                nw::gfx::res::ResTexture texture(BsFtrMgr::GetCommonResLoader()->m_GraphicsFile.ptr()->textures.GetData(name));
+                nw::gfx::res::ResTexture texture(
+                    BsFtrMgr::GetCommonResLoader()->m_GraphicsFile.ptr()->textures.dic.GetData(name));
                 if (texture.IsValid()) {
                     g3d::SetTexture(material, "env_mtl", texture);
                 }
@@ -743,7 +743,7 @@ bool AcFtr::SetupRemake(nw::os::IAllocator* allocator)
             }
             m_RemakeTexLoaders[0].InitializeCgfx(allocator, NULL, true);
             m_ResLoader.InitializeCgfx(allocator, &m_RemakeTexLoaders[0], true);
-            nw::gfx::res::ResTexture texture(m_RemakeTexLoaders[0].m_GraphicsFile.ptr()->textures.GetData(0));
+            nw::gfx::res::ResTexture texture(m_RemakeTexLoaders[0].m_GraphicsFile.ptr()->textures.dic.GetData(0));
             if (texture.IsValid()) {
                 g3d::SetTexture(material, "base_00", texture);
             }
@@ -769,7 +769,7 @@ bool AcFtr::SetupRemake(nw::os::IAllocator* allocator)
             if (!m_RemakeTexLoaders[1].IsLoadFailed()) {
                 m_RemakeTexLoaders[1].InitializeCgfx(allocator, NULL, true);
                 m_ResLoader.InitializeCgfx(allocator, &m_RemakeTexLoaders[1], true);
-                nw::gfx::res::ResTexture texture(m_RemakeTexLoaders[1].m_GraphicsFile.ptr()->textures.GetData(0));
+                nw::gfx::res::ResTexture texture(m_RemakeTexLoaders[1].m_GraphicsFile.ptr()->textures.dic.GetData(0));
                 g3d::SetTexture(material, "fabric_00", texture);
             }
         }
@@ -822,7 +822,7 @@ s32 AcFtr::OnBranch(u32* index, const libms::FlowNodeBranch& node)
 }
 
 // 0x00570550
-bool AcFtr::CanRotate(const math::Angle16* angle, bool isOnTable)
+bool AcFtr::CanRotate(const math::Angle16& angle, bool isOnTable)
 {
     if (isOnTable && GetLayer() == LAYER_ON_FTR) {
         if (GetShape() == SHAPE_1X1) {
@@ -834,7 +834,7 @@ bool AcFtr::CanRotate(const math::Angle16* angle, bool isOnTable)
 }
 
 // 0x005705BC
-bool AcFtr::CanRotateOnTable(const math::Angle16* angle)
+bool AcFtr::CanRotateOnTable(const math::Angle16& angle)
 {
     Field* field = FdInfo::GetCurrentField();
     AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
@@ -850,7 +850,7 @@ bool AcFtr::CanRotateOnTable(const math::Angle16* angle)
     if (GetLayer() != LAYER_ON_FTR) {
         return true;
     }
-    if (static_cast<s16>(angle->value) == -0x8000) {
+    if (static_cast<s16>(angle.value) == -0x8000) {
         return true;
     }
     s32 x;
@@ -863,12 +863,11 @@ bool AcFtr::CanRotateOnTable(const math::Angle16* angle)
     FtrUnitList current;
     FtrUnitList rotated;
     FtrUnitList halfway;
-    const math::Angle16 zero = {0};
-    GetUnits(&current, NULL, &zero, NULL);
+    GetUnits(&current, NULL, 0, NULL);
     RemoveUnits(false, false);
     GetUnits(&rotated, NULL, angle, NULL);
-    math::Angle16 half = {static_cast<u16>(angle->value >> 1)};
-    GetUnits(&halfway, NULL, &half, NULL);
+    math::Angle16 half(static_cast<u16>(angle.value >> 1));
+    GetUnits(&halfway, NULL, half, NULL);
     for (u32 i = 0; i < rotated.num; i++) {
         const s32 unitX = rotated.units[i].x;
         const s32 unitZ = rotated.units[i].z;
@@ -897,10 +896,10 @@ bool AcFtr::CanRotateOnTable(const math::Angle16* angle)
             goto fail;
         }
     }
-    UpdateUnits(false, NULL, math::Angle16::Make(0), false);
+    UpdateUnits(false, NULL, math::Angle16(0), false);
     return true;
 fail:
-    UpdateUnits(false, NULL, math::Angle16::Make(0), false);
+    UpdateUnits(false, NULL, math::Angle16(0), false);
     return false;
 }
 
@@ -946,8 +945,7 @@ void AcFtr::RemoveFromParent()
     BsFtrMgr::CreateFtrArg arg(m_CreateArg);
     s32 x;
     s32 z;
-    const math::Angle16 angle = {0};
-    GetPlacedUnit(&x, &z, NULL, &angle);
+    GetPlacedUnit(&x, &z, NULL, 0);
     AcFtr* below = static_cast<AcFtr*>(ftr::GetUnitMap()->GetActor(x, z, 0));
     if (below == NULL || below->GetLayer() != LAYER_FLOOR) {
         return;
@@ -1040,8 +1038,7 @@ void AcFtr::UpdateRotation()
     OnRotate(isLeft);
     if (CanCarry()) {
         FtrUnitList list;
-        const math::Angle16 zero = {0};
-        GetUnits(&list, NULL, &zero, NULL);
+        GetUnits(&list, NULL, 0, NULL);
         for (u32 i = 0; i < list.num; i++) {
             AcFtr* ftr = static_cast<AcFtr*>(ftr::GetUnitMap()->GetActor(list.units[i].x, list.units[i].z, 1));
             if (ftr != NULL) {
@@ -1051,7 +1048,7 @@ void AcFtr::UpdateRotation()
     }
     s16 angle = m_Rotation.y.value;
     const bool isDone = ssys::ma::ChaseAngle(&angle, m_TargetAngle.value, isFast ? 0xAAA : 0x555);
-    const math::Angle16Vec3 rotation = {m_Rotation.x, {static_cast<u16>(angle)}, m_Rotation.z};
+    const math::Angle16Vec3 rotation(m_Rotation.x, static_cast<u16>(angle), m_Rotation.z);
     m_Rotation = rotation;
     if (!isDone) {
         return;
@@ -1060,8 +1057,7 @@ void AcFtr::UpdateRotation()
     m_UnitX = -1;
     if (CanCarry()) {
         FtrUnitList list;
-        const math::Angle16 zero = {0};
-        GetUnits(&list, NULL, &zero, NULL);
+        GetUnits(&list, NULL, 0, NULL);
         for (u32 i = 0; i < list.num; i++) {
             AcFtr* ftr = static_cast<AcFtr*>(ftr::GetUnitMap()->GetActor(list.units[i].x, list.units[i].z, 1));
             if (ftr != NULL) {
@@ -1181,10 +1177,8 @@ void AcFtr::UpdateModelMatrix()
 {
     nn::math::MTX34 mtx;
     if (m_CreateArg.placeType != BsFtrMgr::CreateFtrArg::PLACE_TYPE_UNKNOWN_INVISIBLE) {
-        const math::Angle16 zero = {0};
-        GetDrawMatrix(&mtx, NULL, &zero);
-        const math::Angle16 zero2 = {0};
-        GetMatrix(&m_Mtx, NULL, &zero2, false);
+        GetDrawMatrix(&mtx, NULL, 0);
+        GetMatrix(&m_Mtx, NULL, 0, false);
     } else {
         // the preview turns
         mtx.m[0][0] = 1.0f;
@@ -1334,8 +1328,7 @@ bool AcFtr::StartFinalize()
             m_CreateArg.placeType != BsFtrMgr::CreateFtrArg::PLACE_TYPE_UNKNOWN_INVISIBLE) {
             s32 x;
             s32 z;
-            const math::Angle16 zero = {0};
-            if (GetPlacedUnit(&x, &z, NULL, &zero)) {
+            if (GetPlacedUnit(&x, &z, NULL, 0)) {
                 if (GetIndex() == PROC_AC_FTR_STAND) {
                     Func319770(x, z, GetLayer(), true, stage);
                 } else {
@@ -1354,8 +1347,7 @@ bool AcFtr::StartFinalize()
         if (field != NULL) {
             s32 x;
             s32 z;
-            const math::Angle16 zero = {0};
-            const bool isPlaced = GetPlacedUnit(&x, &z, NULL, &zero);
+            const bool isPlaced = GetPlacedUnit(&x, &z, NULL, 0);
             const stage::Name stage = stage::GetCurrent();
             if (GetIndex() == PROC_AC_FTR_REMAKE_ORGEL) {
                 const OrgelSpot* spot = Func203C18(stage);
@@ -1424,8 +1416,7 @@ void AcFtr::UpdateMove()
     m_UnitX = -1;
     if (CanCarry()) {
         FtrUnitList list;
-        const math::Angle16 zero = {0};
-        GetUnits(&list, NULL, &zero, NULL);
+        GetUnits(&list, NULL, 0, NULL);
         for (u32 i = 0; i < list.num; i++) {
             AcFtr* ftr = static_cast<AcFtr*>(ftr::GetUnitMap()->GetActor(list.units[i].x, list.units[i].z, 1));
             if (ftr != NULL) {
@@ -1453,9 +1444,13 @@ bool AcFtr::BeginRotate()
 {
     const bool isFast = m_Flags >> 15;
     m_Slots.Setup(this);
-    const math::Angle16 delta = {static_cast<u16>(m_TargetAngle.value - m_Rotation.y.value)};
+    const math::Angle16 delta(static_cast<u16>(m_TargetAngle.value - m_Rotation.y.value));
     MoveBy(NULL, delta, true, false);
-    m_RotateWait = isFast ? 0 : 3;
+    if (isFast) {
+        m_RotateWait = 0;
+    } else {
+        m_RotateWait = 3;
+    }
     return true;
 }
 
@@ -1482,9 +1477,9 @@ void AcFtr::UpdateBounce()
         return;
     }
     m_Flags |= FLAG_VISIBLE_2 | FLAG_VISIBLE_3;
-    const f32 before = nn::math::SinIdx(m_BounceAngle);
+    const f32 before = math::SinIdx(m_BounceAngle);
     m_BounceAngle += m_BounceSpeed;
-    const f32 after = nn::math::SinIdx(m_BounceAngle);
+    const f32 after = math::SinIdx(m_BounceAngle);
     if (before * after < 0.0f) {
         m_BounceAmplitude *= 0.7f;
         m_BounceSpeed += 1200;
@@ -1571,8 +1566,7 @@ bool AcFtr::BeginPull()
         if (spot != NULL) {
             s32 x;
             s32 z;
-            const math::Angle16 zero = {0};
-            GetPlacedUnit(&x, &z, NULL, &zero);
+            GetPlacedUnit(&x, &z, NULL, 0);
             if (x == spot->x && z == spot->z) {
                 isOrgelSpot = true;
             }
@@ -1581,9 +1575,8 @@ bool AcFtr::BeginPull()
     m_Slots.Setup(this);
     const ssys::ma::Vec3 offset(m_MoveTarget.x - m_Position.x, m_MoveTarget.y - m_Position.y,
                                 m_MoveTarget.z - m_Position.z);
-    const math::Angle16 zero = {0};
-    MoveBy(&offset, zero, true, false);
-    if (BsFtrMgr::s_CommonModel.StartPull(static_cast<const ssys::ma::Vec3*>(&m_Position), &m_TargetAngle,
+    MoveBy(&offset, 0, true, false);
+    if (BsFtrMgr::s_CommonModel.StartPull(static_cast<const ssys::ma::Vec3*>(&m_Position), m_TargetAngle,
                                           &m_MoveToken)) {
         if (!PlayMoveSound(false)) {
             const s32 sound = Func6C7264(&m_CenterPosition);
@@ -1597,8 +1590,7 @@ bool AcFtr::BeginPull()
         if (spot != NULL) {
             s32 x;
             s32 z;
-            const math::Angle16 zero2 = {0};
-            GetPlacedUnit(&x, &z, NULL, &zero2);
+            GetPlacedUnit(&x, &z, NULL, 0);
             ftr::SetOrgelSpot(stage, true, spot->data, x, z, true);
         }
     }
@@ -1614,8 +1606,7 @@ bool AcFtr::BeginPush()
         if (spot != NULL) {
             s32 x;
             s32 z;
-            const math::Angle16 zero = {0};
-            GetPlacedUnit(&x, &z, NULL, &zero);
+            GetPlacedUnit(&x, &z, NULL, 0);
             if (x == spot->x && z == spot->z) {
                 isOrgelSpot = true;
             }
@@ -1624,9 +1615,8 @@ bool AcFtr::BeginPush()
     m_Slots.Setup(this);
     const ssys::ma::Vec3 offset(m_MoveTarget.x - m_Position.x, m_MoveTarget.y - m_Position.y,
                                 m_MoveTarget.z - m_Position.z);
-    const math::Angle16 zero = {0};
-    MoveBy(&offset, zero, true, false);
-    if (BsFtrMgr::s_CommonModel.StartPush(static_cast<const ssys::ma::Vec3*>(&m_Position), &m_TargetAngle,
+    MoveBy(&offset, 0, true, false);
+    if (BsFtrMgr::s_CommonModel.StartPush(static_cast<const ssys::ma::Vec3*>(&m_Position), m_TargetAngle,
                                           &m_MoveToken)) {
         if (!PlayMoveSound(true)) {
             const s32 sound = Func6C7264(&m_CenterPosition);
@@ -1640,8 +1630,7 @@ bool AcFtr::BeginPush()
         if (spot != NULL) {
             s32 x;
             s32 z;
-            const math::Angle16 zero2 = {0};
-            GetPlacedUnit(&x, &z, NULL, &zero2);
+            GetPlacedUnit(&x, &z, NULL, 0);
             ftr::SetOrgelSpot(stage, true, spot->data, x, z, true);
         }
     }
@@ -1692,8 +1681,7 @@ bool AcFtr::AttachToParent()
     ssys::ma::Vec3 position(m_Position);
     position.y = parent->GetTopHeight();
     nn::math::MTX34 mtx;
-    const math::Angle16 zero = {0};
-    parent->GetMatrix(&mtx, NULL, &zero, false);
+    parent->GetMatrix(&mtx, NULL, 0, false);
     sead::Matrix34CalcCtr<f32>::inverse(mtx, mtx);
     sead::Vector3CalcCtr<f32>::mul(link.offset, mtx, position);
     link.angle = m_Rotation.y.value - parent->m_Rotation.y.value;
@@ -1796,12 +1784,12 @@ bool AcFtr::IsFtrAudio(AcFtr* ftr)
 }
 
 // 0x00572D6C
-bool AcFtr::StartRotate(const math::Angle16* delta, bool isFast)
+bool AcFtr::StartRotate(const math::Angle16& delta, bool isFast)
 {
     if (!isFast && !CanPlaceAt(NULL, delta, false)) {
         return false;
     }
-    m_TargetAngle.value = m_Rotation.y.value + delta->value;
+    m_TargetAngle.value = m_Rotation.y.value + delta.value;
     if (isFast) {
         m_Flags |= FLAG_FAST_ROTATE;
     } else {
@@ -1837,11 +1825,10 @@ bool AcFtr::OnMessage(u8 message, netgame::PlayerNo /*player*/)
         // one unit in front of the player
         AcPlayer* self = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
         if (self != NULL) {
-            const u16 angle = self->m_Rotation.y.value;
-            const u16 quarter = GetQuarterOfAngle(&angle) << 14;
+            const u16 quarter = GetQuarterOfAngle(self->m_Rotation.y.value) << 14;
             m_TalkPosition = m_Position;
-            m_TalkPosition.x = self->m_Position.x + FdInfo::UNIT_WORLD_SIZE_ZF * nn::math::SinIdx(quarter);
-            m_TalkPosition.z = self->m_Position.z + FdInfo::UNIT_WORLD_SIZE_ZF * nn::math::CosIdx(quarter);
+            m_TalkPosition.x = self->m_Position.x + FdInfo::UNIT_WORLD_SIZE_ZF * math::SinIdx(quarter);
+            m_TalkPosition.z = self->m_Position.z + FdInfo::UNIT_WORLD_SIZE_ZF * math::CosIdx(quarter);
         }
     }
     if (!BsFtrMgr::IsTalkStage(stage::GetCurrent())) {
@@ -1955,10 +1942,9 @@ void AcFtr::StartTalk(bool isSit)
 bool AcFtr::StartPull(s16 angle)
 {
     ssys::ma::Vec3 offset(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF);
-    const math::Angle16 backward = {static_cast<u16>(angle + 0x8000)};
+    const math::Angle16 backward(static_cast<u16>(angle + 0x8000));
     ssys::ma::RotateY(&offset, backward);
-    const math::Angle16 zero = {0};
-    if (!CanPlaceAt(&offset, &zero, false)) {
+    if (!CanPlaceAt(&offset, 0, false)) {
         return false;
     }
     m_MoveTarget.x = m_Position.x + offset.x;
@@ -1972,10 +1958,9 @@ bool AcFtr::StartPull(s16 angle)
 bool AcFtr::StartPush(s16 angle)
 {
     ssys::ma::Vec3 offset(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF);
-    const math::Angle16 forward = {static_cast<u16>(angle)};
+    const math::Angle16 forward(static_cast<u16>(angle));
     ssys::ma::RotateY(&offset, forward);
-    const math::Angle16 zero = {0};
-    if (!CanPlaceAt(&offset, &zero, false)) {
+    if (!CanPlaceAt(&offset, 0, false)) {
         return false;
     }
     m_MoveTarget.x = m_Position.x + offset.x;
@@ -2816,7 +2801,7 @@ void AcFtr::OnTouch(const ssys::ma::Vec3* direction, void* object, u32 /*flags*/
     if (self == NULL || player != self || m_State != STATE_IDLE) {
         return;
     }
-    const s16 angle = math::Angle16::Atan2(direction->x, direction->z).value;
+    const s16 angle = math::Angle16::Atan2(direction->x, direction->z);
     const s16 back = angle + 0x8000;
     if (ssys::ma::GetAngleDistance(back, player->m_Rotation.y.value) >= 0x2AAB) {
         return;
@@ -2918,14 +2903,14 @@ void AcFtr::OnTouch(const ssys::ma::Vec3* direction, void* object, u32 /*flags*/
     } else if (shape == SHAPE_3X2 && (m_Flags & FLAG_UNKNOWN_12) && player != NULL) {
         AlignToTarget3X2(static_cast<const ssys::ma::Vec3*>(&player->m_Position), false);
     }
-    u16 relative = angle - m_Rotation.y.value;
+    math::Angle16 relative = angle - m_Rotation.y.value;
     if (m_Layer < 2 && m_Layer == 1) {
         const AcFtr* below = static_cast<const AcFtr*>(ftr::GetUnitMap()->GetActorAt(&center, 0));
         if (below != NULL) {
             relative = angle - below->m_Rotation.y.value - m_ParentLink.angle;
         }
     }
-    const u32 quarter = GetQuarterOfAngle(&relative);
+    const u32 quarter = GetQuarterOfAngle(relative);
     ftr::g_Touch.Set(ftr::GetFtrActors()->GetIndex(this), quarter, &playerPosition,
                      static_cast<const ssys::ma::Vec3*>(&player->m_Position),
                &movedTarget, &moved, back, radius);
@@ -2957,7 +2942,7 @@ bool AcFtr::MaterialDayNight::Setup(const nw::gfx::res::ResModelData* model, con
     nw::gfx::res::ResMaterialData* material = NULL;
     if (name != NULL) {
         material = static_cast<nw::gfx::res::ResMaterialData*>(
-            const_cast<void*>(nw::gfx::res::ResModel(model).ptr()->materials.GetData(name)));
+            const_cast<void*>(nw::gfx::res::ResModel(model).ptr()->materials.dic.GetData(name)));
     }
     if (material == NULL) {
         return false;
@@ -3066,7 +3051,7 @@ void AcFtr::UpdateUnits(bool flag, const ssys::ma::Vec3* offset, math::Angle16 a
     }
     FtrUnitList list;
     nn::math::MTX34 mtx;
-    GetUnits(&list, offset, &angle, &mtx);
+    GetUnits(&list, offset, angle, &mtx);
     m_UnitList = list;
     const u8 layer = m_Layer < 2 ? m_Layer : 0;
     SvFgName item(SvFgName::s_Empty);
@@ -3075,14 +3060,12 @@ void AcFtr::UpdateUnits(bool flag, const ssys::ma::Vec3* offset, math::Angle16 a
         static ssys::ma::Vec3 s_Forward(0.0f, 0.0f, 1.0f);
         ssys::ma::Vec3 forward;
         sead::Vector3CalcCtr<f32>::rotate(forward, mtx, s_Forward);
-        const u16 direction = math::Angle16::Atan2(forward.x, forward.z).value;
         SvFgName oriented;
-        oriented.Func311860(m_CreateArg.item, GetQuarterOfAngle(&direction));
+        oriented.Func311860(m_CreateArg.item, GetQuarterOfAngle(math::Angle16::Atan2(forward.x, forward.z)));
         item = oriented;
     } else {
-        const u16 direction = m_Rotation.y.value + angle.value;
         SvFgName oriented;
-        oriented.Func311860(m_CreateArg.item, GetQuarterOfAngle(&direction));
+        oriented.Func311860(m_CreateArg.item, GetQuarterOfAngle(m_Rotation.y.value + angle.value));
         item = oriented;
     }
     for (u32 i = 0; i < list.num; i++) {
@@ -3093,7 +3076,7 @@ void AcFtr::UpdateUnits(bool flag, const ssys::ma::Vec3* offset, math::Angle16 a
         ftr::GetUnitMap()->Take(this, unit.x, unit.z, layer);
     }
     if (updateIndex) {
-        const u32 info = GetUnitInfo(offset, &angle);
+        const u32 info = GetUnitInfo(offset, angle);
         if (m_Index != info) {
             SetIndexOnly(info);
         }
@@ -3199,8 +3182,7 @@ void AcFtr::MoveBy(const ssys::ma::Vec3* offset, math::Angle16 angle, bool updat
         m_ParentLink.index = -1;
     }
     FtrUnitList list;
-    const math::Angle16 zero = {0};
-    GetUnits(&list, NULL, &zero, NULL);
+    GetUnits(&list, NULL, 0, NULL);
     RemoveUnits(true, true);
     UpdateUnits(true, offset, angle, true);
     if (CanCarry()) {
@@ -3211,7 +3193,7 @@ void AcFtr::MoveBy(const ssys::ma::Vec3* offset, math::Angle16 angle, bool updat
                 if (updateCache && child->m_UnitX == -1 && child->m_UnitZ == -1 && child->m_State == STATE_IDLE) {
                     s32 x;
                     s32 z;
-                    if (child->GetPlacedUnit(&x, &z, offset, &angle)) {
+                    if (child->GetPlacedUnit(&x, &z, offset, angle)) {
                         child->m_UnitX = x;
                         child->m_UnitZ = z;
                     }
@@ -3222,7 +3204,7 @@ void AcFtr::MoveBy(const ssys::ma::Vec3* offset, math::Angle16 angle, bool updat
     if (updateCache && m_UnitX == -1 && m_UnitZ == -1 && m_State == STATE_IDLE) {
         s32 x;
         s32 z;
-        if (GetPlacedUnit(&x, &z, offset, &angle)) {
+        if (GetPlacedUnit(&x, &z, offset, angle)) {
             m_UnitX = x;
             m_UnitZ = z;
         }
@@ -3252,7 +3234,7 @@ void AcFtr::RegisterBg()
 }
 
 // 0x00576D68
-bool AcFtr::CanPlaceAt(const ssys::ma::Vec3* offset, const math::Angle16* angle, bool flag)
+bool AcFtr::CanPlaceAt(const ssys::ma::Vec3* offset, const math::Angle16& angle, bool flag)
 {
     Field* field = FdInfo::GetCurrentField();
     AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
@@ -3263,16 +3245,15 @@ bool AcFtr::CanPlaceAt(const ssys::ma::Vec3* offset, const math::Angle16* angle,
         return false;
     }
     if (GetLayer() == LAYER_ON_FTR && GetShape() == SHAPE_1X1) {
-        if (flag && angle->value != 0) {
+        if (flag && angle.value != 0) {
             return true;
         }
-    } else if (flag && static_cast<s16>(angle->value) == -0x8000) {
+    } else if (flag && static_cast<s16>(angle.value) == -0x8000) {
         return true;
     }
     if (GetLayer() == LAYER_FLOOR) {
         FtrUnitList current;
-        const math::Angle16 zero = {0};
-        GetUnits(&current, NULL, &zero, NULL);
+        GetUnits(&current, NULL, 0, NULL);
         for (u32 i = 0; i < current.num; i++) {
             AcFtr* ftr =
                 static_cast<AcFtr*>(ftr::GetUnitMap()->GetActor(current.units[i].x, current.units[i].z, 1));
@@ -3300,8 +3281,8 @@ bool AcFtr::CanPlaceAt(const ssys::ma::Vec3* offset, const math::Angle16* angle,
         FtrUnitList moved;
         GetUnits(&moved, offset, angle, NULL);
         FtrUnitList half;
-        const math::Angle16 halfAngle = {static_cast<u16>(static_cast<s16>(angle->value) >> 1)};
-        GetUnits(&half, offset, &halfAngle, NULL);
+        const math::Angle16 halfAngle(static_cast<u16>(static_cast<s16>(angle.value) >> 1));
+        GetUnits(&half, offset, halfAngle, NULL);
         for (u32 i = 0; i < moved.num; i++) {
             const s32 x = moved.units[i].x;
             const s32 z = moved.units[i].z;
@@ -3368,7 +3349,7 @@ bool AcFtr::CanPlaceAt(const ssys::ma::Vec3* offset, const math::Angle16* angle,
                         goto fail;
                     }
                 }
-                if (angle->value == 0) {
+                if (angle.value == 0) {
                     ssys::ma::Vec3 q(point);
                     if (offset != NULL) {
                         q.x += offset->x;
@@ -3398,21 +3379,18 @@ bool AcFtr::CanPlaceAt(const ssys::ma::Vec3* offset, const math::Angle16* angle,
         }
     }
     {
-        const math::Angle16 zero = {0};
-        UpdateUnits(false, NULL, zero, false);
+        UpdateUnits(false, NULL, 0, false);
     }
     return true;
 fail:
-    const math::Angle16 zero = {0};
-    UpdateUnits(false, NULL, zero, false);
+    UpdateUnits(false, NULL, 0, false);
     return false;
 }
 
 // 0x005775E0
 bool AcFtr::CanPlaceAt(const ssys::ma::Vec3* offset)
 {
-    const math::Angle16 zero = {0};
-    return CanPlaceAt(offset, &zero, false);
+    return CanPlaceAt(offset, 0, false);
 }
 
 // 0x005775F8
@@ -3425,8 +3403,7 @@ void AcFtr::RemoveUnits(bool flag, bool alsoLayer1)
     const u8 layer = GetLayer();
     FtrUnitList list;
     nn::math::MTX34 mtx;
-    const math::Angle16 zero = {0};
-    GetUnits(&list, NULL, &zero, &mtx);
+    GetUnits(&list, NULL, 0, &mtx);
     Field* field = FdInfo::GetCurrentField();
     if (field == NULL) {
         return;
@@ -3455,8 +3432,7 @@ bool AcFtr::Slots::Setup(AcFtr* ftr)
         return true;
     }
     FtrUnitList list;
-    const math::Angle16 zero = {0};
-    ftr->GetUnits(&list, NULL, &zero, NULL);
+    ftr->GetUnits(&list, NULL, 0, NULL);
     Field* field = FdInfo::GetCurrentField();
     if (field == NULL) {
         return false;
@@ -3464,8 +3440,7 @@ bool AcFtr::Slots::Setup(AcFtr* ftr)
     bool isOk = true;
     Clear();
     nn::math::MTX34 mtx;
-    const math::Angle16 zero2 = {0};
-    ftr->GetMatrix(&mtx, NULL, &zero2, false);
+    ftr->GetMatrix(&mtx, NULL, 0, false);
     sead::Matrix34CalcCtr<f32>::inverse(mtx, mtx);
     for (u32 i = 0; i < list.num; i++) {
         const s32 x = list.units[i].x;
@@ -3516,8 +3491,7 @@ void AcFtr::Slots::Release(AcFtr* ftr)
             continue;
         }
         nn::math::MTX34 mtx;
-        const math::Angle16 zero = {0};
-        ftr->GetMatrix(&mtx, NULL, &zero, false);
+        ftr->GetMatrix(&mtx, NULL, 0, false);
         nn::math::MTX34 translation;
         MakeTranslation(&translation, slot.position);
         sead::Matrix34CalcCtr<f32>::multiply(mtx, mtx, translation);
@@ -3542,8 +3516,7 @@ void AcFtr::Slots::Draw(AcFtr* ftr, bool isVisible)
             continue;
         }
         nn::math::MTX34 mtx;
-        const math::Angle16 zero = {0};
-        ftr->GetMatrix(&mtx, NULL, &zero, true);
+        ftr->GetMatrix(&mtx, NULL, 0, true);
         nn::math::MTX34 translation;
         MakeTranslation(&translation, slot.position);
         sead::Matrix34CalcCtr<f32>::multiply(mtx, mtx, translation);
@@ -3649,7 +3622,7 @@ bool AcFtr::IsWallItem()
 }
 
 // 0x007510E4
-void AcFtr::GetUnits(FtrUnitList* out, const ssys::ma::Vec3* offset, const math::Angle16* angle, nn::math::MTX34* mtx)
+void AcFtr::GetUnits(FtrUnitList* out, const ssys::ma::Vec3* offset, const math::Angle16& angle, nn::math::MTX34* mtx)
 {
     if (out == NULL) {
         return;
@@ -3712,7 +3685,7 @@ void AcFtr::GetUnits(FtrUnitList* out, const ssys::ma::Vec3* offset, const math:
             ssys::ma::Vec3(-(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF), 0.0f, 0.0f),
             ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, 0.0f),
         };
-        if (angle->value != 0) {
+        if (angle.value != 0) {
             for (u32 i = 0; i < FtrUnitList::EXTRA_UNIT_NUM; i++) {
                 ssys::ma::Vec3 point;
                 sead::Vector3CalcCtr<f32>::mul(point, *mtx, s_ExtraUnits3X2[i]);
@@ -3776,8 +3749,7 @@ const SvFgName* AcFtr::GetOrientedItem()
 {
     // 0x0094E6CC (guard 0x0094E6C8)
     static SvFgName s_OrientedItem;
-    u16 angle = GetAngleOf(this);
-    s_OrientedItem.Func311860(m_CreateArg.item, GetQuarterOfAngle(&angle));
+    s_OrientedItem.Func311860(m_CreateArg.item, GetQuarterOfAngle(GetAngleOf(this)));
     return &s_OrientedItem;
 }
 
@@ -3826,7 +3798,7 @@ bool AcFtr::IsChair16Or17()
 }
 
 // 0x00751A64
-void AcFtr::GetDrawMatrix(nn::math::MTX34* out, const ssys::ma::Vec3* offset, const math::Angle16* angle)
+void AcFtr::GetDrawMatrix(nn::math::MTX34* out, const ssys::ma::Vec3* offset, const math::Angle16& angle)
 {
     const stage::Name stage = stage::GetCurrent();
     if (stage::IsKind(stage::KIND_AUTO_CAMP, stage::GetCurrent())) {
@@ -3957,9 +3929,7 @@ void AcFtr::GetRotatedSize(ssys::ma::Vec3* out)
 {
     ssys::ma::Vec3 size;
     GetSize(&size);
-    u16 angle = GetAngleOf(this);
-    const math::Angle16 quarter = {static_cast<u16>(GetQuarterOfAngle(&angle) << 14)};
-    ssys::ma::RotateY(&size, quarter);
+    ssys::ma::RotateY(&size, GetQuarterOfAngle(GetAngleOf(this)) << 14);
     out->x = std::fabs(size.x);
     out->y = std::fabs(size.y);
     out->z = std::fabs(size.z);
@@ -3977,21 +3947,19 @@ bool AcFtr::IsRoomParamFlag3()
 // 0x00751EEC
 bool AcFtr::HasItemOnTop()
 {
-    const Field* field = FdInfo::GetCurrentField();
-    if (field == NULL) {
-        return false;
-    }
-    if (m_pEntry == NULL || !CanCarry()) {
-        return false;
-    }
-    FtrUnitList list;
-    const math::Angle16 zero = {0};
-    GetUnits(&list, NULL, &zero, NULL);
-    for (u32 i = 0; i < list.num; i++) {
-        const SvFgName* fg = field->GetFg(list.units[i].x, list.units[i].z, 1);
-        if (fg != NULL && !fg->IsEmpty()) {
-            return true;
+    if (const Field* field = FdInfo::GetCurrentField()) {
+        if (m_pEntry == NULL || !CanCarry()) {
+            return false;
         }
+        FtrUnitList list;
+        GetUnits(&list, NULL, 0, NULL);
+        for (u32 i = 0; i < list.num; i++) {
+            const SvFgName* fg = field->GetFg(list.units[i].x, list.units[i].z, 1);
+            if (fg != NULL && !fg->IsEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
     return false;
 }
@@ -3999,8 +3967,7 @@ bool AcFtr::HasItemOnTop()
 // 0x00751FB8
 u32 AcFtr::GetQuarter()
 {
-    u16 angle = GetAngleOf(this);
-    return GetQuarterOfAngle(&angle);
+    return GetQuarterOfAngle(GetAngleOf(this));
 }
 
 // 0x0075200C
@@ -4081,7 +4048,8 @@ bool AcFtr::StartDust()
 // 0x007521D8
 ssys::ma::HeapAllocator* AcFtr::GetModelAllocator()
 {
-    return BsFtrMgr::s_pInstance->m_ModelBanks.GetBank(&m_ModelHandle)->GetAllocator(0);
+    BankTable<FtrModelBank, 50u>& modelBanks = BsFtrMgr::s_pInstance->m_ModelBanks;
+    return modelBanks.GetBank(&m_ModelHandle)->GetAllocator(0);
 }
 
 // 0x00752240
@@ -4100,7 +4068,7 @@ bool AcFtr::CanCarry()
 }
 
 // 0x00752298
-bool AcFtr::GetPlacedUnit(s32* x, s32* z, const ssys::ma::Vec3* offset, const math::Angle16* angle)
+bool AcFtr::GetPlacedUnit(s32* x, s32* z, const ssys::ma::Vec3* offset, const math::Angle16& angle)
 {
     *z = -1;
     *x = -1;
@@ -4159,8 +4127,7 @@ void AcFtr::GetWorldPosition(ssys::ma::Vec3* out, u32 mode)
 {
     if (m_pEntry != NULL && Func7491EC(m_pEntry) && mode != WORLD_POSITION_MODE_MATRIX) {
         nn::math::MTX34 mtx;
-        const math::Angle16 zero = {0};
-        GetDrawMatrix(&mtx, NULL, &zero);
+        GetDrawMatrix(&mtx, NULL, 0);
         if (mode == WORLD_POSITION_MODE_WALL_FRONT) {
             ssys::ma::Vec3 point(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_XF * -0.5f);
             sead::Vector3CalcCtr<f32>::mul(point, mtx, point);
@@ -4226,13 +4193,12 @@ bool AcFtr::IsSameInPreviousStage()
     const stage::Name stage = stage::GetCurrent();
     const Field* field = stage::GetField(GetFieldName(stage));
     const Field* previous = stage::GetField(GetFieldName(static_cast<stage::Name>(static_cast<u8>(stage - 1))));
-    const u32 quarter = GetQuarterOfAngle(&m_Rotation.y.value);
+    const u32 quarter = GetQuarterOfAngle(m_Rotation.y);
     SvFgName item(m_CreateArg.item);
     SvFgName::SetOrientation(&item, quarter);
     s32 x;
     s32 z;
-    const math::Angle16 zero = {0};
-    GetPlacedUnit(&x, &z, NULL, &zero);
+    GetPlacedUnit(&x, &z, NULL, 0);
     if (field == NULL || previous == NULL) {
         return false;
     }
@@ -4379,7 +4345,7 @@ bool AcFtr::IsChair12()
 }
 
 // 0x00752A80
-void AcFtr::GetMatrix(nn::math::MTX34* out, const ssys::ma::Vec3* offset, const math::Angle16* angle, bool isFull)
+void AcFtr::GetMatrix(nn::math::MTX34* out, const ssys::ma::Vec3* offset, const math::Angle16& angle, bool isFull)
 {
     if (m_ParentLink.index != -1) {
         // on top of other furniture: in the space of the parent
@@ -4392,7 +4358,7 @@ void AcFtr::GetMatrix(nn::math::MTX34* out, const ssys::ma::Vec3* offset, const 
         nn::math::MTX34 translation;
         SetTranslationMatrix(&translation, m_ParentLink.offset.x, m_ParentLink.offset.y, m_ParentLink.offset.z);
         sead::Matrix34CalcCtr<f32>::multiply(mtx, mtx, translation);
-        const math::Angle16 rotation = {static_cast<u16>(m_ParentLink.angle)};
+        const math::Angle16 rotation(static_cast<u16>(m_ParentLink.angle));
         ssys::ma::RotateY(&mtx, rotation);
         sead::Matrix34CalcCtr<f32>::copy(*out, mtx);
         return;
@@ -4405,7 +4371,7 @@ void AcFtr::GetMatrix(nn::math::MTX34* out, const ssys::ma::Vec3* offset, const 
         y += offset->y;
         z += offset->z;
     }
-    const math::Angle16 rotation = {static_cast<u16>(static_cast<s16>(angle->value + m_Rotation.y.value))};
+    const math::Angle16 rotation(static_cast<u16>(static_cast<s16>(angle.value + m_Rotation.y.value)));
     if (isFull) {
         f32 height;
         switch (m_HeightMode) {

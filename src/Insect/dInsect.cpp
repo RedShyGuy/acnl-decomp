@@ -155,9 +155,8 @@ f32 GetInsectSizeScale(u16 size, u8 insect)
 {
     f32 scale = 1.0f;
     if (insect < item::INSECT_ID_NUM) {
-        const BsInsectFieldMgr::InsectParam& param = g_InsectParams[insect];
-        const f32 mean = param.size;
-        const f32 deviation = param.sizeDeviation;
+        const f32 mean = g_InsectParams[insect].size;
+        const f32 deviation = g_InsectParams[insect].sizeDeviation;
         if (deviation != 0.0f) {
             scale = (static_cast<f32>(size) - mean) / (deviation * 10.0f) + scale;
             if (scale < SIZE_SCALE_MIN) {
@@ -422,10 +421,7 @@ bool IsInsectGroundUnit(s32 x, s32 z)
     if (fg == NULL || fg->IsGrownTree() || fg->IsBush() || fg->Func769DE0(false)) {
         return false;
     }
-    if (fg->GetFgKind() == 10) {
-        return false;
-    }
-    return !fg->IsName(SvFgName::NAME_HOLE);
+    return fg->GetFgKind() != 10 && !fg->IsName(SvFgName::NAME_HOLE);
 }
 
 // 0x0070190C (name is ours)

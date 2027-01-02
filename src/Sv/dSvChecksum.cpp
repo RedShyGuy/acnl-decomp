@@ -278,7 +278,7 @@ bool SvGardenData::IsValid(bool isLogged)
 // 0x00758BE0 (name is ours)
 bool SvGardenPlus::IsVersionValid()
 {
-    return data.header.IsSaveVerifier2Valid() && data.header.IsSaveVerifier1Valid();
+    return data.IsSaveVerifier2Valid() && data.IsSaveVerifier1Valid();
 }
 
 // 0x00758C0C (name is ours)
@@ -300,16 +300,22 @@ bool SvGardenPlus::IsValid(bool isLogged)
     return data.IsValid(isLogged) && sharedData.IsValid(isLogged);
 }
 
-// 0x00758CDC (name is ours)
+// 0x00758CE0 (name is ours)
 bool SvSaveHeader::IsSaveVerifier2Valid()
 {
-    return saveVerifier2 == 2;
+    if (saveVerifier2 != 2) {
+        return false;
+    }
+    return true;
 }
 
-// 0x00758CF4 (name is ours)
+// 0x00758CF8 (name is ours)
 bool SvSaveHeader::IsSaveVerifier1Valid()
 {
-    return SvGetSaveVerifier() == saveVerifier1;
+    if (SvGetSaveVerifier() != saveVerifier1) {
+        return false;
+    }
+    return true;
 }
 
 // --- the checksums of the parts before they are saved (the prepare functions of the save kinds, see SaveProcess; the

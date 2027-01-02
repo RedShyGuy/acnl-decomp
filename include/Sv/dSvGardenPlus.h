@@ -96,8 +96,8 @@ struct SvSaveHeader {
     // the verifiers of this version (name is ours)
     void Initialize(); // 0x005CBA34
     // the verifiers have the values of this version (names are ours)
-    bool IsSaveVerifier2Valid(); // 0x00758CDC
-    bool IsSaveVerifier1Valid(); // 0x00758CF4
+    bool IsSaveVerifier2Valid(); // 0x00758CE0
+    bool IsSaveVerifier1Valid(); // 0x00758CF8
     // the checksum of the data behind it (names are ours; isLogged: passed, not used)
     void UpdateChecksum(); // 0x00758D18
     bool IsChecksumValid(); // 0x00758D3C
@@ -116,6 +116,9 @@ struct SvGardenData {
     // are ours)
     void UpdateChecksums(); // 0x00758F24
     bool IsValid(bool isLogged); // 0x00758F94
+    // the verifiers of the header (names are ours)
+    bool IsSaveVerifier2Valid(); // 0x00758CDC
+    bool IsSaveVerifier1Valid(); // 0x00758CF4
     // the villagers
     SvNpcData* GetNpcData(); // 0x002FB32C (name is ours)
     // the house of the player (SvPlayerHouseList::Get; name is ours)

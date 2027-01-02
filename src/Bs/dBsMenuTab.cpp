@@ -370,18 +370,18 @@ void BsMenuTab::UpdateButtons()
             m_ButtonControl1.UnselectActive();
             m_ButtonControl1.Update();
         }
-        m_ButtonControl1.m_Flags |= ButtonActionControl::DISABLED;
+        m_ButtonControl1.SetFlags(ButtonActionControl::DISABLED, true);
         if (g_pUnknown950D98 != NULL) {
             m_ActionNodes[TAB_CHAT].ButtonActionNodeEx::ResetSelect();
             m_ActionNodes[TAB_MANP].ButtonActionNodeEx::ResetSelect();
             m_ButtonControl2.Reset();
             m_ButtonControl2.UnselectActive();
             m_ButtonControl2.Update();
-            m_ButtonControl2.m_Flags |= ButtonActionControl::DISABLED;
+            m_ButtonControl2.SetFlags(ButtonActionControl::DISABLED, true);
         }
     } else {
-        m_ButtonControl1.m_Flags &= ~ButtonActionControl::DISABLED;
-        m_ButtonControl2.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_ButtonControl1.SetFlags(ButtonActionControl::DISABLED, false);
+        m_ButtonControl2.SetFlags(ButtonActionControl::DISABLED, false);
     }
 }
 
@@ -413,10 +413,11 @@ void BsMenuTab::UnselectCurrent()
 // 0x006D5EF0 | libgarden [tier A]
 bool BsMenuTab::CheckInput()
 {
-    if (BsMenuMgr::s_pInstance->IsPressed(BsMenuMgr::INPUT_DPAD_DOWN) ||
-        BsMenuMgr::s_pInstance->IsPressed(BsMenuMgr::INPUT_CPAD_DOWN)) {
-        BsMenuMgr::s_pInstance->m_HandGrabTimer = 0;
+    if (!BsMenuMgr::s_pInstance->IsPressed(BsMenuMgr::INPUT_DPAD_DOWN) &&
+        !BsMenuMgr::s_pInstance->IsPressed(BsMenuMgr::INPUT_CPAD_DOWN)) {
+        return false;
     }
+    BsMenuMgr::s_pInstance->m_HandGrabTimer = 0;
     return false;
 }
 
@@ -482,8 +483,8 @@ void BsMenuTab::State_TabSelection()
             m_ActionNodes[m_CurrentTab].m_IsOkBack = 0;
             m_ActionNodes[m_CurrentTab].ButtonActionNodeEx::ResetSelect();
         }
-        m_ButtonControl1.m_Flags |= ButtonActionControl::DISABLED;
-        m_ButtonControl2.m_Flags |= ButtonActionControl::DISABLED;
+        m_ButtonControl1.SetFlags(ButtonActionControl::DISABLED, true);
+        m_ButtonControl2.SetFlags(ButtonActionControl::DISABLED, true);
         const s8 current = m_CurrentTab;
         const s8 selected = control.GetSelectedIndex();
         m_CurrentTab = selected;
@@ -512,8 +513,8 @@ void BsMenuTab::State_TabSelection()
         if (m_CurrentTab != TAB_NONE) {
             m_ActionNodes[m_CurrentTab].m_IsActive = true;
         }
-        m_ButtonControl1.m_Flags |= ButtonActionControl::DISABLED;
-        m_ButtonControl2.m_Flags |= ButtonActionControl::DISABLED;
+        m_ButtonControl1.SetFlags(ButtonActionControl::DISABLED, true);
+        m_ButtonControl2.SetFlags(ButtonActionControl::DISABLED, true);
         m_CurrentTab = m_ButtonControl2.GetPressedIndex();
         Change(&BsMenuTab::State_TabChatExit);
         m_TabSelection = 0;
@@ -550,7 +551,7 @@ void BsMenuTab::State_TabOut()
 void BsMenuTab::Trans_MenuIn()
 {
     s_Flags &= ~MENU_OUT;
-    m_ButtonControl2.m_Flags |= ButtonActionControl::DISABLED;
+    m_ButtonControl2.SetFlags(ButtonActionControl::DISABLED, true);
     m_BoundTabAnimsBits |= TabBit(TAB_CHAT) | TabBit(TAB_MANP);
     if (static_cast<u8>(m_CurrentTab) == TAB_PLUS) {
         m_BoundTabAnimsBits |= TabBit(TAB_ITEM) | TabBit(TAB_DESIGN) | TabBit(TAB_REFERENCE) | TabBit(TAB_TPC) |
@@ -577,7 +578,7 @@ void BsMenuTab::Trans_TabSelection()
 {
     m_ButtonControl1.UnselectActive();
     m_ButtonControl1.Reset();
-    m_ButtonControl1.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_ButtonControl1.SetFlags(ButtonActionControl::DISABLED, false);
     m_ButtonControl1.m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_NODE_SHORTCUT;
     if (static_cast<u32>(m_CurrentTab) <= TAB_FRIEND_LIST) {
         m_ButtonControl1.m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_CURSOR |
@@ -585,7 +586,7 @@ void BsMenuTab::Trans_TabSelection()
     }
     m_ButtonControl2.Reset();
     if ((m_VisibleTabsBits & TabBit(TAB_CHAT)) != 0 || (m_VisibleTabsBits & TabBit(TAB_MANP)) != 0) {
-        m_ButtonControl2.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_ButtonControl2.SetFlags(ButtonActionControl::DISABLED, false);
         m_ButtonControl2.m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_NODE_SHORTCUT;
     }
     m_SelectionDelay = SELECTION_DELAY;
@@ -640,7 +641,7 @@ void BsMenuTab::Trans_TopTabIn()
     m_ButtonControl2.Reset();
     m_ButtonControl2.UnselectActive();
     m_ButtonControl2.ResetSelectAll();
-    m_ButtonControl2.m_Flags |= ButtonActionControl::DISABLED;
+    m_ButtonControl2.SetFlags(ButtonActionControl::DISABLED, true);
     m_ButtonControl2.Update();
     for (s32 i = 0; i < TAB_NUM; i++) {
         if (i == TAB_BACK) {
@@ -700,7 +701,7 @@ void BsMenuTab::SetupButtons()
         &BsMenuTab::CheckInput,
     };
     m_ButtonControl1.Initialize(desc);
-    m_ButtonControl1.m_Flags |= ButtonActionControl::ENABLE_BUTTON_SHORTCUT | ButtonActionControl::FLAG_80;
+    m_ButtonControl1.SetFlags(ButtonActionControl::ENABLE_BUTTON_SHORTCUT | ButtonActionControl::FLAG_80, true);
     m_ButtonControl2.Initialize(desc);
     m_ButtonControl2.m_Flags =
         (m_ButtonControl2.m_Flags & ~ButtonActionControl::ENABLE_BUTTON_SHORTCUT) | ButtonActionControl::FLAG_80;
@@ -755,11 +756,11 @@ void BsMenuTab::State_ChatEndWait()
                 m_ActionNodes[m_CurrentTab].m_IsActive = true;
             }
             m_CurrentTab = m_ButtonControl2.GetPressedIndex();
-            m_ButtonControl2.m_Flags |= ButtonActionControl::DISABLED;
+            m_ButtonControl2.SetFlags(ButtonActionControl::DISABLED, true);
             Change(&BsMenuTab::State_SwitchLowerMenu);
         }
     } else {
-        m_ButtonControl2.m_Flags |= ButtonActionControl::DISABLED;
+        m_ButtonControl2.SetFlags(ButtonActionControl::DISABLED, true);
         Change(&BsMenuTab::State_Back);
     }
     if (m_ButtonControl2.m_pCurrent != NULL) {
@@ -773,7 +774,7 @@ void BsMenuTab::State_TopTabOut()
     if (AnimateOut()) {
         if (m_TopTabMode == 1) {
             m_TopTabMode = 0;
-            m_ButtonControl2.m_Flags &= ~ButtonActionControl::DISABLED;
+            m_ButtonControl2.SetFlags(ButtonActionControl::DISABLED, false);
         }
         Change(&BsMenuTab::State_TabSelection);
     }
@@ -782,7 +783,7 @@ void BsMenuTab::State_TopTabOut()
 // 0x006D6E7C
 void BsMenuTab::Trans_ChatEndWait()
 {
-    m_ButtonControl2.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_ButtonControl2.SetFlags(ButtonActionControl::DISABLED, false);
 }
 
 // 0x006D6E8C
@@ -794,7 +795,7 @@ void BsMenuTab::Trans_TopTabOut()
     m_ButtonControl2.Reset();
     m_ButtonControl2.UnselectActive();
     m_ButtonControl2.ResetSelectAll();
-    m_ButtonControl2.m_Flags |= ButtonActionControl::DISABLED;
+    m_ButtonControl2.SetFlags(ButtonActionControl::DISABLED, true);
     m_ButtonControl2.Update();
     for (s32 i = 0; i < TAB_NUM; i++) {
         if (i == TAB_MANP || i == TAB_CHAT) {
@@ -812,7 +813,8 @@ void BsMenuTab::UpdateUpperTabAppearance()
 {
     if (stage::GetCurrent() == stage::NAME_ISLAND_TREASURE_HUNT ||
         stage::GetCurrent() == stage::NAME_ISLAND_TREASURE_HUNT_RESULT) {
-        m_BoundTabAnimsBits &= ~TabBit(TAB_ITEM);
+        u16& bits = m_BoundTabAnimsBits;
+        bits &= ~TabBit(TAB_ITEM);
         return;
     }
     // the item tab shows the island picture on the island stages
@@ -1157,8 +1159,8 @@ void BsMenuTab::Trans_AllTopTabsIn()
 void BsMenuTab::Trans_TabChatExit()
 {
     EndHandMode();
-    m_ButtonControl2.m_Flags |= ButtonActionControl::DISABLED;
-    m_ButtonControl1.m_Flags |= ButtonActionControl::DISABLED;
+    m_ButtonControl2.SetFlags(ButtonActionControl::DISABLED, true);
+    m_ButtonControl1.SetFlags(ButtonActionControl::DISABLED, true);
     for (s32 i = 0; i < TAB_NUM; i++) {
         if (i == TAB_BACK) {
             break;
@@ -1371,8 +1373,8 @@ void BsMenuTab::Trans_TabOut()
 // 0x006D840C (name is ours)
 void BsMenuTab::SetAllTabsOut()
 {
-    m_ButtonControl1.m_Flags |= ButtonActionControl::DISABLED;
-    m_ButtonControl2.m_Flags |= ButtonActionControl::DISABLED;
+    m_ButtonControl1.SetFlags(ButtonActionControl::DISABLED, true);
+    m_ButtonControl2.SetFlags(ButtonActionControl::DISABLED, true);
     for (s32 i = 0; i < TAB_NUM; i++) {
         m_BoundTabAnimsBits |= TabBit(i);
     }
@@ -1512,7 +1514,7 @@ void BsMenuTab::Trans_TabMapSyncEnter()
 void BsMenuTab::State_TabMyDesignEnter()
 {
     if (AnimateIn()) {
-        m_ButtonControl1.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_ButtonControl1.SetFlags(ButtonActionControl::DISABLED, false);
         Change(&BsMenuTab::State_TabSelection);
     }
 }
@@ -1528,7 +1530,7 @@ void BsMenuTab::State_TabAppearWait()
         m_InSoundPlayed = true;
     }
     if ((s_Flags & MENU_IN_DONE) != 0 && AnimateIn()) {
-        m_ButtonControl2.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_ButtonControl2.SetFlags(ButtonActionControl::DISABLED, false);
         Change(&BsMenuTab::State_ChatEndWait);
     }
 }
@@ -1715,7 +1717,7 @@ void BsMenuTab::Trans_Wait()
 // 0x006D9018
 void BsMenuTab::Trans_TabMyDesignExit()
 {
-    m_ButtonControl1.m_Flags |= ButtonActionControl::DISABLED;
+    m_ButtonControl1.SetFlags(ButtonActionControl::DISABLED, true);
     for (s32 i = 0; i < TAB_NUM; i++) {
         if ((m_VisibleTabsBits & TabBit(i)) != 0) {
             m_BoundTabAnimsBits |= TabBit(i);
@@ -1735,8 +1737,8 @@ void BsMenuTab::State_MenuOutWait2()
     if ((s_Flags & FLAG_MAP_2) == 0) {
         return;
     }
-    m_ButtonControl1.m_Flags &= ~ButtonActionControl::DISABLED;
-    m_ButtonControl2.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_ButtonControl1.SetFlags(ButtonActionControl::DISABLED, false);
+    m_ButtonControl2.SetFlags(ButtonActionControl::DISABLED, false);
     m_ActionNodes[TAB_CHAT].ButtonActionNodeEx::ResetSelect();
     m_ActionNodes[TAB_MANP].ButtonActionNodeEx::ResetSelect();
     if (demo::CheckOrder(demo::PLAYER_THINK, false)) {
@@ -1914,11 +1916,11 @@ oml::framework::Result BsMenuTab::Calc()
 void BsMenuTab::SetButtonsDisabled(bool disabled)
 {
     if (disabled) {
-        m_ButtonControl1.m_Flags |= ButtonActionControl::DISABLED;
-        m_ButtonControl2.m_Flags |= ButtonActionControl::DISABLED;
+        m_ButtonControl1.SetFlags(ButtonActionControl::DISABLED, true);
+        m_ButtonControl2.SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        m_ButtonControl1.m_Flags &= ~ButtonActionControl::DISABLED;
-        m_ButtonControl2.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_ButtonControl1.SetFlags(ButtonActionControl::DISABLED, false);
+        m_ButtonControl2.SetFlags(ButtonActionControl::DISABLED, false);
     }
 }
 

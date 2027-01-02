@@ -45,8 +45,7 @@ AcNpcSp::MelodyTable AcNpcSp::s_MelodyTable = {s_MelodyEntries, 10, NULL};
 // 0x0060537C (name is ours)
 void AcNpcSp::SetPosition(const ssys::ma::Vec3* position)
 {
-    const math::Angle16 angle = {0};
-    vf_0xB8(0, position, angle);
+    vf_0xB8(0, position, 0);
 }
 
 // 0x006053A4 (name is ours)
@@ -54,8 +53,7 @@ void AcNpcSp::SetPositionToUnit(s32 x, s32 z)
 {
     ssys::ma::Vec3 position;
     FdInfo::ToCenterWorld(&position, x, z);
-    const math::Angle16 angle = {0};
-    vf_0xB8(0, &position, angle);
+    vf_0xB8(0, &position, 0);
 }
 
 // 0x006053E4 slot 0x150
@@ -138,11 +136,11 @@ void AcNpcSp::UpdateWander()
             }
             if (found) {
                 m_WanderGoal = goal;
-                s16 turn = 0;
-                if (IsFacing(&turn, &goal, &g_Unknown94E7AC)) {
-                    m_Action.RequestState1(0, &goal, &g_Unknown9547DC, 0, NpcAction::ARRIVE_DISTANCES[0]);
+                math::Angle16 turn(0);
+                if (IsFacing(&turn, &goal, g_Unknown94E7AC)) {
+                    m_Action.RequestState1(0, &goal, g_Unknown9547DC, 0, NpcAction::ARRIVE_DISTANCES[0]);
                 } else {
-                    m_Action.RequestState5(0, &goal, &turn, &g_Unknown9547E2, 0, NpcAction::ARRIVE_DISTANCES[0]);
+                    m_Action.RequestState5(0, &goal, turn, g_Unknown9547E2, 0, NpcAction::ARRIVE_DISTANCES[0]);
                 }
                 m_FailCount = 0;
             } else if (m_FailCount > 0) {
@@ -216,13 +214,13 @@ u8 AcNpcSp::FindPlayerInView(u8 player)
 // 0x00605A8C (name is ours)
 bool AcNpcSp::TurnToReturnAngle()
 {
-    if (!m_Action.m_IsInterruptible) {
+    if (m_Action.m_IsInterruptible) {
+        if (static_cast<s16>(m_Rotation.y.value) == static_cast<s16>(m_ReturnAngle.value)) {
+            return true;
+        }
+        m_Action.RequestState4(0, m_ReturnAngle, g_Unknown9547E2, 0, g_Unknown8816A4);
         return false;
     }
-    if (static_cast<s16>(m_Rotation.y.value) == m_ReturnAngle.value) {
-        return true;
-    }
-    m_Action.RequestState4(0, &m_ReturnAngle.value, &g_Unknown9547E2, 0, g_Unknown8816A4);
     return false;
 }
 
@@ -244,16 +242,16 @@ NpcModelBase* AcNpcSp::vf_0xF4()
 // 0x00605B38 (name is ours)
 void AcNpcSp::TurnToPlayer()
 {
-    s16 angle = GetAngleTo(PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false)).value;
-    m_Action.RequestState4(0, &angle, &g_Unknown9547E2, 0, g_Unknown8816A4);
+    const math::Angle16 angle = GetAngleTo(PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false));
+    m_Action.RequestState4(0, angle, g_Unknown9547E2, 0, g_Unknown8816A4);
 }
 
 // 0x00605B94 (name is ours)
 void AcNpcSp::Func605B94()
 {
-    const math::Angle16 angle = {
-        static_cast<u16>(GetAngleTo(PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false)).value - 0x8000)};
-    PlayerStartWaitNpc(&angle, true, 9, 0, 0);
+    const math::Angle16 angle(
+        static_cast<u16>(GetAngleTo(PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false)).value - 0x8000));
+    PlayerStartWaitNpc(angle, true, 9, 0, 0);
 }
 
 // 0x00605BEC (name is ours)

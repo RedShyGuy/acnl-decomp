@@ -171,9 +171,7 @@ void nn::pia::local::LocalMigrationManager::Finalize()
         m_pPassphrase = NULL;
     }
     if (common::IsValidPointer(m_pHostMigrationJob)) {
-        if (m_pHostMigrationJob != NULL) {
-            common::DeleteObject(m_pHostMigrationJob);
-        }
+        common::DeleteObject(m_pHostMigrationJob);
         m_pHostMigrationJob = NULL;
     }
     if (m_pNodeInfos != NULL) {
@@ -199,9 +197,7 @@ nn::pia::local::LocalMigrationManager::LocalMigrationManager()
 // 0x0041D4E8 (deleting dtor)
 nn::pia::local::LocalMigrationManager::~LocalMigrationManager()
 {
-    if (m_pCallContext != NULL) {
-        common::DeleteObject(m_pCallContext);
-    }
+    common::DeleteObject(m_pCallContext);
 }
 
 // 0x00731238 | fefates:bytes [tier B]

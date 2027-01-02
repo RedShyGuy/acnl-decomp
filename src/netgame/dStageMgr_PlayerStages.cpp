@@ -45,7 +45,10 @@ stage::Name netgame::StageMgr::PlayerStages::GetStage(PlayerNo player) const
 // 0x0075F85C (name is ours)
 bool netgame::StageMgr::PlayerStages::HasControl(PlayerNo player) const
 {
-    return player < PLAYER_NO_MAX ? (ctrl >> player) & 1 : false;
+    if (player < PLAYER_NO_MAX) {
+        return (ctrl >> player) & 1;
+    }
+    return false;
 }
 
 // 0x0075F874 (name after libgarden)

@@ -58,7 +58,7 @@ inline const ResUserData* FindUserData(const nw::gfx::res::ResSceneObject& objec
 inline const char* GetMaterialName(const nw::gfx::res::ResModelData* model, const nw::gfx::res::ResMeshData* mesh)
 {
     const nw::gfx::res::ResMaterialData* material =
-        static_cast<const nw::gfx::res::ResMaterialData*>(model->materials.GetData(mesh->materialIndex));
+        static_cast<const nw::gfx::res::ResMaterialData*>(model->materials.dic.GetData(mesh->materialIndex));
     return material->name.To<char>();
 }
 
@@ -127,8 +127,8 @@ inline bool NpcModelBase::SetupModelImpl(g3d::ResourceLoader* loader, u16 modelI
     }
     InitializeBones();
     BuildAnim(HumanAnimName::NML_WAIT_1, allocator, Func6E6258());
-    HumanResTextureAnimBank* bankB = GetFaceBankB(&m_FaceHandleB);
-    HumanResTextureAnimBank* bankA = GetFaceBankA(&m_FaceHandleA);
+    HumanResTextureAnimBank* bankB = GetFaceBankB(&m_Resources.faceB);
+    HumanResTextureAnimBank* bankA = GetFaceBankA(&m_Resources.faceA);
     m_FaceCtrl.Initialize(&m_Model, bankA, bankB, loader, loader, false);
     if (SetMeshPriorities(m_Model.GetModel())) {
         BindFaceCtrl();
@@ -158,25 +158,25 @@ bool NpcModelBase::SetupModel()
         m_Model.Finalize();
     }
     m_ModelIndex = 0;
-    ssys::ma::Allocator* allocator = GetModelAllocator(&m_ModelHandle);
-    return SetupModelImpl(&m_ResourceLoader, m_ModelIndex, 0, allocator);
+    ssys::ma::Allocator* allocator = GetModelAllocator(&m_Resources.model);
+    return SetupModelImpl(&m_Resources.loader, m_ModelIndex, 0, allocator);
 }
 
 // 0x00204638
 bool NpcModelBase::SetTexture(const char* textureName, const char* materialName, const char* slotName)
 {
     const nw::gfx::res::ResModelData* model =
-        static_cast<const nw::gfx::res::ResModelData*>(m_ResourceLoader.m_GraphicsFile.GetModels(m_ModelIndex));
+        static_cast<const nw::gfx::res::ResModelData*>(m_Resources.loader.m_GraphicsFile.GetModels(m_ModelIndex));
     if (model == NULL) {
         return true;
     }
     void* texture = NULL;
     if (textureName != NULL) {
-        texture = m_ResourceLoader.m_GraphicsFile.ptr()->textures.GetData(textureName);
+        texture = m_Resources.loader.m_GraphicsFile.ptr()->textures.dic.GetData(textureName);
     }
     void* material = NULL;
     if (materialName != NULL) {
-        material = model->materials.GetData(materialName);
+        material = model->materials.dic.GetData(materialName);
     }
     if (material == NULL || texture == NULL) {
         return false;
@@ -284,7 +284,7 @@ bool NpcModelBase::SetupGuestModel()
     if (m_Model.GetNode() != NULL) {
         m_Model.Finalize();
     }
-    ssys::ma::Allocator* allocator = GetModelAllocator(&m_ModelHandle);
+    ssys::ma::Allocator* allocator = GetModelAllocator(&m_Resources.model);
     if (!SetupModelImpl(&mgr->m_GstLoader, mgr->m_LoadFlags.Test(BsNpcMgr::LOAD_GUEST_SEO), 0x1FFF, allocator)) {
         return false;
     }
@@ -304,7 +304,7 @@ bool NpcModelBase::SetupMkaModel()
     if (m_Model.GetNode() != NULL) {
         m_Model.Finalize();
     }
-    ssys::ma::Allocator* allocator = GetModelAllocator(&m_ModelHandle);
+    ssys::ma::Allocator* allocator = GetModelAllocator(&m_Resources.model);
     if (!SetupModelImpl(&mgr->m_MkaLoader, 0, 0x1FFF, allocator)) {
         return false;
     }
@@ -327,7 +327,7 @@ bool NpcModelBase::SetupPknModel(u32, u8 bodyTexture)
     if (m_Model.GetNode() != NULL) {
         m_Model.Finalize();
     }
-    ssys::ma::Allocator* allocator = GetModelAllocator(&m_ModelHandle);
+    ssys::ma::Allocator* allocator = GetModelAllocator(&m_Resources.model);
     u16 modelIndex = 0;
     if (m_Unknown368 == 0) {
         modelIndex = 2;
@@ -351,16 +351,16 @@ bool NpcModelBase::SetBodyTexture(const nw::gfx::res::ResModelData* model, u8 va
     }
     m_BodyTexture = variant;
     sead::FormatFixedSafeString<6> name("b.%d", variant);
-    g3d::ResourceLoader* loader = &m_ResourceLoader;
+    g3d::ResourceLoader* loader = &m_Resources.loader;
     BsNpcMgr* mgr = BsNpcMgr::s_pInstance;
     if (mgr != NULL && mgr->m_LoadFlags.Test(BsNpcMgr::LOAD_PKN)) {
         loader = &mgr->m_PknLoader;
     }
     void* texture = NULL;
     if (name.getCString() != NULL) {
-        texture = loader->m_GraphicsFile.ptr()->textures.GetData(name.getCString());
+        texture = loader->m_GraphicsFile.ptr()->textures.dic.GetData(name.getCString());
     }
-    void* material = model->materials.GetData("b");
+    void* material = model->materials.dic.GetData("b");
     if (material != NULL && texture != NULL) {
         g3d::SetTexture(nw::gfx::res::ResMaterial(material), "b", nw::gfx::res::ResTexture(texture));
     }
@@ -380,14 +380,14 @@ bool NpcModelBase::Load(const stage::NpcInfo* info, u16 modelIndex, bool skipCom
     switch (m_LoadState) {
     case LOAD_STATE_BANKS:
         m_ModelIndex = modelIndex;
-        if (!AcquireBanks(&m_ModelHandle, &m_FaceHandleA, &m_FaceHandleB)) {
+        if (!AcquireBanks(&m_Resources.model, &m_Resources.faceA, &m_Resources.faceB)) {
             return false;
         }
         m_LoadState = LOAD_STATE_FILE;
         // fall through
     case LOAD_STATE_FILE: {
-        ssys::ma::Allocator* allocator = GetModelAllocator(&m_ModelHandle);
-        g3d::ResourceLoader* loader = &m_ResourceLoader;
+        ssys::ma::Allocator* allocator = GetModelAllocator(&m_Resources.model);
+        g3d::ResourceLoader* loader = &m_Resources.loader;
         sead::Heap* heap = allocator->m_pHeap;
         sead::FixedSafeString<64> path;
         const stage::NpcInfo copy = *info;
@@ -407,29 +407,29 @@ bool NpcModelBase::Load(const stage::NpcInfo* info, u16 modelIndex, bool skipCom
             m_LoadState = LOAD_STATE_DONE;
             return true;
         }
-        ssys::ma::Allocator* allocator = GetModelAllocator(&m_ModelHandle);
-        m_ResourceLoader.Read(0x10000, 0x30000, 0x10000);
-        m_ResourceLoader.InitializeCgfx(allocator, NULL, true);
-        m_ResourceLoader.InitializeCgfx(allocator, &mgr->m_CmnLoader, true);
-        const u32 num = m_ResourceLoader.m_GraphicsFile.ptr()->models.count;
+        ssys::ma::Allocator* allocator = GetModelAllocator(&m_Resources.model);
+        m_Resources.loader.Read(0x10000, 0x30000, 0x10000);
+        m_Resources.loader.InitializeCgfx(allocator, NULL, true);
+        m_Resources.loader.InitializeCgfx(allocator, &mgr->m_CmnLoader, true);
+        const u32 num = m_Resources.loader.m_GraphicsFile.ptr()->models.count;
         for (u32 i = 0; i < num; i++) {
-            void* model = m_ResourceLoader.m_GraphicsFile.GetModels(i);
+            void* model = m_Resources.loader.m_GraphicsFile.GetModels(i);
             g3d::SetLightSetIndex(static_cast<const nw::gfx::res::ResModelData*>(model), env::GetLightSetIndexEntry());
         }
         m_LoadState = LOAD_STATE_MODEL;
     }
         // fall through
     case LOAD_STATE_MODEL: {
-        ssys::ma::Allocator* allocator = GetModelAllocator(&m_ModelHandle);
-        void* res = m_ResourceLoader.m_GraphicsFile.GetModels(m_ModelIndex);
+        ssys::ma::Allocator* allocator = GetModelAllocator(&m_Resources.model);
+        void* res = m_Resources.loader.m_GraphicsFile.GetModels(m_ModelIndex);
         if (!m_Model.Create(nw::gfx::res::ResSceneObject(res), allocator, allocator, 0, true, 2)) {
             return false;
         }
         InitializeBones();
         BuildAnim(HumanAnimName::NML_WAIT_1, allocator, Func6E6258());
-        HumanResTextureAnimBank* bankB = GetFaceBankB(&m_FaceHandleB);
-        HumanResTextureAnimBank* bankA = GetFaceBankA(&m_FaceHandleA);
-        m_FaceCtrl.Initialize(&m_Model, bankA, bankB, &m_ResourceLoader, &m_ResourceLoader, false);
+        HumanResTextureAnimBank* bankB = GetFaceBankB(&m_Resources.faceB);
+        HumanResTextureAnimBank* bankA = GetFaceBankA(&m_Resources.faceA);
+        m_FaceCtrl.Initialize(&m_Model, bankA, bankB, &m_Resources.loader, &m_Resources.loader, false);
         if (SetMeshPriorities(m_Model.GetModel())) {
             BindFaceCtrl();
         } else {
@@ -483,7 +483,7 @@ void NpcModelBase::SetMeshVisible(const char* materialName, bool visible)
             continue;
         }
         const nw::gfx::res::ResMaterialData* material =
-            static_cast<const nw::gfx::res::ResMaterialData*>(res->materials.GetData(mesh->materialIndex));
+            static_cast<const nw::gfx::res::ResMaterialData*>(res->materials.dic.GetData(mesh->materialIndex));
         if (material == NULL) {
             continue;
         }
@@ -572,22 +572,25 @@ HumanFaceAnimControl* NpcModelBase::GetFaceCtrl()
 // 0x00206314
 void NpcModelBase::SetEmission(const nw::ut::FloatColor& color)
 {
-    g3d::SetEmission(static_cast<const nw::gfx::res::ResModelData*>(m_ResourceLoader.m_GraphicsFile.GetModels(m_ModelIndex)),
-                     color);
+    g3d::SetEmission(
+        static_cast<const nw::gfx::res::ResModelData*>(m_Resources.loader.m_GraphicsFile.GetModels(m_ModelIndex)),
+        color);
 }
 
 // 0x0020633C
 void NpcModelBase::SetAmbientAndDiffuse(f32 value)
 {
     g3d::SetAmbientAndDiffuse(
-        static_cast<const nw::gfx::res::ResModelData*>(m_ResourceLoader.m_GraphicsFile.GetModels(m_ModelIndex)), value);
+        static_cast<const nw::gfx::res::ResModelData*>(m_Resources.loader.m_GraphicsFile.GetModels(m_ModelIndex)),
+            value);
 }
 
 // 0x0020636C
 void NpcModelBase::SetEmission(f32 value)
 {
-    g3d::SetEmission(static_cast<const nw::gfx::res::ResModelData*>(m_ResourceLoader.m_GraphicsFile.GetModels(m_ModelIndex)),
-                     value);
+    g3d::SetEmission(
+        static_cast<const nw::gfx::res::ResModelData*>(m_Resources.loader.m_GraphicsFile.GetModels(m_ModelIndex)),
+        value);
 }
 
 // 0x0020639C
@@ -669,8 +672,8 @@ bool NpcModelBase::Unload()
         m_FaceCtrl.Finalize();
         m_Model.Finalize();
     }
-    m_ResourceLoader.Unload();
-    ReleaseBanks(&m_ModelHandle, &m_FaceHandleA, &m_FaceHandleB);
+    m_Resources.loader.Unload();
+    ReleaseBanks(&m_Resources.model, &m_Resources.faceA, &m_Resources.faceB);
     return true;
 }
 

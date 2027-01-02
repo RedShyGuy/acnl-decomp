@@ -77,17 +77,45 @@ inline bool IsOctalDigit(wchar_t c)
 {
     return c >= L'0' && c <= L'7';
 }
+// The setters take the values by reference (names are ours).
+inline void SetType(RegexScanner::TokenIterator& token, const RegexToken::Type& type)
+{
+    token->m_Type = type;
+}
+
+inline void SetCharacter(RegexScanner::TokenIterator& token, const wchar_t& c)
+{
+    token->m_Character = c;
+}
+
+inline void SetCharacter(RegexScanner::TokenIterator& token, const wchar_t& c, const RegexToken::Type& type)
+{
+    token->m_Type = type;
+    token->m_Character = c;
+}
+
+inline void SetCharClass(RegexScanner::TokenIterator& token, const BuiltInCharClassType& charClass,
+                         const RegexToken::Type& type)
+{
+    token->m_Type = type;
+    token->m_CharClassType = charClass;
+}
+
+inline void SetAssertion(RegexScanner::TokenIterator& token, const AtomicZeroWidthAssersionType& assertion,
+                         const RegexToken::Type& type)
+{
+    token->m_Type = type;
+    token->m_AssertionType = assertion;
+}
 } // namespace
 
 // 0x003DB27C | fefates:bytes [tier B]
 int nn::ngc::RegexScanner::ScanRootDot(TokenIterator& token)
 {
     if (m_CharClassDepth > 0) {
-        token->m_Type = RegexToken::TYPE_CHARACTER;
-        token->m_Character = L'.';
+        SetCharacter(token, L'.', RegexToken::TYPE_CHARACTER);
     } else {
-        token->m_Type = RegexToken::TYPE_BUILT_IN_CHAR_CLASS;
-        token->m_CharClassType = BUILT_IN_CHAR_CLASS_ANY;
+        SetCharClass(token, BUILT_IN_CHAR_CLASS_ANY, RegexToken::TYPE_BUILT_IN_CHAR_CLASS);
     }
     m_Position++;
     return RESULT_SUCCESS;
@@ -97,8 +125,7 @@ int nn::ngc::RegexScanner::ScanRootDot(TokenIterator& token)
 int nn::ngc::RegexScanner::ScanRootPlus(TokenIterator& token)
 {
     if (m_CharClassDepth > 0) {
-        token->m_Type = RegexToken::TYPE_CHARACTER;
-        token->m_Character = L'+';
+        SetCharacter(token, L'+', RegexToken::TYPE_CHARACTER);
     } else {
         token->m_Type = RegexToken::TYPE_MORE_THAN_ONE;
     }
@@ -110,11 +137,9 @@ int nn::ngc::RegexScanner::ScanRootPlus(TokenIterator& token)
 int nn::ngc::RegexScanner::ScanRootDollar(TokenIterator& token)
 {
     if (m_CharClassDepth > 0) {
-        token->m_Type = RegexToken::TYPE_CHARACTER;
-        token->m_Character = L'$';
+        SetCharacter(token, L'$', RegexToken::TYPE_CHARACTER);
     } else {
-        token->m_Type = RegexToken::TYPE_ATOMIC_ZERO_WIDTH;
-        token->m_AssertionType = ASSERTION_END_LINE;
+        SetAssertion(token, ASSERTION_END_LINE, RegexToken::TYPE_ATOMIC_ZERO_WIDTH);
     }
     m_Position++;
     return RESULT_SUCCESS;
@@ -126,8 +151,7 @@ int nn::ngc::RegexScanner::ScanRootHyphen(TokenIterator& token)
     if (m_CharClassDepth > 0) {
         token->m_Type = RegexToken::TYPE_CHAR_CLASS_RANGE;
     } else {
-        token->m_Type = RegexToken::TYPE_CHARACTER;
-        token->m_Character = L'-';
+        SetCharacter(token, L'-', RegexToken::TYPE_CHARACTER);
     }
     m_Position++;
     return RESULT_SUCCESS;
@@ -165,8 +189,8 @@ int nn::ngc::RegexScanner::LexicalAnalysis(nn::ngc::ProfanityFilterTemporaryPool
             if (token.IsNull()) {
                 return RESULT_OUT_OF_MEMORY;
             }
-            token->m_Type = RegexToken::TYPE_CHARACTER;
-            token->m_Character = m_Pattern[m_Position];
+            SetType(token, RegexToken::TYPE_CHARACTER);
+            SetCharacter(token, m_Pattern[m_Position]);
             m_Position++;
         } else {
             if (m_Position != m_Length - 1 && m_Pattern[m_Position] == L'\\' && m_Pattern[m_Position + 1] == L'Q') {
@@ -220,10 +244,12 @@ int nn::ngc::RegexScanner::ScanBackslash_0(TokenIterator& token)
         value = c - L'0';
         m_Position++;
         if (m_Position != m_Length && IsOctalDigit(m_Pattern[m_Position])) {
-            value = static_cast<wchar_t>(value << 3) | (m_Pattern[m_Position] - L'0');
+            value <<= 3;
+            value |= m_Pattern[m_Position] - L'0';
             m_Position++;
             if (m_Position != m_Length && IsOctalDigit(m_Pattern[m_Position])) {
-                value = static_cast<wchar_t>(value << 3) | (m_Pattern[m_Position] - L'0');
+                value <<= 3;
+                value |= m_Pattern[m_Position] - L'0';
                 m_Position++;
             }
         }
@@ -231,22 +257,22 @@ int nn::ngc::RegexScanner::ScanBackslash_0(TokenIterator& token)
         value = c - L'0';
         m_Position++;
         if (m_Position != m_Length && IsOctalDigit(m_Pattern[m_Position])) {
-            value = static_cast<wchar_t>(value << 3) | (m_Pattern[m_Position] - L'0');
+            value <<= 3;
+            value |= m_Pattern[m_Position] - L'0';
             m_Position++;
         }
     } else {
         return RESULT_INVALID_OCTAL;
     }
-    token->m_Type = RegexToken::TYPE_CHARACTER;
-    token->m_Character = value;
+    SetType(token, RegexToken::TYPE_CHARACTER);
+    SetCharacter(token, value);
     return RESULT_SUCCESS;
 }
 
 // 0x003DB754 | fefates:bytes [tier B]
 int nn::ngc::RegexScanner::ScanBackslash_A(TokenIterator& token)
 {
-    token->m_Type = RegexToken::TYPE_ATOMIC_ZERO_WIDTH;
-    token->m_AssertionType = ASSERTION_BEGIN_INPUT;
+    SetAssertion(token, ASSERTION_BEGIN_INPUT, RegexToken::TYPE_ATOMIC_ZERO_WIDTH);
     m_Position++;
     return RESULT_SUCCESS;
 }
@@ -254,8 +280,7 @@ int nn::ngc::RegexScanner::ScanBackslash_A(TokenIterator& token)
 // 0x003DB780 | fefates:bytes [tier B]
 int nn::ngc::RegexScanner::ScanBackslash_B(TokenIterator& token)
 {
-    token->m_Type = RegexToken::TYPE_ATOMIC_ZERO_WIDTH;
-    token->m_AssertionType = ASSERTION_NOT_WORD_BOUNDARY;
+    SetAssertion(token, ASSERTION_NOT_WORD_BOUNDARY, RegexToken::TYPE_ATOMIC_ZERO_WIDTH);
     m_Position++;
     return RESULT_SUCCESS;
 }
@@ -263,8 +288,7 @@ int nn::ngc::RegexScanner::ScanBackslash_B(TokenIterator& token)
 // 0x003DB7AC | fefates:bytes [tier B]
 int nn::ngc::RegexScanner::ScanBackslash_D(TokenIterator& token)
 {
-    token->m_Type = RegexToken::TYPE_DENIAL_CHAR_CLASS;
-    token->m_CharClassType = BUILT_IN_CHAR_CLASS_DIGIT;
+    SetCharClass(token, BUILT_IN_CHAR_CLASS_DIGIT, RegexToken::TYPE_DENIAL_CHAR_CLASS);
     m_Position++;
     return RESULT_SUCCESS;
 }
@@ -285,8 +309,7 @@ int nn::ngc::RegexScanner::ScanBackslash_P(TokenIterator& token)
     if (type == BUILT_IN_CHAR_CLASS_INVALID) {
         return RESULT_INVALID_CHAR_CLASS_NAME;
     }
-    token->m_Type = RegexToken::TYPE_DENIAL_CHAR_CLASS;
-    token->m_CharClassType = type;
+    SetCharClass(token, type, RegexToken::TYPE_DENIAL_CHAR_CLASS);
     m_Position += nameLength;
     return RESULT_SUCCESS;
 }
@@ -294,8 +317,7 @@ int nn::ngc::RegexScanner::ScanBackslash_P(TokenIterator& token)
 // 0x003DB86C | fefates:bytes [tier B]
 int nn::ngc::RegexScanner::ScanBackslash_S(TokenIterator& token)
 {
-    token->m_Type = RegexToken::TYPE_DENIAL_CHAR_CLASS;
-    token->m_CharClassType = BUILT_IN_CHAR_CLASS_SPACE;
+    SetCharClass(token, BUILT_IN_CHAR_CLASS_SPACE, RegexToken::TYPE_DENIAL_CHAR_CLASS);
     m_Position++;
     return RESULT_SUCCESS;
 }
@@ -303,8 +325,7 @@ int nn::ngc::RegexScanner::ScanBackslash_S(TokenIterator& token)
 // 0x003DB898 | fefates:bytes [tier B]
 int nn::ngc::RegexScanner::ScanBackslash_W(TokenIterator& token)
 {
-    token->m_Type = RegexToken::TYPE_DENIAL_CHAR_CLASS;
-    token->m_CharClassType = BUILT_IN_CHAR_CLASS_WORD;
+    SetCharClass(token, BUILT_IN_CHAR_CLASS_WORD, RegexToken::TYPE_DENIAL_CHAR_CLASS);
     m_Position++;
     return RESULT_SUCCESS;
 }
@@ -312,8 +333,7 @@ int nn::ngc::RegexScanner::ScanBackslash_W(TokenIterator& token)
 // 0x003DB8C4 | fefates:bytes [tier B]
 int nn::ngc::RegexScanner::ScanBackslash_Z(TokenIterator& token)
 {
-    token->m_Type = RegexToken::TYPE_ATOMIC_ZERO_WIDTH;
-    token->m_AssertionType = ASSERTION_END_INPUT_LINE;
+    SetAssertion(token, ASSERTION_END_INPUT_LINE, RegexToken::TYPE_ATOMIC_ZERO_WIDTH);
     m_Position++;
     return RESULT_SUCCESS;
 }
@@ -321,8 +341,7 @@ int nn::ngc::RegexScanner::ScanBackslash_Z(TokenIterator& token)
 // 0x003DB8F0 | fefates:bytes [tier B]
 int nn::ngc::RegexScanner::ScanBackslash_a(TokenIterator& token)
 {
-    token->m_Type = RegexToken::TYPE_CHARACTER;
-    token->m_Character = L'\a';
+    SetCharacter(token, L'\a', RegexToken::TYPE_CHARACTER);
     m_Position++;
     return RESULT_SUCCESS;
 }
@@ -330,8 +349,7 @@ int nn::ngc::RegexScanner::ScanBackslash_a(TokenIterator& token)
 // 0x003DB91C | fefates:bytes [tier B]
 int nn::ngc::RegexScanner::ScanBackslash_b(TokenIterator& token)
 {
-    token->m_Type = RegexToken::TYPE_ATOMIC_ZERO_WIDTH;
-    token->m_AssertionType = ASSERTION_WORD_BOUNDARY;
+    SetAssertion(token, ASSERTION_WORD_BOUNDARY, RegexToken::TYPE_ATOMIC_ZERO_WIDTH);
     m_Position++;
     return RESULT_SUCCESS;
 }
@@ -344,20 +362,19 @@ int nn::ngc::RegexScanner::ScanBackslash_c(TokenIterator& token)
     if (m_Position == m_Length) {
         return RESULT_INVALID_CONTROL;
     }
-    if (static_cast<u32>(m_Pattern[m_Position] - L'A') > L'_' - L'A') {
-        return RESULT_INVALID_CONTROL;
+    if (m_Pattern[m_Position] >= L'A' && m_Pattern[m_Position] <= L'_') {
+        SetType(token, RegexToken::TYPE_CHARACTER);
+        SetCharacter(token, m_Pattern[m_Position] - L'@');
+        m_Position++;
+        return RESULT_SUCCESS;
     }
-    token->m_Type = RegexToken::TYPE_CHARACTER;
-    token->m_Character = m_Pattern[m_Position] - L'@';
-    m_Position++;
-    return RESULT_SUCCESS;
+    return RESULT_INVALID_CONTROL;
 }
 
 // 0x003DB9B4 | fefates:bytes [tier B]
 int nn::ngc::RegexScanner::ScanBackslash_d(TokenIterator& token)
 {
-    token->m_Type = RegexToken::TYPE_BUILT_IN_CHAR_CLASS;
-    token->m_CharClassType = BUILT_IN_CHAR_CLASS_DIGIT;
+    SetCharClass(token, BUILT_IN_CHAR_CLASS_DIGIT, RegexToken::TYPE_BUILT_IN_CHAR_CLASS);
     m_Position++;
     return RESULT_SUCCESS;
 }
@@ -365,8 +382,7 @@ int nn::ngc::RegexScanner::ScanBackslash_d(TokenIterator& token)
 // 0x003DB9E0 | fefates:bytes [tier B]
 int nn::ngc::RegexScanner::ScanBackslash_e(TokenIterator& token)
 {
-    token->m_Type = RegexToken::TYPE_CHARACTER;
-    token->m_Character = 0x1B;
+    SetCharacter(token, 0x1B, RegexToken::TYPE_CHARACTER);
     m_Position++;
     return RESULT_SUCCESS;
 }
@@ -374,8 +390,7 @@ int nn::ngc::RegexScanner::ScanBackslash_e(TokenIterator& token)
 // 0x003DBA0C | fefates:bytes [tier B]
 int nn::ngc::RegexScanner::ScanBackslash_f(TokenIterator& token)
 {
-    token->m_Type = RegexToken::TYPE_CHARACTER;
-    token->m_Character = L'\f';
+    SetCharacter(token, L'\f', RegexToken::TYPE_CHARACTER);
     m_Position++;
     return RESULT_SUCCESS;
 }
@@ -383,8 +398,7 @@ int nn::ngc::RegexScanner::ScanBackslash_f(TokenIterator& token)
 // 0x003DBA38 | fefates:bytes [tier B]
 int nn::ngc::RegexScanner::ScanBackslash_n(TokenIterator& token)
 {
-    token->m_Type = RegexToken::TYPE_CHARACTER;
-    token->m_Character = L'\n';
+    SetCharacter(token, L'\n', RegexToken::TYPE_CHARACTER);
     m_Position++;
     return RESULT_SUCCESS;
 }
@@ -405,8 +419,7 @@ int nn::ngc::RegexScanner::ScanBackslash_p(TokenIterator& token)
     if (type == BUILT_IN_CHAR_CLASS_INVALID) {
         return RESULT_INVALID_CHAR_CLASS_NAME;
     }
-    token->m_Type = RegexToken::TYPE_BUILT_IN_CHAR_CLASS;
-    token->m_CharClassType = type;
+    SetCharClass(token, type, RegexToken::TYPE_BUILT_IN_CHAR_CLASS);
     m_Position += nameLength;
     return RESULT_SUCCESS;
 }
@@ -414,8 +427,7 @@ int nn::ngc::RegexScanner::ScanBackslash_p(TokenIterator& token)
 // 0x003DBAF8 | fefates:bytes [tier B]
 int nn::ngc::RegexScanner::ScanBackslash_r(TokenIterator& token)
 {
-    token->m_Type = RegexToken::TYPE_CHARACTER;
-    token->m_Character = L'\r';
+    SetCharacter(token, L'\r', RegexToken::TYPE_CHARACTER);
     m_Position++;
     return RESULT_SUCCESS;
 }
@@ -423,8 +435,7 @@ int nn::ngc::RegexScanner::ScanBackslash_r(TokenIterator& token)
 // 0x003DBB24 | fefates:bytes [tier B]
 int nn::ngc::RegexScanner::ScanBackslash_s(TokenIterator& token)
 {
-    token->m_Type = RegexToken::TYPE_BUILT_IN_CHAR_CLASS;
-    token->m_CharClassType = BUILT_IN_CHAR_CLASS_SPACE;
+    SetCharClass(token, BUILT_IN_CHAR_CLASS_SPACE, RegexToken::TYPE_BUILT_IN_CHAR_CLASS);
     m_Position++;
     return RESULT_SUCCESS;
 }
@@ -432,8 +443,7 @@ int nn::ngc::RegexScanner::ScanBackslash_s(TokenIterator& token)
 // 0x003DBB50 | fefates:bytes [tier B]
 int nn::ngc::RegexScanner::ScanBackslash_t(TokenIterator& token)
 {
-    token->m_Type = RegexToken::TYPE_CHARACTER;
-    token->m_Character = L'\t';
+    SetCharacter(token, L'\t', RegexToken::TYPE_CHARACTER);
     m_Position++;
     return RESULT_SUCCESS;
 }
@@ -451,8 +461,7 @@ int nn::ngc::RegexScanner::ScanBackslash_u(TokenIterator& token)
 // 0x003DBBA0 | fefates:bytes [tier B]
 int nn::ngc::RegexScanner::ScanBackslash_w(TokenIterator& token)
 {
-    token->m_Type = RegexToken::TYPE_BUILT_IN_CHAR_CLASS;
-    token->m_CharClassType = BUILT_IN_CHAR_CLASS_WORD;
+    SetCharClass(token, BUILT_IN_CHAR_CLASS_WORD, RegexToken::TYPE_BUILT_IN_CHAR_CLASS);
     m_Position++;
     return RESULT_SUCCESS;
 }
@@ -470,8 +479,7 @@ int nn::ngc::RegexScanner::ScanBackslash_x(TokenIterator& token)
 // 0x003DBBF0 | fefates:bytes [tier B]
 int nn::ngc::RegexScanner::ScanBackslash_z(TokenIterator& token)
 {
-    token->m_Type = RegexToken::TYPE_ATOMIC_ZERO_WIDTH;
-    token->m_AssertionType = ASSERTION_END_INPUT;
+    SetAssertion(token, ASSERTION_END_INPUT, RegexToken::TYPE_ATOMIC_ZERO_WIDTH);
     m_Position++;
     return RESULT_SUCCESS;
 }
@@ -479,8 +487,8 @@ int nn::ngc::RegexScanner::ScanBackslash_z(TokenIterator& token)
 // 0x003DBC1C | fefates:bytes [tier B]
 int nn::ngc::RegexScanner::ScanRootDefault(TokenIterator& token)
 {
-    token->m_Type = RegexToken::TYPE_CHARACTER;
-    token->m_Character = m_Pattern[m_Position];
+    SetType(token, RegexToken::TYPE_CHARACTER);
+    SetCharacter(token, m_Pattern[m_Position]);
     m_Position++;
     return RESULT_SUCCESS;
 }
@@ -489,8 +497,7 @@ int nn::ngc::RegexScanner::ScanRootDefault(TokenIterator& token)
 int nn::ngc::RegexScanner::ScanRootAsterisk(TokenIterator& token)
 {
     if (m_CharClassDepth > 0) {
-        token->m_Type = RegexToken::TYPE_CHARACTER;
-        token->m_Character = L'*';
+        SetCharacter(token, L'*', RegexToken::TYPE_CHARACTER);
     } else {
         token->m_Type = RegexToken::TYPE_MORE_THAN_ZERO;
     }
@@ -502,8 +509,7 @@ int nn::ngc::RegexScanner::ScanRootAsterisk(TokenIterator& token)
 int nn::ngc::RegexScanner::ScanRootQuestion(TokenIterator& token)
 {
     if (m_CharClassDepth > 0) {
-        token->m_Type = RegexToken::TYPE_CHARACTER;
-        token->m_Character = L'?';
+        SetCharacter(token, L'?', RegexToken::TYPE_CHARACTER);
     } else {
         token->m_Type = RegexToken::TYPE_ONE_OR_ZERO;
     }
@@ -518,8 +524,7 @@ int nn::ngc::RegexScanner::ScanRootAmpersand(TokenIterator& token)
         token->m_Type = RegexToken::TYPE_CHAR_CLASS_AND;
         m_Position += 2;
     } else {
-        token->m_Type = RegexToken::TYPE_CHARACTER;
-        token->m_Character = L'&';
+        SetCharacter(token, L'&', RegexToken::TYPE_CHARACTER);
         m_Position++;
     }
     return RESULT_SUCCESS;
@@ -533,8 +538,8 @@ int nn::ngc::RegexScanner::ScanRootBackslash(TokenIterator& token)
         return RESULT_ESCAPE_AT_END;
     }
     wchar_t c = m_Pattern[m_Position];
-    if (static_cast<u32>(c - SCAN_TABLE_BEGIN) < SCAN_TABLE_SIZE) {
-        return (this->*s_BackslashScanFunctions[c - SCAN_TABLE_BEGIN])(token);
+    if (c >= L' ' && c <= L'~') {
+        return (this->*s_BackslashScanFunctions[c - L' '])(token);
     }
     return ScanBackslashDefault(token);
 }
@@ -563,8 +568,7 @@ inline s32 ScanNumber(RegexScanner* scanner)
 int nn::ngc::RegexScanner::ScanRootOpenBrace(TokenIterator& token)
 {
     if (m_CharClassDepth > 0) {
-        token->m_Type = RegexToken::TYPE_CHARACTER;
-        token->m_Character = L'{';
+        SetCharacter(token, L'{', RegexToken::TYPE_CHARACTER);
         m_Position++;
         return RESULT_SUCCESS;
     }
@@ -619,11 +623,9 @@ int nn::ngc::RegexScanner::ScanRootOpenBrace(TokenIterator& token)
 int nn::ngc::RegexScanner::ScanRootCircumflex(TokenIterator& token)
 {
     if (m_CharClassDepth > 0) {
-        token->m_Type = RegexToken::TYPE_CHARACTER;
-        token->m_Character = L'^';
+        SetCharacter(token, L'^', RegexToken::TYPE_CHARACTER);
     } else {
-        token->m_Type = RegexToken::TYPE_ATOMIC_ZERO_WIDTH;
-        token->m_AssertionType = ASSERTION_BEGIN_LINE;
+        SetAssertion(token, ASSERTION_BEGIN_LINE, RegexToken::TYPE_ATOMIC_ZERO_WIDTH);
     }
     m_Position++;
     return RESULT_SUCCESS;
@@ -633,8 +635,7 @@ int nn::ngc::RegexScanner::ScanRootCircumflex(TokenIterator& token)
 int nn::ngc::RegexScanner::ScanRootVerticalBar(TokenIterator& token)
 {
     if (m_CharClassDepth > 0) {
-        token->m_Type = RegexToken::TYPE_CHARACTER;
-        token->m_Character = L'|';
+        SetCharacter(token, L'|', RegexToken::TYPE_CHARACTER);
     } else {
         token->m_Type = RegexToken::TYPE_ALTERNATION;
     }
@@ -645,8 +646,8 @@ int nn::ngc::RegexScanner::ScanRootVerticalBar(TokenIterator& token)
 // 0x003DC064 | fefates:callgraph [tier C]
 int nn::ngc::RegexScanner::ScanBackslashDefault(TokenIterator& token)
 {
-    token->m_Type = RegexToken::TYPE_CHARACTER;
-    token->m_Character = m_Pattern[m_Position];
+    SetType(token, RegexToken::TYPE_CHARACTER);
+    SetCharacter(token, m_Pattern[m_Position]);
     m_Position++;
     return RESULT_SUCCESS;
 }
@@ -660,8 +661,7 @@ int nn::ngc::RegexScanner::ScanBackslashNotSupported(TokenIterator& token)
 // 0x003DC0A0 | fefates:bytes [tier B]
 int nn::ngc::RegexScanner::ScanUnicodeHexadecimal(TokenIterator& token, int digitCount)
 {
-    token->m_Type = RegexToken::TYPE_CHARACTER;
-    token->m_Character = 0;
+    SetCharacter(token, 0, RegexToken::TYPE_CHARACTER);
     for (int i = 0; i < digitCount; i++) {
         token->m_Character <<= 4;
         if (m_Position == m_Length) {
@@ -686,8 +686,7 @@ int nn::ngc::RegexScanner::ScanUnicodeHexadecimal(TokenIterator& token, int digi
 int nn::ngc::RegexScanner::ScanRootOpenParenthesis(TokenIterator& token)
 {
     if (m_CharClassDepth > 0) {
-        token->m_Type = RegexToken::TYPE_CHARACTER;
-        token->m_Character = L'(';
+        SetCharacter(token, L'(', RegexToken::TYPE_CHARACTER);
     } else {
         token->m_Type = RegexToken::TYPE_BEGIN_GROUP;
     }
@@ -699,8 +698,7 @@ int nn::ngc::RegexScanner::ScanRootOpenParenthesis(TokenIterator& token)
 int nn::ngc::RegexScanner::ScanRootCloseParenthesis(TokenIterator& token)
 {
     if (m_CharClassDepth > 0) {
-        token->m_Type = RegexToken::TYPE_CHARACTER;
-        token->m_Character = L')';
+        SetCharacter(token, L')', RegexToken::TYPE_CHARACTER);
     } else {
         token->m_Type = RegexToken::TYPE_END_GROUP;
     }
@@ -725,7 +723,7 @@ int nn::ngc::RegexScanner::ScanRootOpenSqureBracket(TokenIterator& token)
 // 0x003DC268 | fefates:bytes [tier B]
 int nn::ngc::RegexScanner::ScanRootCloseSqureBracket(TokenIterator& token)
 {
-    token->m_Type = RegexToken::TYPE_END_CHAR_CLASS;
+    SetType(token, RegexToken::TYPE_END_CHAR_CLASS);
     m_Position++;
     m_CharClassDepth--;
     return RESULT_SUCCESS;

@@ -3596,8 +3596,8 @@ bool AcNpcNml::TalkRcpt::Func637958()
                 return false;
             }
         } else if (!npc->vf_0x190()) {
-            s16 angle = npc->GetAngleToPlayer(netgame::PLAYER_NO_MY_NO).value;
-            npc->m_Action.RequestState4(0, &angle, &g_Unknown9547E2, 0, g_Unknown8816A4);
+            const math::Angle16 angle = npc->GetAngleToPlayer(netgame::PLAYER_NO_MY_NO);
+            npc->m_Action.RequestState4(0, angle, g_Unknown9547E2, 0, g_Unknown8816A4);
             return false;
         }
         owner->Continue();

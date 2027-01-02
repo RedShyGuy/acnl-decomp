@@ -23,11 +23,15 @@ public:
     // (inline) a resource of its own is freed with the light
     FragmentLight(os::IAllocator* pAllocator, res::ResTransformNode resNode, const Description& description,
                   res::ResFragmentLightData* pOwnResource, os::IAllocator* pResourceAllocator)
-        : Light(pAllocator, resNode, description), m_pOwnResource(pOwnResource), m_pResourceAllocator(pResourceAllocator),
+        : Light(pAllocator, resNode, description), m_OwnResource(pOwnResource, pResourceAllocator),
           m_Direction(static_cast<const res::ResFragmentLightData*>(resNode.ptr())->direction)
     {
     }
-    virtual ~FragmentLight();
+    // 0x00493368 (deleting dtor)
+    virtual ~FragmentLight() // 0x00493374 slot 0x00 | nintendogs:bytes
+    {
+        DestroyOriginalValue();
+    }
 
     virtual const TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x00738A18 slot 0x08 | nintendogs:bytes
     virtual void Accept(ISceneVisitor* pVisitor); // 0x0049324C slot 0x10 | nintendogs:bytes
@@ -51,8 +55,7 @@ public:
 
     static const TypeInfo s_TypeInfo;
 
-    res::ResFragmentLightData* m_pOwnResource;  // 0x174 (DynamicBuilder)
-    os::IAllocator* m_pResourceAllocator;       // 0x178
+    DynamicResPtr<res::ResFragmentLightData, DestroyResFragmentLight> m_OwnResource; // 0x174 (DynamicBuilder)
     nn::math::VEC3 m_Direction;                 // 0x17C in world space
 };
 ASSERT_SIZE(FragmentLight, 0x188);

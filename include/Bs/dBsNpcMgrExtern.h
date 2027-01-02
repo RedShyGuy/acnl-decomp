@@ -6,7 +6,7 @@
 #include "Other/dAddressBook.h"
 #include "ssys/ma/dVec3.h"
 #include "netgame/dGameGlobals.h"
-#include "Other/dBitFlag8.h"
+#include "Other/dBitFlag.h"
 #include "Road/dRoadSearchCand.h"
 
 struct SvNpc;
@@ -147,7 +147,7 @@ struct WalkMapEntry
 {
     WalkMapEntry(); // 0x00274CBC
 
-    BitFlag8 dirs; // 0x0
+    BitFlag<8> dirs; // 0x0
     u8 state;      // 0x1 RoadSearchNode::State
 };
 static const u32 WALK_MAP_WIDTH = 14;

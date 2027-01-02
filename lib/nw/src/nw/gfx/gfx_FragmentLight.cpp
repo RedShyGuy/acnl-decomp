@@ -112,9 +112,7 @@ void nw::gfx::FragmentLight::DestroyResFragmentLight(os::IAllocator* pAllocator,
 void nw::gfx::FragmentLight::Accept(ISceneVisitor* pVisitor)
 {
     pVisitor->VisitFragmentLight(this);
-    for (SceneNode** ppChild = m_Children.begin(); ppChild != m_Children.end(); ++ppChild) {
-        (*ppChild)->Accept(pVisitor);
-    }
+    AcceptChildren(pVisitor);
 }
 
 // 0x004932A0 | nintendogs:bytes [tier A]
@@ -132,16 +130,6 @@ nw::gfx::FragmentLight* nw::gfx::FragmentLight::Create(SceneNode* pParent, res::
         pParent->AttachChild(pLight);
     }
     return pLight;
-}
-
-// 0x00493374 slot 0x00 | nintendogs:bytes
-// 0x00493368 (deleting dtor)
-nw::gfx::FragmentLight::~FragmentLight()
-{
-    DestroyOriginalValue();
-    if (m_pOwnResource != NULL) {
-        DestroyResFragmentLight(m_pResourceAllocator, m_pOwnResource);
-    }
 }
 
 } // namespace gfx

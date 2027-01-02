@@ -289,13 +289,16 @@ const TexSRT* nw::lyt::Material::GetTexSRTAry() const
 // 0x004BE004 | nintendogs:callseq-callee [tier A]
 TexCoordGen* nw::lyt::Material::GetTexCoordGenAry()
 {
-    return reinterpret_cast<TexCoordGen*>(reinterpret_cast<uptr>(GetTexSRTAry()) + sizeof(TexSRT) * m_MemCap.texSRT);
+    const MemSize& memCap = m_MemCap;
+    const uptr address = reinterpret_cast<uptr>(GetTexSRTAry()) + sizeof(TexSRT) * memCap.texSRT;
+    return reinterpret_cast<TexCoordGen*>(address);
 }
 
 // 0x0073E900 (name is ours)
 const TexCoordGen* nw::lyt::Material::GetTexCoordGenAry() const
 {
-    return reinterpret_cast<const TexCoordGen*>(reinterpret_cast<uptr>(GetTexSRTAry()) + sizeof(TexSRT) * m_MemCap.texSRT);
+    const uptr address = reinterpret_cast<uptr>(GetTexSRTAry()) + sizeof(TexSRT) * m_MemCap.texSRT;
+    return reinterpret_cast<const TexCoordGen*>(address);
 }
 
 // 0x0073E928 | nintendogs:bytes [tier A]
@@ -386,7 +389,8 @@ void nw::lyt::Material::SetTexMap(u32 idx, const TexMap* pTexMap)
 // 0x004BDFE4 | nintendogs:callgraph [tier A]
 void nw::lyt::Material::AddAnimationLink(AnimationLink* pAnimationLink)
 {
-    m_AnimList.PushBack(pAnimationLink);
+    AnimationList& animList = m_AnimList;
+    animList.PushBack(pAnimationLink);
 }
 
 // 0x004BCC18 slot 0x08 (name is ours)

@@ -70,9 +70,7 @@ void nw::gfx::HemiSphereLight::GetMemorySizeInternal(os::MemorySizeCalculator* p
 void nw::gfx::HemiSphereLight::Accept(ISceneVisitor* pVisitor)
 {
     pVisitor->VisitHemiSphereLight(this);
-    for (SceneNode** ppChild = m_Children.begin(); ppChild != m_Children.end(); ++ppChild) {
-        (*ppChild)->Accept(pVisitor);
-    }
+    AcceptChildren(pVisitor);
 }
 
 // 0x0049AEB4 (name is ours)
@@ -90,16 +88,6 @@ nw::gfx::HemiSphereLight* nw::gfx::HemiSphereLight::Create(SceneNode* pParent, r
         pParent->AttachChild(pLight);
     }
     return pLight;
-}
-
-// 0x0049B0CC slot 0x00 | nintendogs:bytes
-// 0x0049B0C0 (deleting dtor)
-nw::gfx::HemiSphereLight::~HemiSphereLight()
-{
-    DestroyOriginalValue();
-    if (m_pOwnResource != NULL) {
-        res::DestroyDynamicResSceneObject(m_pResourceAllocator, m_pOwnResource);
-    }
 }
 
 } // namespace gfx

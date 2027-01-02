@@ -163,9 +163,9 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
                 }
                 target.x -= FdInfo::UNIT_WORLD_SIZE_HALF_XF;
                 target.z += FdInfo::UNIT_WORLD_SIZE_HALF_ZF;
-                m_PlayerAngle = math::Angle16::Atan2(target.x - position.x, target.z - position.z).value;
+                m_PlayerAngle = math::Angle16::Atan2(target.x - position.x, target.z - position.z);
                 PlayerStartApproachDoorEx(&position, NULL, false, AcPlayer::WALK_KIND_DEFAULT, netgame::PLAYER_NO_MY_NO);
-                npc->m_Action.RequestState1(0, &target, &g_Unknown9547DC, 0, NpcAction::ARRIVE_DISTANCES[0]);
+                npc->m_Action.RequestState1(0, &target, g_Unknown9547DC, 0, NpcAction::ARRIVE_DISTANCES[0]);
                 NextEventState();
                 break;
             }
@@ -173,8 +173,8 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
                 if (!PlayerIsApproachDoor(netgame::PLAYER_NO_MY_NO) && PlayerGetReadyActor(netgame::PLAYER_NO_MY_NO, true) != NULL &&
                     GetPlayerActorAngle() !=
                         m_PlayerAngle) {
-                    const math::Angle16 angle = {static_cast<u16>(m_PlayerAngle)};
-                    PlayerStartWaitNpc(&angle, false, 9, 0, 0);
+                    const math::Angle16 angle(static_cast<u16>(m_PlayerAngle));
+                    PlayerStartWaitNpc(angle, false, 9, 0, 0);
                 }
                 if (!PlayerIsApproachDoor(netgame::PLAYER_NO_MY_NO) && npc->m_Action.m_IsInterruptible) {
                     NextEventState();
@@ -309,7 +309,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
                     math::Angle16::Atan2(-FdInfo::UNIT_WORLD_SIZE_XF, -FdInfo::UNIT_WORLD_SIZE_HALF_ZF);
                 if (!PlayerIsApproachDoor(netgame::PLAYER_NO_MY_NO) && PlayerGetReadyActor(netgame::PLAYER_NO_MY_NO, true) != NULL &&
                     GetPlayerActorAngle() != static_cast<s16>(angle.value)) {
-                    PlayerStartWaitNpc(&angle, false, 9, 0, 0);
+                    PlayerStartWaitNpc(angle, false, 9, 0, 0);
                 }
                 break;
             }
@@ -361,10 +361,9 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
             case 2: {
                 // she walks away from the house
                 ssys::ma::Vec3 target(house.x, house.y, house.z + FdInfo::UNIT_WORLD_SIZE_XF * 2.0f);
-                const s16 angle = 0;
-                npc->m_Action.RequestState5(0, &target, &angle, &g_Unknown9547E2, 0, NpcAction::ARRIVE_DISTANCES[0]);
-                const math::Angle16 playerAngle = {static_cast<u16>(ANGLE_LEFT)};
-                PlayerStartWaitNpc(&playerAngle, false, 9, 0, 0);
+                npc->m_Action.RequestState5(0, &target, 0, g_Unknown9547E2, 0, NpcAction::ARRIVE_DISTANCES[0]);
+                const math::Angle16 playerAngle(static_cast<u16>(ANGLE_LEFT));
+                PlayerStartWaitNpc(playerAngle, false, 9, 0, 0);
                 m_Timer = WALK_FRAMES;
                 NextEventState();
                 break;
@@ -382,8 +381,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
                 AcNpcSpRollan* self = GetRollan();
                 ssys::ma::Vec3 target(self->m_Position.x - FdInfo::UNIT_WORLD_SIZE_XF, self->m_Position.y,
                                       self->m_Position.z);
-                const s16 angle = ANGLE_LEFT;
-                npc->m_Action.RequestState5(0, &target, &angle, &g_Unknown9547E2, 0, NpcAction::ARRIVE_DISTANCES[0]);
+                npc->m_Action.RequestState5(0, &target, ANGLE_LEFT, g_Unknown9547E2, 0, NpcAction::ARRIVE_DISTANCES[0]);
                 m_Timer = WALK_FRAMES;
                 NextEventState();
                 break;

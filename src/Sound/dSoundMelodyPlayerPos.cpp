@@ -21,15 +21,9 @@ void SoundMelodyPlayerPos::PlayNote(f32 frames)
 {
     SoundMelodyPlayerBase::PlayNote(frames);
     ApplyObj();
-    if (m_Handle.m_pSound != NULL) {
-        m_Handle.m_pSound->SetVolume(m_ObjVolume * m_Volume, 0);
-    }
-    if (m_Handle.m_pSound != NULL) {
-        m_Handle.m_pSound->SetPan(m_ObjPan);
-    }
-    if (m_Handle.m_pSound != NULL) {
-        m_Handle.m_pSound->SetSurroundPan(m_ObjSurroundPan);
-    }
+    m_Handle.SetVolume(m_ObjVolume * m_Volume, 0);
+    m_Handle.SetPan(m_ObjPan);
+    m_Handle.SetSurroundPan(m_ObjSurroundPan);
 }
 
 // 0x0032C434
@@ -38,12 +32,8 @@ void SoundMelodyPlayerPos::Calc()
     if (m_Handle.m_pSound != NULL) {
         ApplyObj();
         m_Handle.m_pSound->SetVolume(m_ObjVolume * m_Volume, 0);
-        if (m_Handle.m_pSound != NULL) {
-            m_Handle.m_pSound->SetPan(m_ObjPan);
-        }
-        if (m_Handle.m_pSound != NULL) {
-            m_Handle.m_pSound->SetSurroundPan(m_ObjSurroundPan);
-        }
+        m_Handle.SetPan(m_ObjPan);
+        m_Handle.SetSurroundPan(m_ObjSurroundPan);
     }
     SoundMelodyPlayerBase::Calc();
 }

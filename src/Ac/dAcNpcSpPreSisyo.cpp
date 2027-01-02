@@ -128,7 +128,7 @@ void AcNpcSpPreSisyo::UpdateStateWander()
             if (Func51D0FC(x, z)) {
                 ssys::ma::Vec3 goal;
                 FdInfo::ToCenterWorld(&goal, x, z);
-                m_Action.RequestState1(0, &goal, &g_Unknown9547DC, 0, NpcAction::ARRIVE_DISTANCES[0]);
+                m_Action.RequestState1(0, &goal, g_Unknown9547DC, 0, NpcAction::ARRIVE_DISTANCES[0]);
                 return;
             }
             m_Action.RequestState0(0, g_Unknown8816A4);
@@ -250,8 +250,7 @@ bool AcNpcSpPreSisyo::EndInitialize()
     m_Flags.Set(FLAG_UNKNOWN_30, false);
     if (stage::GetCurrent() != stage::NAME_VILLAGE) {
         ChangeState(STATE_STAND);
-        const Angle angle(0);
-        SetReturnAngle(&angle);
+        SetReturnAngle(0);
     } else {
         ChangeState(STATE_WAIT_DEMO);
     }

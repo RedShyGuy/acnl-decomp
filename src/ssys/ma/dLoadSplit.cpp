@@ -299,3 +299,9 @@ bool ssys::ma::LoadSplit::IsFinished() const
 {
     return m_State == STATE_DONE || m_State == STATE_ERROR || m_State == STATE_CANCELED;
 }
+
+// 0x00567D0C (name is ours)
+void ssys::ma::LoadSplit::WakeThread()
+{
+    LoadSplitMgr::Wake();
+}

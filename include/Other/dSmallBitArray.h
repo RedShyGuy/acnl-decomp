@@ -43,7 +43,9 @@ template <s32 N>
 void SmallBitArray<N>::On(s32 index)
 {
     if (static_cast<u32>(index) < static_cast<u32>(N)) {
-        bits[index / 8] |= 1 << (index & 7);
+        u8* byte = &bits[index / 8];
+        const u32 mask = 1 << (index & 7);
+        *byte |= mask;
     }
 }
 
@@ -51,23 +53,19 @@ template <s32 N>
 void SmallBitArray<N>::Off(s32 index)
 {
     if (static_cast<u32>(index) < static_cast<u32>(N)) {
-        bits[index / 8] &= ~(1 << (index & 7));
+        u8* byte = &bits[index / 8];
+        const u32 mask = 1 << (index & 7);
+        *byte &= ~mask;
     }
 }
 
 template <s32 N>
 void SmallBitArray<N>::Set(s32 index, bool isSet)
 {
-    u8* byte = &bits[index / 8];
-    const u32 mask = 1u << (index & 7);
     if (isSet) {
-        if (static_cast<u32>(index) < static_cast<u32>(N)) {
-            *byte |= mask;
-        }
+        On(index);
     } else {
-        if (static_cast<u32>(index) < static_cast<u32>(N)) {
-            *byte &= ~mask;
-        }
+        Off(index);
     }
 }
 

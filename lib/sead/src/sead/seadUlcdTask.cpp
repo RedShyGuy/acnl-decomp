@@ -37,7 +37,11 @@ sead::MethodTreeNode* sead::UlcdTask::getMethodTreeNode(s32 methodType)
 void sead::UlcdTask::pauseDrawRec(bool pause)
 {
     DualScreenTask::pauseDrawRec(pause);
-    mDrawRightNode.setPauseFlag(pause ? MethodTreeNode::PAUSE_FLAG_ALL : MethodTreeNode::PAUSE_FLAG_NONE);
+    if (pause) {
+        mDrawRightNode.setPauseFlag(MethodTreeNode::PAUSE_FLAG_ALL);
+    } else {
+        mDrawRightNode.setPauseFlag(MethodTreeNode::PAUSE_FLAG_NONE);
+    }
 }
 
 // 0x005617A0 slot 0x40 | nintendogs:bytes-fuzzy
@@ -86,7 +90,11 @@ void sead::UlcdTask::drawTopRight()
 void sead::UlcdTask::pauseDraw(bool pause)
 {
     DualScreenTask::pauseDraw(pause);
-    mDrawRightNode.setPauseFlag(pause ? MethodTreeNode::PAUSE_FLAG_SELF : MethodTreeNode::PAUSE_FLAG_NONE);
+    if (pause) {
+        mDrawRightNode.setPauseFlag(MethodTreeNode::PAUSE_FLAG_SELF);
+    } else {
+        mDrawRightNode.setPauseFlag(MethodTreeNode::PAUSE_FLAG_NONE);
+    }
 }
 
 // 0x00561968 slot 0x00 | nintendogs:bytes

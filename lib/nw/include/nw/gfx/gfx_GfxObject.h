@@ -29,14 +29,20 @@ public:
 };
 ASSERT_SIZE(GfxObject, 0x8);
 
-// (inline) the object destroyed and given back to its allocator, the pointer set to NULL (name is
-// ours)
+// (inline) the object destroyed and given back to its allocator (name is ours)
+template <typename T>
+inline void DestroyObject(T* pObject)
+{
+    pObject->~T();
+    pObject->GetAllocator()->Free(pObject);
+}
+
+// (inline) the same, the pointer set to NULL (name is ours)
 template <typename T>
 inline void SafeDestroy(T*& pObject)
 {
     if (pObject != NULL) {
-        pObject->~T();
-        pObject->GetAllocator()->Free(pObject);
+        DestroyObject(pObject);
         pObject = NULL;
     }
 }
@@ -68,8 +74,7 @@ public:
     ~GfxPtr()
     {
         if (m_pObject != NULL && m_IsOwner) {
-            m_pObject->~T();
-            m_pObject->GetAllocator()->Free(m_pObject);
+            DestroyObject(m_pObject);
         }
     }
     GfxPtr& operator=(GfxPtr other)
@@ -92,6 +97,42 @@ public:
 
     T* m_pObject;   // 0x0
     bool m_IsOwner; // 0x4
+};
+
+// (inline) the memory of a resource without pointers of its own given back (name is ours)
+template <typename T>
+inline void FreeDynamicRes(os::IAllocator* pAllocator, T* pResource)
+{
+    pAllocator->Free(pResource);
+}
+
+// A resource made at runtime with the allocator of its memory: DESTROY frees it with the object that holds it (class
+// and names are ours).
+template <typename T, void (*DESTROY)(os::IAllocator*, T*)>
+class DynamicResPtr
+{
+public:
+    // (inline)
+    DynamicResPtr(T* pResource, os::IAllocator* pAllocator) : m_pResource(pResource), m_pAllocator(pAllocator) {}
+    ~DynamicResPtr()
+    {
+        if (m_pResource != NULL) {
+            DESTROY(m_pAllocator, m_pResource);
+        }
+    }
+    void Swap(DynamicResPtr& other)
+    {
+        T* pResource = m_pResource;
+        os::IAllocator* pAllocator = m_pAllocator;
+        m_pResource = other.m_pResource;
+        m_pAllocator = other.m_pAllocator;
+        other.m_pResource = pResource;
+        other.m_pAllocator = pAllocator;
+    }
+    T* operator->() const { return m_pResource; }
+
+    T* m_pResource;               // 0x0
+    os::IAllocator* m_pAllocator; // 0x4
 };
 } // namespace gfx
 } // namespace nw

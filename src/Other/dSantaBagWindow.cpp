@@ -65,9 +65,9 @@ void SantaBagWindow::SetIconsDisabled(bool disabled)
     for (s32 i = 0; i < ITEM_NUM; i++) {
         ButtonActionControl* control = &m_Icons[i].m_Control;
         if (disabled) {
-            control->m_Flags |= ButtonActionControl::DISABLED;
+            control->SetFlags(ButtonActionControl::DISABLED, true);
         } else {
-            control->m_Flags &= ~ButtonActionControl::DISABLED;
+            control->SetFlags(ButtonActionControl::DISABLED, false);
         }
     }
 }

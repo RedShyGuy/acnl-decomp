@@ -1465,13 +1465,13 @@ SvFgName SvGracieShop::GetDisplayItem(u32 index) const
     if (index >= 0x12) {
         return SvFgName::s_Empty;
     }
-    if (isItemSold[index]) {
-        if (items[index].Func303BD4()) {
-            return SvFgName(SvFgName::NAME_GRACIE_SOLD_OUT_SIGN_WALL);
-        }
-        return SvFgName(SvFgName::NAME_GRACIE_SOLD_OUT_SIGN);
+    if (!isItemSold[index]) {
+        return items[index];
     }
-    return items[index];
+    if (items[index].Func303BD4()) {
+        return SvFgName(SvFgName::NAME_GRACIE_SOLD_OUT_SIGN_WALL);
+    }
+    return SvFgName(SvFgName::NAME_GRACIE_SOLD_OUT_SIGN);
 }
 
 // 0x00711860
@@ -1492,13 +1492,13 @@ SvFgName SvShopZakka::GetDisplayItem(u32 index) const
     if (index >= 0x18) {
         return SvFgName::s_Empty;
     }
-    if (unk_0x80[index]) {
-        if (nooklingsItems[index].Func303BD4()) {
-            return SvFgName(SvFgName::NAME_NOOKLINGS_SOLD_OUT_SIGN_WALL);
-        }
-        return SvFgName(SvFgName::NAME_GENERAL_SOLD_OUT_SIGN);
+    if (!unk_0x80[index]) {
+        return nooklingsItems[index];
     }
-    return nooklingsItems[index];
+    if (nooklingsItems[index].Func303BD4()) {
+        return SvFgName(SvFgName::NAME_NOOKLINGS_SOLD_OUT_SIGN_WALL);
+    }
+    return SvFgName(SvFgName::NAME_GENERAL_SOLD_OUT_SIGN);
 }
 
 // 0x00713C00
@@ -1661,13 +1661,13 @@ SvFgName SvLeifShop::GetDisplayItem(u32 index) const
     if (index >= 11) {
         return SvFgName::s_Empty;
     }
-    if (isItemSold[index]) {
-        if (items[index].Func303BD4()) {
-            return SvFgName(SvFgName::NAME_NOOKLINGS_SOLD_OUT_SIGN_WALL);
-        }
-        return SvFgName(SvFgName::NAME_GENERAL_SOLD_OUT_SIGN);
+    if (!isItemSold[index]) {
+        return items[index];
     }
-    return items[index];
+    if (items[index].Func303BD4()) {
+        return SvFgName(SvFgName::NAME_NOOKLINGS_SOLD_OUT_SIGN_WALL);
+    }
+    return SvFgName(SvFgName::NAME_GENERAL_SOLD_OUT_SIGN);
 }
 
 // 0x0071F664

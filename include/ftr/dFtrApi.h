@@ -8,6 +8,7 @@
 #include "Item/item_Api.h"
 #include "Sv/dSvFgName.h"
 #include "Ac/dAcFtrExtern.h"
+#include "ftr/dSeatPermission.h"
 
 class Actor;
 class AcFtr;
@@ -25,15 +26,6 @@ class SvFgName;
 // down and the music of the stereos (block 0x004E1338..0x004EA6DC, one source file; no reference names: the namespace
 // after the classes ftr::ResLoader / ftr::RemakeTexLoader of the same block, all other names are ours).
 namespace ftr {
-
-// the answer to lying down / getting up / sitting down / standing up (the byte at the start of State; names are ours
-// after what the player does)
-enum SeatPermission
-{
-    SEAT_PERMISSION_WAIT = 0,    // the player waits
-    SEAT_PERMISSION_ALLOWED = 1, // the player lies down / gets up / sits down / stands up
-    SEAT_PERMISSION_DENIED = 2,  // the player gives up (sitting down: rests, StartIdleOrRetrieveTool) or stays (in bed / seated)
-};
 
 // the state of the furniture (0x009539E4)
 struct State
@@ -227,7 +219,10 @@ public:
 
 private:
     // the furniture actor of layer 0 can be placed in front of the player turned by angle
-    bool CanPlaceAt(const math::Angle16* angle); // 0x004E1FA0
+    // the furniture in front of the player turned by angle (inline; names are ours)
+    bool StartRotate(s16 angle);
+    bool CanRotate(s16 angle);
+    bool CanPlaceAt(const math::Angle16& angle); // 0x004E1FA0
 
 public:
     Entry entries[2]; // 0x00
@@ -601,10 +596,10 @@ bool SellFtr(s32 index, u32 sign, bool isIgnoreMaster); // 0x004E205C
 // (ModuleIndoor) the furniture can be touched and moved / arranged again
 void EnableFtr(); // 0x004E20D8
 void EnableArrange(); // 0x004E20F0
-// the answer to sitting down / lying down (three entries; the argument is not used)
-SeatPermission GetSeatPermission(const void* unused); // 0x004E2104
-SeatPermission GetSeatPermission2(const void* unused); // 0x004E2118
-SeatPermission GetSeatPermission3(const void* unused); // 0x004E2B58
+// the answer to lying down / turning in bed / getting up (the player calls them through its own functions)
+SeatPermission GetBedLiedownPermission(); // 0x004E2108
+SeatPermission GetBedTurnPermission(); // 0x004E211C
+SeatPermission GetBedStandupPermission(); // 0x004E2B5C
 // a stereo of the stage plays
 bool IsAnyAudioOn(); // 0x004E212C
 // the remake parameters are loaded (Ftr/Remake/Param/Remake.bin)
@@ -646,19 +641,17 @@ void StartMagicLampShakeAt(const ssys::ma::Vec3* position); // 0x004E3FA4
 // (ModuleDowntown, ModuleOutdoor) the furniture actor of the item id at the unit x, z (layer 0, CreateFtrArg::
 // PLACE_TYPE_DISPLAY_2) as a child of parent, if id is furniture (item::KIND_CLEAR_FTR) and a place is free (NULL: none)
 Actor* CreateDisplayFtr(oml::framework::Process* parent, SvFgName::ID id, u8 x, u8 z, u8 rotation); // 0x004E3B50
-// more entries of GetSeatPermission (the argument is not used)
-SeatPermission GetSeatPermission4(const void* unused); // 0x004E3C78
-SeatPermission GetSeatPermission5(const void* unused); // 0x004E3DF0
+// the answer to sitting down / standing up
+SeatPermission GetChairSitdownPermission(); // 0x004E3C7C
+SeatPermission GetChairStandupPermission(); // 0x004E3DF4
 // the request of the own player ends (the player stands up): the answer waits again, the host clears its request, a
-// guest sends netgame::PACKET_SEAT_RELEASE (two copies; the argument is not used)
-void ReleaseSeat(const void* unused); // 0x004E3C8C
-void ReleaseSeat2(const void* unused); // 0x004E4714
-// copies of RequestSeat with an argument that is not used
-void RequestSeat2(const void* unused, const ssys::ma::Vec3* position); // 0x004E3CE4
-void RequestSeat3(const void* unused, const ssys::ma::Vec3* position); // 0x004E3F98
-void RequestSeat4(const void* unused, const ssys::ma::Vec3* position); // 0x004E5140
-// a copy of RequestSeat3 in the collection area (without the removed call)
-void RequestSeat5(const void* unused, const ssys::ma::Vec3* position); // 0x007666CC
+// guest sends netgame::PACKET_SEAT_RELEASE 
+void ReleaseBed(); // 0x004E3C90
+void ReleaseChair(); // 0x004E4718
+// RequestSeat for the place beside the bed / in front of the chair
+void RequestBedTurn(const ssys::ma::Vec3* position); // 0x004E3CEC
+void RequestBedStandup(const ssys::ma::Vec3* position); // 0x004E3FA0
+void RequestChairStandup(const ssys::ma::Vec3* position); // 0x004E5148
 // (ModuleFtr) the start time time in a game with others: plus the largest latency of the players (twice for a guest);
 // 0 without others
 u64 GetNetSyncTime(u32 time); // 0x004E3CF0
@@ -679,8 +672,8 @@ bool CanPlaceInNpcHouse(const SvFgName* item, s32 x, s32 z, u32 rotation); // 0x
 // the bed at position: AcFtrBed::CheckGetOut at one unit to +x (right) / -x (left), turned by angle (with the NPCs except
 // outdoors); AcFtrBed::GET_OUT_NONE without a bed. Right/left after the player animations: the result of +x starts
 // FTR_BED_TURN/STANDUP with side 1 = BED_TURN_L_R_2 / BED_WAKEUP_R_1, -x side 0 = BED_TURN_R_L_2 / BED_WAKEUP_L_1
-s32 CheckBedGetOutRight(void* checker, const ssys::ma::Vec3* position, const math::Angle16* angle); // 0x004E4614
-s32 CheckBedGetOutLeft(void* checker, const ssys::ma::Vec3* position, const math::Angle16* angle); // 0x004E4A94
+s32 CheckBedGetOutRight(void* checker, const ssys::ma::Vec3* position, const math::Angle16& angle); // 0x004E4614
+s32 CheckBedGetOutLeft(void* checker, const ssys::ma::Vec3* position, const math::Angle16& angle); // 0x004E4A94
 // the request of the own player for the place at position (lying down / sitting down): offline and on the host it is
 // answered at once (SEAT_PERMISSION_DENIED if another request of the stage is near), a guest asks the host
 // (netgame::PACKET_SEAT_REQUEST) and waits
@@ -717,8 +710,6 @@ bool FindNpcHouseSeat(s32* outX, s32* outZ, u8* outRotation); // 0x004E5404
 // (angle + 0x4000), to the front, to the right (angle + 0xC000); the result is an AcPlayer::StandupCheck (TURN: the
 // seat turns the player, SIDE_CLOSED: the seat has no way out to this side, NO_SEAT: no furniture at position)
 s32 CheckStandupLeft(const ssys::ma::Vec3* position, math::Angle16 angle); // 0x004E5910
-// (a copy with an argument that is not used; it falls into CheckStandupFront)
-s32 CheckStandupFrontEntry(const void* unused, const ssys::ma::Vec3* position, math::Angle16 angle); // 0x004E5B2C
 s32 CheckStandupFront(const ssys::ma::Vec3* position, math::Angle16 angle); // 0x004E5B38
 s32 CheckStandupRight(const ssys::ma::Vec3* position, math::Angle16 angle); // 0x004E5BF8
 // in Re-Tail (NAME_RECYCLE_SHOP) the furniture actor of item (Func769774) is created at the empty unit x, z

@@ -175,7 +175,8 @@ s32 GetBoneIndex(const nw::gfx::res::ResSkeletalModelData* model, const char* bo
 // 0x004F1CD0 (name is ours)
 bool SetConstantColor(const nw::gfx::res::ResModelData* model, const char* materialName, s32 colorIdx, s32 r, s32 g, s32 b, s32 a)
 {
-    nw::gfx::res::ResMaterialData* material = static_cast<nw::gfx::res::ResMaterialData*>(model->materials.GetData(materialName));
+    nw::gfx::res::ResMaterialData* material =
+        static_cast<nw::gfx::res::ResMaterialData*>(model->materials.dic.GetData(materialName));
     if (material == NULL) {
         return false;
     }
@@ -189,7 +190,7 @@ void GetTextureTranslate(nn::math::VEC2* translate, const nw::gfx::res::ResModel
         return;
     }
     const nw::gfx::res::ResMaterialData* material =
-        static_cast<const nw::gfx::res::ResMaterialData*>(model->materials.GetData(materialName));
+        static_cast<const nw::gfx::res::ResMaterialData*>(model->materials.dic.GetData(materialName));
     if (material == NULL) {
         return;
     }
@@ -212,7 +213,8 @@ nw::gfx::res::ResMeshData* FindMeshByNodeName(const nw::gfx::res::ResModelData* 
             continue;
         }
         const nw::gfx::res::ResMeshNodeVisibilityData* visibility =
-            static_cast<const nw::gfx::res::ResMeshNodeVisibilityData*>(model->meshNodeVisibilities.GetData(mesh->meshNodeVisibilityIndex));
+            static_cast<const nw::gfx::res::ResMeshNodeVisibilityData*>(
+                model->meshNodeVisibilities.dic.GetData(mesh->meshNodeVisibilityIndex));
         if (visibility == NULL) {
             continue;
         }
@@ -227,7 +229,8 @@ nw::gfx::res::ResMeshData* FindMeshByNodeName(const nw::gfx::res::ResModelData* 
 void SetAmbientAndDiffuse(const nw::gfx::res::ResModelData* model, const nw::ut::FloatColor& color)
 {
     for (s32 i = 0; i < model->materials.count; i++) {
-        nw::gfx::res::ResMaterialData* material = static_cast<nw::gfx::res::ResMaterialData*>(model->materials.GetData(i));
+        nw::gfx::res::ResMaterialData* material =
+            static_cast<nw::gfx::res::ResMaterialData*>(model->materials.dic.GetData(i));
         nw::gfx::res::ResMaterialColorData* colors = &material->materialColor;
         if (colors == NULL) {
             continue;
@@ -260,7 +263,8 @@ void SetAmbientAndDiffuse(const nw::gfx::res::ResModelData* model, f32 value)
 void SetEmission(const nw::gfx::res::ResModelData* model, const nw::ut::FloatColor& color)
 {
     for (s32 i = 0; i < model->materials.count; i++) {
-        nw::gfx::res::ResMaterialData* material = static_cast<nw::gfx::res::ResMaterialData*>(model->materials.GetData(i));
+        nw::gfx::res::ResMaterialData* material =
+            static_cast<nw::gfx::res::ResMaterialData*>(model->materials.dic.GetData(i));
         nw::gfx::res::ResMaterialColorData* colors = &material->materialColor;
         if (colors == NULL) {
             continue;
@@ -289,7 +293,8 @@ void SetEmission(const nw::gfx::res::ResModelData* model, f32 value)
 void EnableFog(const nw::gfx::res::ResModelData* model)
 {
     for (s32 i = 0; i < model->materials.count; i++) {
-        nw::gfx::res::ResMaterialData* material = static_cast<nw::gfx::res::ResMaterialData*>(model->materials.GetData(i));
+        nw::gfx::res::ResMaterialData* material =
+            static_cast<nw::gfx::res::ResMaterialData*>(model->materials.dic.GetData(i));
         material->flags |= nw::gfx::res::ResMaterialData::FLAG_FOG;
     }
 }
@@ -437,9 +442,9 @@ bool SetConstantColor(nw::gfx::res::ResMaterialData* material, s32 colorIdx, s32
 bool ReplaceTexture(Model* model, ResourceLoader* loader, nw::os::IAllocator* allocator, const char* materialName, const char* textureName)
 {
     loader->InitializeCgfx(allocator, NULL, true);
-    nw::gfx::res::ResTexture texture(loader->GetGraphicsFile().ptr()->textures.GetData(0));
+    nw::gfx::res::ResTexture texture(loader->GetGraphicsFile().ptr()->textures.dic.GetData(0));
     const nw::gfx::res::ResModelData* resModel = model->GetModel()->GetResModel().ptr();
-    nw::gfx::res::ResMaterial material(resModel->materials.GetData(materialName));
+    nw::gfx::res::ResMaterial material(resModel->materials.dic.GetData(materialName));
     return SetTexture(material, textureName, texture);
 }
 
@@ -489,7 +494,8 @@ f32 GetEnabledPolygonOffsetUnits(const nw::gfx::res::ResMaterialData* material)
 void SetLightSetIndex(const nw::gfx::res::ResModelData* model, s32 lightSetIndex)
 {
     for (s32 i = 0; i < model->materials.count; i++) {
-        nw::gfx::res::ResMaterialData* material = static_cast<nw::gfx::res::ResMaterialData*>(model->materials.GetData(i));
+        nw::gfx::res::ResMaterialData* material =
+            static_cast<nw::gfx::res::ResMaterialData*>(model->materials.dic.GetData(i));
         if (material == NULL || lightSetIndex < 0 || material->lightSetIndex == lightSetIndex) {
             continue;
         }

@@ -70,13 +70,12 @@ nw::snd::internal::TaskManager& nw::snd::internal::TaskManager::GetInstance()
 nw::snd::internal::Task* nw::snd::internal::TaskManager::GetNextTask(TaskPriority priority, bool isRemove)
 {
     nn::os::CriticalSection::ScopedLock lock(m_CriticalSection);
-    TaskList& list = m_TaskLists[priority];
-    if (list.empty()) {
+    if (m_TaskLists[priority].empty()) {
         return NULL;
     }
-    Task* pTask = TaskList::GetPointerFromNode(list.begin().GetNode());
+    Task* pTask = TaskList::GetPointerFromNode(m_TaskLists[priority].begin().GetNode());
     if (isRemove) {
-        list.erase(list.begin());
+        m_TaskLists[priority].erase(m_TaskLists[priority].begin());
     }
     return pTask;
 }

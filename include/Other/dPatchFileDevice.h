@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "sead/RuntimeTypeInfo/seadDerive.h"
 #include "sead/seadCtrFileStreamFileDevice.h"
 
 // RTTI 15PatchFileDevice @ 0x008CC110
@@ -11,7 +12,21 @@ public:
     explicit PatchFileDevice(const sead::SafeStringBase<char>& driveName); // ctor address unknown
     virtual ~PatchFileDevice(); // 0x0053F018 slot 0x00 | slot vf_0x00 of sead::IDisposer
     // 0x0029EF9C slot 0x04 | slot vf_0x04 of sead::IDisposer (deleting dtor)
-    // (isKindOf and getTypeInfo are those of CtrFileStreamFileDevice: the class has no type information of its own;
-    // ARMCC put second copies of them next to the vtable, 0x0071CB04 / 0x0071CAB8)
+    // whether the class is the one of typeInfo or derives from it
+    virtual bool isKindOf(const sead::RuntimeTypeInfo::Interface* typeInfo) const // 0x0071CB04 (name is ours)
+    {
+        return typeInfo == getTypeInfoStatic() ? true : CtrFileStreamFileDevice::isKindOf(typeInfo);
+    }
+    virtual const sead::RuntimeTypeInfo::Interface* getTypeInfo() const // 0x0071CAB8 (name is ours)
+    {
+        return getTypeInfoStatic();
+    }
+    // the type information of the class (inline everywhere; name is ours)
+    static const sead::RuntimeTypeInfo::Interface* getTypeInfoStatic()
+    {
+        // 0x00983298 (guard 0x00983294)
+        static const sead::RuntimeTypeInfo::Derive<sead::CtrFileStreamFileDevice> s_TypeInfo;
+        return &s_TypeInfo;
+    }
     virtual const char* getMountName() const; // 0x0071CAA8 slot 0x74
 };

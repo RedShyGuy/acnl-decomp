@@ -40,7 +40,7 @@ struct CampingCarInfo
 inline nw::gfx::res::ResMaterialData* GetMaterial(const void* model, const char* name)
 {
     return static_cast<nw::gfx::res::ResMaterialData*>(
-        const_cast<void*>(nw::gfx::res::ResModel(const_cast<void*>(model)).ptr()->materials.GetData(name)));
+        const_cast<void*>(nw::gfx::res::ResModel(const_cast<void*>(model)).ptr()->materials.dic.GetData(name)));
 }
 } // namespace
 
@@ -167,9 +167,9 @@ bool AcStrcCampingCar::EndInitialize()
     m_Model.Create(nw::gfx::res::ResSceneObject(resModel), &m_Allocator, &m_Allocator, 0, true, 1);
     m_pShadowMaterial = GetMaterial(resModel, "m_shadow");
     m_pBodyMaterial = GetMaterial(resModel, "m_b");
-    m_pDoorInAnim = model->GetGraphicsFile().ptr()->skeletalAnims.GetData("RVcar_door_in");
-    m_pDoorOutAnim = model->GetGraphicsFile().ptr()->skeletalAnims.GetData("RVcar_door_out");
-    m_pEngineAnim = model->GetGraphicsFile().ptr()->skeletalAnims.GetData("RVcar_engine");
+    m_pDoorInAnim = model->GetGraphicsFile().ptr()->skeletalAnims.dic.GetData("RVcar_door_in");
+    m_pDoorOutAnim = model->GetGraphicsFile().ptr()->skeletalAnims.dic.GetData("RVcar_door_out");
+    m_pEngineAnim = model->GetGraphicsFile().ptr()->skeletalAnims.dic.GetData("RVcar_engine");
     m_Anim.Build(&m_Model, nw::anim::res::ResAnim(m_pDoorInAnim), &m_Allocator, 0);
     m_Model.SetSkeletalAnim(&m_Anim);
     m_Anim.SetFrame(0.0f);
@@ -178,7 +178,7 @@ bool AcStrcCampingCar::EndInitialize()
     g3d::ResourceLoader* texture = m_ResourceMgr.Get(m_TextureKey);
     texture->InitializeCgfx(&m_Allocator, NULL, true);
     nw::gfx::res::ResMaterial material(GetMaterial(m_Model.GetModel()->GetResModel().ptr(), "m_b"));
-    nw::gfx::res::ResTexture image(texture->GetGraphicsFile().ptr()->textures.GetData(0));
+    nw::gfx::res::ResTexture image(texture->GetGraphicsFile().ptr()->textures.dic.GetData(0));
     {
         sead::FixedSafeString<64> name;
         sead::StringFormatter formatter(&name);
@@ -191,8 +191,7 @@ bool AcStrcCampingCar::EndInitialize()
     UpdateLight();
     m_Model.UpdateAnims();
     nn::math::MTX34 mtx;
-    const math::Angle16 rotateY = {0};
-    MakeWorldCurveMatrixNoCamera(&mtx, static_cast<const ssys::ma::Vec3*>(&m_Position), rotateY);
+    MakeWorldCurveMatrixNoCamera(&mtx, static_cast<const ssys::ma::Vec3*>(&m_Position), 0);
     m_Model.SetMatrix(mtx);
     m_Model.Update();
 
@@ -227,7 +226,7 @@ bool AcStrcCampingCar::EndInitialize()
 // 0x002A9860
 void AcStrcCampingCar::StartHonk(u32 soundId)
 {
-    if ((m_UtlFlags & UTL_FLAG_INITIALIZED) && m_State == STATE_IDLE) {
+    if (m_UtlFlags.Get(UTL_FLAG_INITIALIZED) && m_State == STATE_IDLE) {
         m_SoundId = soundId;
         ChangeState(STATE_SOUND);
     }

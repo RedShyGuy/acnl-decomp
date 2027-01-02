@@ -136,10 +136,13 @@ u16 BreedFlowerGenes(u8 genesA, u8 genesB)
 {
     u16 genes = 0;
     u16 shift = 0;
-    for (u32 i = 0; i < 4; i++) {
-        const u32 cross = GetDosage(genesA >> shift) + GetDosage(genesB >> shift) * 3;
+    u32 i = 0;
+    while (i < 4) {
+        const u32 shiftedA = genesA >> shift;
+        const u32 cross = GetDosage(shiftedA) + GetDosage(genesB >> shift) * 3;
         genes |= flower::s_Crosses[cross][Func2FC2EC(4)] << shift;
         shift += 2;
+        i++;
     }
     return genes;
 }

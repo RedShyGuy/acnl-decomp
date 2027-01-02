@@ -505,4 +505,10 @@ void SetSettingAtTarget()
     }
 }
 
+// 0x001A17BC (name is ours)
+f32 ResetPerspectiveParam()
+{
+    return CameraGame::ResetPerspectiveParam();
+}
+
 } // namespace camera

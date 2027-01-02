@@ -125,7 +125,7 @@ public:
     {
         Func state = NULL;
         Func transition = NULL;
-        const Table& table = m_Table;
+        const Table table = m_Table;
         const Info* info = table.pInfos;
         for (u32 i = 0; i < table.num; i++, info++) {
             if (info->IsState(func)) {
@@ -162,13 +162,19 @@ public:
     void Call()
     {
         const Func func = m_Callback;
-        if (func != NULL) {
-            (static_cast<T*>(this)->*func)();
-        }
+        CallIfSet(func);
         if (func == m_Callback) {
             m_CallbackCounter++;
         } else {
             m_CallbackCounter = 0;
+        }
+    }
+    // (inline, names are ours) a function of the owner; CallIfSet does nothing for NULL
+    void Invoke(const Func& func) { (static_cast<T*>(this)->*func)(); }
+    void CallIfSet(Func func)
+    {
+        if (func != NULL) {
+            Invoke(func);
         }
     }
     Func GetState() const { return m_Callback; }

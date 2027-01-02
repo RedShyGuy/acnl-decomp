@@ -177,7 +177,7 @@ void BsMenuPassport::State_Neutral()
 // 0x0025BDE4 Neutral
 void BsMenuPassport::Trans_Neutral()
 {
-    m_ChangeWindow.m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_ChangeWindow.m_Control.SetFlags(ButtonActionControl::DISABLED, false);
     if (m_pWindow != NULL) {
         m_pWindow->m_IsDecided = false;
         m_pWindow->m_IsLocked = false;
@@ -256,7 +256,7 @@ void BsMenuPassport::Trans_In()
     if (m_pWindow != NULL) {
         m_pWindow->StartIn();
     }
-    m_ChangeWindow.m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_ChangeWindow.m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     BsMenuMgr::s_Unknown950D2B = 0;
 }
 
@@ -288,7 +288,7 @@ void BsMenuPassport::Trans_Out()
         m_pWindow->StartOut();
     }
     m_ChangeWindow.StartAnimation(InOutWindow::ANIM_OUT);
-    m_ChangeWindow.m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_ChangeWindow.m_Control.SetFlags(ButtonActionControl::DISABLED, true);
 }
 
 // 0x0025C1F4 PlusDialog

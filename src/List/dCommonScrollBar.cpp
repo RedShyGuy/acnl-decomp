@@ -21,8 +21,6 @@ const u32 PAD_LEFT = 1 << 12;
 const u32 PAD_RIGHT = 1 << 13;
 // the pad bit that grabs the thumb with the hand cursor
 const u32 PAD_GRAB = 1 << 2;
-// the flag of ButtonActionControl::m_Flags the scroll bar sets while it has the input
-const u32 CONTROL_FLAG_BLOCKED = 1 << 3;
 
 // (inline) the hand cursor of the menus
 inline BsHandCursor* GetHandCursor()
@@ -174,7 +172,8 @@ void CommonScrollBar::SetArrowNg(bool isNg, s32 index)
 // 0x00298310
 void CommonScrollBar::UpdateAllVisible()
 {
-    nw::ut::SetBit(&m_pAll->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, static_cast<u32>(m_ItemNum) > static_cast<u32>(m_VisibleNum - 1));
+    const bool isScrollable = static_cast<u32>(m_ItemNum) > static_cast<u32>(m_VisibleNum - 1);
+    nw::ut::SetBit(&m_pAll->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, isScrollable);
 }
 
 // 0x00298340 slot 0x0C
@@ -249,7 +248,7 @@ void CommonScrollBar::UpdateHandCursor()
         // the thumb is grabbed with the cursor
         GetHandCursor()->Grip();
         MoveHandCursorToThumb();
-        m_Control.m_Flags |= CONTROL_FLAG_BLOCKED;
+        m_Control.SetFlags(ButtonActionControl::DISABLED, true);
         m_GrabOffset = 0.0f;
         m_IsDragging = true;
         SetThumbSelected(true);
@@ -257,7 +256,7 @@ void CommonScrollBar::UpdateHandCursor()
     } else if (nw::lyt::IsContain(m_pBar, pos)) {
         GetHandCursor()->Grip();
         MoveHandCursorToThumb();
-        m_Control.m_Flags |= CONTROL_FLAG_BLOCKED;
+        m_Control.SetFlags(ButtonActionControl::DISABLED, true);
         m_GrabOffset = 0.0f;
         OnTouchTrack(pos);
     }
@@ -278,7 +277,7 @@ void CommonScrollBar::UpdateDrag()
     } else if (m_Mode == MODE_HAND_CURSOR) {
         if (BsMenuMgr::s_pInstance->IsRelease(PAD_GRAB)) {
             GetHandCursor()->Release(false);
-            m_Control.m_Flags &= ~CONTROL_FLAG_BLOCKED;
+            m_Control.SetFlags(ButtonActionControl::DISABLED, false);
             EndDrag();
             return;
         }
@@ -336,7 +335,7 @@ void CommonScrollBar::Scroll(s32 pos)
     if (m_IsDragging == true) {
         if (m_Mode == MODE_HAND_CURSOR) {
             GetHandCursor()->Release(false);
-            m_Control.m_Flags &= ~CONTROL_FLAG_BLOCKED;
+            m_Control.SetFlags(ButtonActionControl::DISABLED, false);
         }
         EndDrag();
     }
@@ -511,7 +510,7 @@ void CommonScrollBar::InitializeButtons()
         m_Control.AddNode(&arrow, true);
     }
     m_Control.SetCursor(false);
-    m_Control.m_Flags &= ~CONTROL_FLAG_BLOCKED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, false);
     m_Control.m_Flags2 = 35;
 }
 
@@ -530,7 +529,8 @@ void CommonScrollBar::OnTouchTrack(const nn::math::VEC2& pos)
 {
     m_IsTrackTouched = true;
     SoundMgr::PlaySound(SE_SYS_SCROLL_BAR_COME, m_ThumbPan);
-    const f32 thumbY = GetGlobalPosition(m_pThumb).y;
+    nw::lyt::Pane* pThumb = m_pThumb;
+    const f32 thumbY = GetGlobalPosition(pThumb).y;
     MoveThumb(pos.y - thumbY);
     StartDrag();
     m_GrabOffset = 0.0f;
@@ -556,7 +556,7 @@ void CommonScrollBar::UpdateMode()
                 if (m_Control.HasCurrent()) {
                     m_Control.UnselectCurrent();
                 }
-                m_Control.m_Flags |= CONTROL_FLAG_BLOCKED;
+                m_Control.SetFlags(ButtonActionControl::DISABLED, true);
                 BsHandCursor* cursor = GetHandCursor();
                 cursor->m_IsLocked = true;
                 cursor->Disable();
@@ -667,7 +667,7 @@ void CommonScrollBar::LeaveMode()
 {
     switch (m_Mode) {
     case MODE_PAD:
-        m_Control.m_Flags &= ~CONTROL_FLAG_BLOCKED;
+        m_Control.SetFlags(ButtonActionControl::DISABLED, false);
         GetHandCursor()->m_IsLocked = false;
         break;
     case MODE_TOUCH:
@@ -678,7 +678,7 @@ void CommonScrollBar::LeaveMode()
     case MODE_HAND_CURSOR:
         if (m_IsDragging == true) {
             GetHandCursor()->Release(false);
-            m_Control.m_Flags &= ~CONTROL_FLAG_BLOCKED;
+            m_Control.SetFlags(ButtonActionControl::DISABLED, false);
             EndDrag();
         }
         SetThumbSelected(false);
@@ -831,9 +831,9 @@ void CommonScrollBar::SetFrozen(bool isFrozen)
 {
     m_IsFrozen = isFrozen;
     if (isFrozen) {
-        m_Control.m_Flags |= CONTROL_FLAG_BLOCKED;
+        m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        m_Control.m_Flags &= ~CONTROL_FLAG_BLOCKED;
+        m_Control.SetFlags(ButtonActionControl::DISABLED, false);
     }
 }
 
@@ -861,7 +861,8 @@ void CommonScrollBar::SetSize(ScrollBarSize size)
 void CommonScrollBar::OnDragMove(const nn::math::VEC2& pos)
 {
     const f32 y = pos.y + m_GrabOffset;
-    const ssys::ma::Vec3 thumb = GetGlobalPosition(m_pThumb);
+    nw::lyt::Pane* pThumb = m_pThumb;
+    const ssys::ma::Vec3 thumb = GetGlobalPosition(pThumb);
     MoveThumb(y - thumb.y);
 }
 

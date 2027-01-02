@@ -1,4 +1,5 @@
 #include "Ac/dAcPlayer_ActionPosition.h"
+#include "math/dAngle16.h"
 #include "ssys/ma/dVec3.h"
 #include "Player/dPlayerAnnouncement.h"
 #include "field/dFdInfo.h"
@@ -61,9 +62,9 @@ void CalcPositionAtAngle(nn::math::VEC3_* out, const nn::math::VEC3_* from, math
     if (out == NULL) {
         return;
     }
-    out->x = from->x + distance * nn::math::SinIdx(angle.value);
+    out->x = from->x + distance * math::SinIdx(angle.value);
     out->y = from->y;
-    out->z = from->z + distance * nn::math::CosIdx(angle.value);
+    out->z = from->z + distance * math::CosIdx(angle.value);
 }
 
 // 0x005D4F1C (name is ours)

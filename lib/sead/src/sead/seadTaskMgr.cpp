@@ -126,15 +126,11 @@ void sead::TaskMgr::appendToList_(TList<TaskBase*>& list, TaskBase* task)
 {
     mCriticalSection.lock();
     TListNode<TaskBase*>* taskNode = &task->mTaskListNode;
-    if (taskNode->mList != NULL) {
-        taskNode->mList->erase(taskNode);
-    }
+    taskNode->erase();
     for (ListNode* node = list.mStartEnd.mNext; node != &list.mStartEnd; node = node->mNext) {
         TListNode<TaskBase*>* otherNode = static_cast<TListNode<TaskBase*>*>(node);
         if (otherNode->mData->mTag < task->mTag) {
-            if (taskNode->mList != NULL) {
-                taskNode->mList->erase(taskNode);
-            }
+            taskNode->erase();
             taskNode->mList = otherNode->mList;
             otherNode->insertFront_(taskNode);
             taskNode->mList->mCount++;
@@ -320,16 +316,12 @@ bool sead::TaskMgr::changeTaskState_(TaskBase* task, TaskBase::State state)
         return true;
     case TaskBase::STATE_PREPARE_DONE:
         task->mState = TaskBase::STATE_PREPARE_DONE;
-        if (task->mTaskListNode.mList != NULL) {
-            task->mTaskListNode.mList->erase(&task->mTaskListNode);
-        }
+        task->mTaskListNode.erase();
         mCriticalSection.unlock();
         return true;
     case TaskBase::STATE_RUNNING:
         task->mState = TaskBase::STATE_RUNNING;
-        if (task->mTaskListNode.mList != NULL) {
-            task->mTaskListNode.mList->erase(&task->mTaskListNode);
-        }
+        task->mTaskListNode.erase();
         appendToList_(mActiveList, task);
         task->enterCommon();
         mCriticalSection.unlock();
@@ -351,9 +343,7 @@ bool sead::TaskMgr::changeTaskState_(TaskBase* task, TaskBase::State state)
     case TaskBase::STATE_DEAD:
         task->exit();
         task->mState = TaskBase::STATE_DEAD;
-        if (task->mTaskListNode.mList != NULL) {
-            task->mTaskListNode.mList->erase(&task->mTaskListNode);
-        }
+        task->mTaskListNode.erase();
         mCriticalSection.unlock();
         return true;
     default:

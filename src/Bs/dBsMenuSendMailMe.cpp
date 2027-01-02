@@ -52,17 +52,17 @@ oml::framework::Result BsMenuSendMailMe::Calc()
     const bool isBusy = m_IsDecided || button->IsSelectOkDone() || button->IsSelectOkOngoing();
     DragIconControl* control = &m_Control;
     if (isBusy) {
-        control->m_Flags |= ButtonActionControl::DISABLED;
+        control->SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        control->m_Flags &= ~ButtonActionControl::DISABLED;
+        control->SetFlags(ButtonActionControl::DISABLED, false);
     }
     control->DragIconControl::Update();
     const bool isDisabled =
         m_IsDecided || control->IsSelectOkDone() || control->IsSelectOkOngoing() || control->m_IsDragging;
     if (isDisabled) {
-        button->m_Flags |= ButtonActionControl::DISABLED;
+        button->SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        button->m_Flags &= ~ButtonActionControl::DISABLED;
+        button->SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_Button.Update();
     m_Title.Update();
@@ -166,9 +166,8 @@ void BsMenuSendMailMe::Trans_Main()
 // 0x002B4520 ボタン入場
 void BsMenuSendMailMe::Trans_ButtonIn()
 {
-    ControlButtonBase& buttons = m_Button.m_Control;
-    buttons.StartIn();
-    buttons.SetButtonDisabled(Control2Button::BUTTON_RIGHT, true);
+    m_Button.m_Control.StartIn();
+    m_Button.m_Control.SetButtonDisabled(Control2Button::BUTTON_RIGHT, true);
 }
 
 // 0x002B457C ボタン退場

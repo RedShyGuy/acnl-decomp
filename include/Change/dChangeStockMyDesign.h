@@ -18,7 +18,7 @@ struct SvMyDesign;
 class ChangeStockMyDesign : public ::ChangeListBase, public ::state::Mode<ChangeStockMyDesign>
 {
 public:
-    static const s32 ICON_NUM = 4;
+    static const u32 ICON_NUM = 4;
 
     ChangeStockMyDesign(); // 0x002F93C0 (name after the RTTI)
     // 0x002F94B8 (deleting dtor)

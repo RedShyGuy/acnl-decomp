@@ -4,7 +4,7 @@
 #include "ssys/ma/dVec3.h"
 #include "Sv/dSvFgName.h"
 #include "math/dAngle16.h"
-#include "Other/dBitFlag10.h"
+#include "Other/dBitFlag.h"
 
 // the save slot of a player (names after libgarden)
 enum PlayerSaveNumber
@@ -20,12 +20,9 @@ enum PlayerSaveNumber
     PLAYER_SAVE_NUMBER_INVALID = 8,
 };
 
-// flags of the players that the player API keeps (game code; meanings mostly unknown, names are ours): flags0 bit 0
-// AcPlayer::BeginLieTalk skips its animation once, bit 3 see
-// NpcLockPlayerPermitBit, bit 4 Resetti, bit 5 IFlowRecept; flags1 bit 1 Func5C7568, bit 2 see AcNpcSpRollan, bit 6: the
-// camera does not follow the player (AcPlayer::UpdateCamera)
 struct SvPlayerOutfit;
 struct SvPlayer;
+struct SvPlayerMii;
 struct SvPlayerHouse;
 struct SvMyDesign;
 class DemoActor;
@@ -46,64 +43,29 @@ class Order;
 }
 struct PlayerPocketSlot;
 
-struct UnknownAAEAD4
+// flags of the players that the player API keeps (game code; meanings mostly unknown, names are ours): 0
+// AcPlayer::BeginLieTalk skips its animation once, 3 see NpcLockPlayerPermitBit, 4 Resetti, 5 IFlowRecept, 9
+// Func5C7568, 10 see AcNpcSpRollan, 14: the camera does not follow the player (AcPlayer::UpdateCamera)
+struct UnknownAAEAD4 : public BitFlag<15>
 {
-    // the bits of flags0 (meanings unknown; names are ours)
-    enum Flag0
+    // (meanings unknown; names are ours)
+    enum Flag
     {
-        FLAG0_UNKNOWN_0 = 1 << 0, // PlayerMakeOrderDefaultTalk: set when the order is made
-        FLAG0_STAGE_ANNOUNCEMENT = 1 << 1, // PlayerStageWork::announcement waits (PlayerRequestItemAnnouncement)
-        FLAG0_SHOCKED = 1 << 2, // the own player shows EMOTICON_SHOCKED once it can (PlayerRequestCockroachShock)
-        FLAG0_UNKNOWN_3 = 1 << 3, // PlayerCanInterruptAction
-        FLAG0_UNKNOWN_4 = 1 << 4, // Func5C1EB0 (Resetti)
-        FLAG0_UNKNOWN_5 = 1 << 5,
-        FLAG0_UNKNOWN_6 = 1 << 6,
-        FLAG0_EXITING = 1 << 7, // AcPlayer::TryStartExit started the exit (name is ours)
-    };
-    // the bits of flags1 (meanings unknown; names are ours)
-    enum Flag1
-    {
-        FLAG1_UNKNOWN_0 = 1 << 0, // AcPlayer::IsOutsideCameraView gives true
-        FLAG1_UNKNOWN_1 = 1 << 1,
-        FLAG1_UNKNOWN_2 = 1 << 2,
-        FLAG1_UNKNOWN_3 = 1 << 3,
-        FLAG1_NOT_BUSY = 1 << 4, // PlayerGetBusyKind gives PLAYER_BUSY_NONE
-        FLAG1_UNKNOWN_5 = 1 << 5,
-        FLAG1_UNKNOWN_6 = 1 << 6,
-    };
-
-    UnknownAAEAD4() : flags0(0), flags1(0) {}
-
-    // (the original reads and writes the bits over a pointer to the flags, the literal is the address of the flags)
-    union
-    {
-        u8 flags0; // 0x0
-        struct
-        {
-            u8 unknown0 : 1;          // 0x0.0 FLAG0_UNKNOWN_0
-            u8 stageAnnouncement : 1; // 0x0.1 FLAG0_STAGE_ANNOUNCEMENT
-            u8 shocked : 1;           // 0x0.2 FLAG0_SHOCKED
-            u8 unknown3 : 1;          // 0x0.3 FLAG0_UNKNOWN_3
-            u8 unknown4 : 1;          // 0x0.4 FLAG0_UNKNOWN_4
-            u8 unknown5 : 1;          // 0x0.5 FLAG0_UNKNOWN_5
-            u8 unknown6 : 1;          // 0x0.6 FLAG0_UNKNOWN_6
-            u8 exiting : 1;           // 0x0.7 FLAG0_EXITING
-        };
-    };
-    union
-    {
-        u8 flags1; // 0x1
-        struct
-        {
-            u8 unknown1_0 : 1; // 0x1.0 FLAG1_UNKNOWN_0
-            u8 unknown1_1 : 1; // 0x1.1 FLAG1_UNKNOWN_1
-            u8 unknown1_2 : 1; // 0x1.2 FLAG1_UNKNOWN_2
-            u8 unknown1_3 : 1; // 0x1.3 FLAG1_UNKNOWN_3
-            u8 notBusy : 1;    // 0x1.4 FLAG1_NOT_BUSY
-            u8 unknown1_5 : 1; // 0x1.5 FLAG1_UNKNOWN_5
-            u8 unknown1_6 : 1; // 0x1.6 FLAG1_UNKNOWN_6
-            u8 unknown1_7 : 1; // 0x1.7
-        };
+        FLAG_UNKNOWN_0 = 0, // PlayerMakeOrderDefaultTalk: set when the order is made
+        FLAG_STAGE_ANNOUNCEMENT = 1, // PlayerStageWork::announcement waits (PlayerRequestItemAnnouncement)
+        FLAG_SHOCKED = 2, // the own player shows EMOTICON_SHOCKED once it can (PlayerRequestCockroachShock)
+        FLAG_UNKNOWN_3 = 3, // PlayerCanInterruptAction
+        FLAG_UNKNOWN_4 = 4, // Func5C1EB0 (Resetti)
+        FLAG_UNKNOWN_5 = 5,
+        FLAG_UNKNOWN_6 = 6,
+        FLAG_EXITING = 7, // AcPlayer::TryStartExit started the exit (name is ours)
+        FLAG_UNKNOWN_8 = 8, // AcPlayer::IsOutsideCameraView gives true
+        FLAG_UNKNOWN_9 = 9,
+        FLAG_UNKNOWN_10 = 10,
+        FLAG_UNKNOWN_11 = 11,
+        FLAG_NOT_BUSY = 12, // PlayerGetBusyKind gives PLAYER_BUSY_NONE
+        FLAG_UNKNOWN_13 = 13,
+        FLAG_UNKNOWN_14 = 14,
     };
 };
 
@@ -150,6 +112,8 @@ bool PlayerStartMenuShowOff(const SvFgName* item); // 0x005C0AC0
 AcPlayer* PlayerGetActor(netgame::PlayerNo player, bool includeHidden); // 0x005C3EA0 | libgarden [tier A]
 // forwards to PlayerGetActor (the tail call was replaced by a nop, so it falls into it); the functions of
 // dPlayerApi.cpp call this one
+// the Mii of a player of the network game is replaced (name is ours)
+void PlayerSetNetMii(netgame::PlayerNo player, const SvPlayerMii* mii); // 0x005C74B4
 AcPlayer* PlayerGetActorEntry(netgame::PlayerNo player, bool includeHidden); // 0x005C3E9C
 bool Func5C3F40(); // 0x005C3F40
 bool PlayerIsFishing(); // 0x005C3F4C
@@ -160,9 +124,9 @@ u32 PlayerStartStandOrSwimTalk(); // 0x005C4024
 // Shrunk Funk Shuffle
 bool PlayerCanUseReaction(); // 0x005C4954
 bool PlayerDoEmoticon(u8 emoticon, u32 endKind, u32 isLoop, const math::Angle16* angle, u32 isForced); // 0x005C4030
-bool PlayerTakeOffDesigns(const BitFlag10* designs); // 0x005C40F0
+bool PlayerTakeOffDesigns(const BitFlag<10>* designs); // 0x005C40F0
 void PlayerTakeOffDesign(s32 slot); // 0x005C4398
-bool PlayerStartCeremonyTreeHold(const math::Angle16* angle, const ssys::ma::Vec3* position); // 0x005C43D4
+bool PlayerStartCeremonyTreeHold(const math::Angle16& angle, const ssys::ma::Vec3* position); // 0x005C43D4
 void PlayerSetSaveNo(u32 no, u32 saveNo, const SvPlayer* player); // 0x005C441C
 void PlayerSetState(u32 no, const PlayerState* state); // 0x005C44E4
 bool PlayerSetPosition(const ssys::ma::Vec3* position, math::Angle16 angle); // 0x005C46D4
@@ -184,7 +148,7 @@ bool PlayerStartCook(); // 0x005C4D98
 // the held items come back (PlayerRestoreHeldItems(0)), the appearance is updated and the tool is retrieved
 // (ModuleCeremony)
 bool PlayerRestoreHeldItemsAndTool(); // 0x005C4DC8
-// FLAG0_UNKNOWN_3 is clear, the own player does not disappear, no credits run and its action has CAMERA_FLAG_UNKNOWN_2
+// FLAG_UNKNOWN_3 is clear, the own player does not disappear, no credits run and its action has CAMERA_FLAG_UNKNOWN_2
 // (ModuleMusIns, ModuleOutdoor; meaning unknown)
 bool Func5C4E5C(); // 0x005C4E5C
 // the own player is not in HALLOWEEN_CHANGE (ModuleIndoor, ModuleOutdoor, ModuleWinter)
@@ -215,8 +179,8 @@ u32 PlayerStartAnyTalk(); // 0x005C538C
 bool PlayerReplaceHeldItems0(const SvFgName* item); // 0x005C4D04
 // CEREMONY_TREE_PUT of the own player (not while swimming); holding the tree it keeps the angle it held it with
 bool PlayerStartCeremonyTreePut(const ssys::ma::Vec3* position, const math::Angle16* angle, u8 isNoTalk); // 0x005C4D0C
-// the action of the player has a talk kind 2..5 of PlayerActionInfo::unknown5 (the own player also not while flags0
-// FLAG0_UNKNOWN_4 or UNK_FLAG_5 is set; meaning unknown)
+// the action of the player has a talk kind 2..5 of PlayerActionInfo::unknown5 (the own player also not while
+// FLAG_UNKNOWN_4 of g_PlayerWork.flags or PlayerWork::UNK_FLAG_5 is set; meaning unknown)
 bool Func5C6D08(u8 player); // 0x005C6D08
 void Func5C31E8(); // 0x005C31E8
 void PlayerGetUnitInFront(s32* x, s32* z, const ssys::ma::Vec3* position, math::Angle16 angle); // 0x005C3200
@@ -272,7 +236,7 @@ enum PlayerTalkPose
     PLAYER_TALK_POSE_NET = 1 << 5,       // TALK from NET_SWING without an insect in the net
 };
 // the own player starts the talk action of its posture if poses (PlayerTalkPose) allows it; isStrict: not while
-// FLAG0_UNKNOWN_4 or UNK_FLAG_5 is set; the result is 0 or 1, but not a bool (PlayerStartStandTalk normalizes it;
+// FLAG_UNKNOWN_4 or UNK_FLAG_5 is set; the result is 0 or 1, but not a bool (PlayerStartStandTalk normalizes it;
 // names are ours)
 u32 PlayerStartPoseTalk(u32 poses, bool isStrict); // 0x005C5398
 bool PlayerCanStartPoseTalk(u32 poses, bool isStrict); // 0x005C5B4C
@@ -331,10 +295,10 @@ SvFgName PlayerMakeDesignClothes(u32 slot, u32 clothesType); // 0x005C8918
 // (SysPlayerLabel) with anim (HumanAnimName), turned to the camera; false if one is pending (names are ours)
 bool PlayerRequestAnnouncement(u8 message, u16 anim); // 0x005C5FB4
 bool PlayerRequestDownPaymentAnnouncement(); // 0x005C5FA8
-// while FLAG0_UNKNOWN_3 is set and the own player has a talk kind (Func5C6D08), it changes into the talk action of its
+// while FLAG_UNKNOWN_3 is set and the own player has a talk kind (Func5C6D08), it changes into the talk action of its
 // posture (PlayerActionInfo::unknown5; name is ours)
 bool PlayerChangeToPoseTalk(); // 0x005C6070
-// demo::MakeOrderDefaultTalk for actor; sets FLAG0_UNKNOWN_0 when it succeeds (always false; name is ours)
+// demo::MakeOrderDefaultTalk for actor; sets FLAG_UNKNOWN_0 when it succeeds (always false; name is ours)
 bool PlayerMakeOrderDefaultTalk(DemoActor* actor); // 0x005C61AC
 // PlayerStartPoseTalk with SWIM, strict (name is ours)
 u32 PlayerStartSwimTalk(); // 0x005C61D8
@@ -356,7 +320,7 @@ void Func5C664C(u32 from, u32 to); // 0x005C664C
 void PlayerRemoveRentalItems(); // 0x005C6688
 // the loader of Player/legs_tex/Common.bcres (g_PlayerLegsTexLoader; name is ours)
 g3d::ResourceLoader* PlayerGetLegsTexLoader(); // 0x005C6794
-// FLAG0_UNKNOWN_3 is set and the own player has a talk kind (Func5C6D08; meaning unknown)
+// FLAG_UNKNOWN_3 is set and the own player has a talk kind (Func5C6D08; meaning unknown)
 bool Func5C67A0(); // 0x005C67A0
 // the pockets of the own player move into storedInventories[slot] (slot 0: IslandMgr and BsSvMgr, 1: BsSvMgr) and are
 // emptied (false: slot >= 2, the save data is written, no player or the slot is in use; names are ours)
@@ -370,7 +334,7 @@ bool PlayerRestoreInventory0(); // 0x005C69C4
 bool PlayerRestoreInventory1(); // 0x005C6F6C
 // PlayerOwnWork::unk_0x3C becomes unk_0x1C[0] and unk_0xEC storedInventories[0] (IslandMgr; meaning unknown)
 void Func5C6C4C(); // 0x005C6C4C
-// the own player stands in a talk (TALK_POSE_STAND) while FLAG0_UNKNOWN_3, FLAG0_UNKNOWN_4 and UNK_FLAG_5 are clear
+// the own player stands in a talk (TALK_POSE_STAND) while FLAG_UNKNOWN_3, FLAG_UNKNOWN_4 and UNK_FLAG_5 are clear
 // (AcPlayer::TryStartExit; meaning unknown)
 bool Func5C67C4(); // 0x005C67C4
 // PlayerCanStartPoseTalk(PLAYER_TALK_POSE_SWIM, true) (name is ours)
@@ -445,7 +409,7 @@ void Func5C78E8(); // 0x005C78E8
 // the number of players in the house of the field of the own player (0: the own player is not in a house;
 // ModuleFtr; name is ours)
 s32 PlayerCountInOwnHouse(); // 0x005C7948
-// clears UnknownAAEAD4::FLAG0_UNKNOWN_3 (meaning unknown; NpcLockPlayerPermitBit)
+// clears UnknownAAEAD4::FLAG_UNKNOWN_3 (meaning unknown; NpcLockPlayerPermitBit)
 bool Func5C7A4C(); // 0x005C7A4C
 // the own player disappears (DISAPPEAR) if PlayerIsDisappearing (on the player actor after the return dialog of the
 // random match; meaning unknown)
@@ -488,7 +452,7 @@ bool PlayerStartChangeOutfitIndoorThink(u8 mannequin, u8 unknown1); // 0x005C832
 // the own player says SYS_PLAYER_COCKROACHES_GONE if it may talk standing (or from the net; BsCockroachMgr; name is
 // ours)
 bool PlayerStartCockroachesGoneAnnouncement(); // 0x005C836C
-// sets UnknownAAEAD4::FLAG0_UNKNOWN_3 if Func5C6D08 allows it (true: it is set; meaning unknown;
+// sets UnknownAAEAD4::FLAG_UNKNOWN_3 if Func5C6D08 allows it (true: it is set; meaning unknown;
 // NpcLockPlayerPermitBit; Func5C7A4C clears it)
 bool Func5C83F0(); // 0x005C83F0
 // the own player takes the item (TRANSACTION_RECEIVE_2; kind: PlayerTransKind; name is ours)
@@ -503,7 +467,7 @@ bool PlayerAllowBoatGetUp(); // 0x005C8500
 // the hat or clothes item of design slot of the own player (a hat design: the custom design hat of its kind, a clothes
 // design: PlayerMakeDesignClothes; other designs, slot >= 10 or no player: the empty item; name is ours)
 SvFgName PlayerMakeDesignItem(u32 slot); // 0x005C855C
-// sets UnknownAAEAD4::FLAG1_UNKNOWN_3 (ModuleDowntown, ModulePrologue; meaning unknown)
+// sets UnknownAAEAD4::FLAG_UNKNOWN_11 (ModuleDowntown, ModulePrologue; meaning unknown)
 void Func5C8544(); // 0x005C8544
 // the player is in EXIT_CONNECTION_WALK or ENTER_CONNECTION_WALK (ModuleIndoor/PoliceBox/Shop; name is ours)
 bool PlayerIsConnectionWalk(netgame::PlayerNo player); // 0x005C8640
@@ -514,7 +478,7 @@ bool PlayerStartBarberRestoreOutfit(const SvFgName* hat, const SvFgName* accesso
 // name is ours)
 bool PlayerRequestGotItemAnnouncement(const SvFgName* item); // 0x005C86E0
 // an announcement with the item for PlayerStageWork::announcement (false: one waits already,
-// UnknownAAEAD4::FLAG0_STAGE_ANNOUNCEMENT; AcPlayer starts it when the player is free; name is ours)
+// UnknownAAEAD4::FLAG_STAGE_ANNOUNCEMENT; AcPlayer starts it when the player is free; name is ours)
 bool PlayerRequestItemAnnouncement(u8 file, u8 message, u16 anim, const SvFgName* item); // 0x005C86F4
 // the position and the rotation of the player (PlayerGetActor with isAny; false: no actor; name is ours)
 bool PlayerGetPositionAndAngle(ssys::ma::Vec3* position, math::Angle16* angle, u8 player, bool isAny); // 0x005C87AC
@@ -573,9 +537,9 @@ bool PlayerRequestGoldenNetAnnouncement(); // 0x005C926C
 bool PlayerRequestBadgeAnnouncement(u8 message); // 0x005C9284
 bool PlayerRequestGoldenShovelAnnouncement(); // 0x005C929C
 // the first time in a room of the own house (SvPlayerUnk8F77::unk_0x8_7) the own player is shocked
-// (UnknownAAEAD4::FLAG0_SHOCKED; BsCockroachMgr when cockroaches appear; false: not in the own house; name is ours)
+// (UnknownAAEAD4::FLAG_SHOCKED; BsCockroachMgr when cockroaches appear; false: not in the own house; name is ours)
 bool PlayerRequestCockroachShock(); // 0x005C92B4
-// sets UnknownAAEAD4::FLAG0_UNKNOWN_6 (false: it was set; BsNpcMgr after Isabelle is placed at the station; meaning
+// sets UnknownAAEAD4::FLAG_UNKNOWN_6 (false: it was set; BsNpcMgr after Isabelle is placed at the station; meaning
 // unknown)
 bool Func5C933C(); // 0x005C933C
 bool PlayerRequestHomeLoanPaidAnnouncement(); // 0x005C9364
@@ -595,16 +559,16 @@ enum PlayerBusyKind
     PLAYER_BUSY_BOAT = 4,   // TELOP_GET_OFF_BOAT (only with isGetOffBoat, else a talk)
     PLAYER_BUSY_NUM = 5,
 };
-// the PlayerBusyKind of the own player (0 in the stages of KIND_SCREEN and with UnknownAAEAD4::FLAG1_NOT_BUSY; a demo
+// the PlayerBusyKind of the own player (0 in the stages of KIND_SCREEN and with UnknownAAEAD4::FLAG_NOT_BUSY; a demo
 // actor may give its own kind with its slot 0x44; name is ours)
 s32 PlayerGetBusyKind(bool isGetOffBoat); // 0x005C96F0
 // the own player turns to position (a landed ObjectHoneycomb) and is shocked (ObjectHoneycomb; name is ours)
 bool PlayerStartShockedAtHoneycomb(const ssys::ma::Vec3* position); // 0x005C61E4
 // the own player puts on top and bottom (not while swimming; the third value is unused; ItemDragWindow; name is ours)
 bool PlayerStartChangeTopAndBottom(const SvFgName* top, const SvFgName* bottom, u32 unused); // 0x005C74F0
-// sets UnknownAAEAD4::FLAG1_UNKNOWN_1 (AcPlayer::EndInitialize; meaning unknown)
+// sets UnknownAAEAD4::FLAG_UNKNOWN_9 (AcPlayer::EndInitialize; meaning unknown)
 void Func5C7568(); // 0x005C7568
-// whether UnknownAAEAD4::FLAG0_UNKNOWN_3 is set (NpcLockPlayerPermitBit; meaning unknown)
+// whether UnknownAAEAD4::FLAG_UNKNOWN_3 is set (NpcLockPlayerPermitBit; meaning unknown)
 bool Func5C7704(); // 0x005C7704
 // the own player sleeps, fishes, sits in the boat or is in a dive, a jellyfish sting, a hole, BOAT_GET_UP or
 // SIGNBOARD_WAIT: BsMenuReaction shows the icons with the other frame of its group animation (name is ours)
@@ -709,7 +673,7 @@ f32 PlayerGetHeightRatio(); // 0x005C45E8
 f32 PlayerGetCameraHeightRatio(); // 0x005C8A98
 // the player actor of a player number is set (AcPlayer at its creation, NULL at the end; name is ours)
 void PlayerSetActor(netgame::PlayerNo player, AcPlayer* actor); // 0x005C214C
-// bit 4 of g_PlayerWork.flags.flags0 (Resetti) / bit 5 of g_PlayerWork.unkFlags
+// UnknownAAEAD4::FLAG_UNKNOWN_4 (Resetti) / bit 5 of g_PlayerWork.unkFlags
 bool Func5C2834(); // 0x005C2834
 // (a balloon present has landed) the own player still in SLINGSHOT_SHOOT_END (not swimming) goes idle
 // (AcPlayer::StartIdleOrRetrieveTool with GetInterruptIdleFrame; false: not in that action; name is ours)
@@ -736,7 +700,7 @@ class AudioObjPlayer* PlayerGetAudioObj(netgame::PlayerNo player); // 0x005C119C
 // or a tool in the hand on an outdoor stage, it is put away first; false: no player or not started; name is ours)
 bool PlayerRequestBedLiedown(const ssys::ma::Vec3* position, math::Angle16 angle, bool isRightSide,
                              bool isForced); // 0x005C11B8
-// bit 6 of flags0 and bit 5 of flags1 of g_PlayerWork.flags are cleared (meaning unknown)
+// FLAG_UNKNOWN_6 and FLAG_UNKNOWN_13 of g_PlayerWork.flags are cleared (meaning unknown)
 void Func5C1344(); // 0x005C1344
 // the tool in the hand of the own player (the empty item without the player; name is ours)
 SvFgName PlayerGetHeldTool(); // 0x005C1368
@@ -811,7 +775,7 @@ bool PlayerStartApproachDoorEx(const ssys::ma::Vec3* position, const math::Angle
                                u8 walkKind, u8 player); // 0x005C1BEC
 // (only without demo::REVOKED_PLAYER_CONTROL unless unknown5) the own player waits for an NPC and turns to angle
 // (AcPlayer::StartWaitNpc; not while swimming; unknown3 is !isUnknown; name is ours)
-bool PlayerStartWaitNpc(const math::Angle16* angle, bool isUnknown, u8 turnDivisor, u8 unknown4,
+bool PlayerStartWaitNpc(const math::Angle16& angle, bool isUnknown, u8 turnDivisor, u8 unknown4,
                         u8 unknown5); // 0x005C1C68
 // the own player stands to attention (PlayerAction::ATCH_POSE; not while swimming; the look-away game of a talk)
 // (name is ours)
@@ -824,7 +788,7 @@ bool Func5C1E18(); // 0x005C1E18
 // the action of the player is one of the bed (FTR_BED_LIEDOWN to FTR_BED_STANDUP, not FTR_BED_FAIL)
 // (ModuleAutoCamp; name is ours)
 bool PlayerIsInBed(u8 player); // 0x005C1E5C
-// sets UnknownAAEAD4::FLAG0_UNKNOWN_4 (only Resetti; name after the address)
+// sets UnknownAAEAD4::FLAG_UNKNOWN_4 (only Resetti; name after the address)
 void Func5C1EB0(); // 0x005C1EB0
 // the own player serves a coffee (PlayerAction::COFFEE_SERVE_1; ModuleCafe; name is ours)
 bool PlayerStartCoffeeServe(); // 0x005C1EC8

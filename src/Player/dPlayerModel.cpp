@@ -94,7 +94,7 @@ template s32 ExchangeBank<14156u, BankVramConfig<300u, 2u, 2000u, 2u, false>,
 
 inline Bank<11059u, 1u, false, BankVramConfig<0u, 0u, 0u, 0u, false> >* PlayerModel::GetBodyBank()
 {
-    return BsPlayerMgr::GetBankTables()->m_Body.GetBank(&m_BodyHandle);
+    return BsPlayerMgr::GetBankTables()->m_Body.GetBank(&m_Handles.body);
 }
 
 inline PlayerFaceBank* PlayerModel::GetFaceBank(BankHandle* handle)
@@ -104,37 +104,37 @@ inline PlayerFaceBank* PlayerModel::GetFaceBank(BankHandle* handle)
 
 inline PlayerHeadBank* PlayerModel::GetHeadBank()
 {
-    return BsPlayerMgr::GetBankTables()->m_Head.GetBank(&m_HeadHandle);
+    return BsPlayerMgr::GetBankTables()->m_Head.GetBank(&m_Handles.head);
 }
 
 inline PlayerTopsBank* PlayerModel::GetTopsBank()
 {
-    return BsPlayerMgr::GetBankTables()->m_Tops.GetBank(&m_TopsHandle);
+    return BsPlayerMgr::GetBankTables()->m_Tops.GetBank(&m_Handles.tops);
 }
 
 inline PlayerBottomsBank* PlayerModel::GetBottomsBank()
 {
-    return BsPlayerMgr::GetBankTables()->m_Bottoms.GetBank(&m_BottomsHandle);
+    return BsPlayerMgr::GetBankTables()->m_Bottoms.GetBank(&m_Handles.bottoms);
 }
 
 inline PlayerLegsBank* PlayerModel::GetLegsBank()
 {
-    return BsPlayerMgr::GetBankTables()->m_Legs.GetBank(&m_LegsHandle);
+    return BsPlayerMgr::GetBankTables()->m_Legs.GetBank(&m_Handles.legs);
 }
 
 inline PlayerShoesBank* PlayerModel::GetShoesBank()
 {
-    return BsPlayerMgr::GetBankTables()->m_Shoes.GetBank(&m_ShoesHandle);
+    return BsPlayerMgr::GetBankTables()->m_Shoes.GetBank(&m_Handles.shoes);
 }
 
 inline PlayerAcceBank* PlayerModel::GetAcceBank()
 {
-    return BsPlayerMgr::GetBankTables()->m_Acce.GetBank(&m_AcceHandle);
+    return BsPlayerMgr::GetBankTables()->m_Acce.GetBank(&m_Handles.acce);
 }
 
 inline PlayerCapBank* PlayerModel::GetCapBank()
 {
-    return BsPlayerMgr::GetBankTables()->m_Cap.GetBank(&m_CapHandle);
+    return BsPlayerMgr::GetBankTables()->m_Cap.GetBank(&m_Handles.cap);
 }
 
 // 0x0070F050 (name is ours)
@@ -303,11 +303,11 @@ bool PlayerModel::LoadAppearance(const SvPlayerAppearance* appearance, bool isMa
         SetToolScale(isToolShown ? 1.0f : 0.0f);
     }
     bool isReady = true;
-    PlayerFaceBank* face = GetFaceBank(&m_FaceHandleA);
+    PlayerFaceBank* face = GetFaceBank(&m_Handles.faceA);
     if (face != NULL) {
         isReady = face->Load(appearance, isMale, false);
     }
-    face = GetFaceBank(&m_FaceHandleB);
+    face = GetFaceBank(&m_Handles.faceB);
     if (face != NULL) {
         isReady &= face->Load(appearance, isMale, true);
     }
@@ -352,31 +352,31 @@ bool PlayerModel::Setup(const SvPlayerAppearance* appearance, bool isMale, bool 
     m_Outfit = appearance->playerOutfit;
     m_HeadKeyword.Set(GetValidHairStyle(appearance), GetValidHairColor(appearance), GetValidEyeColor(appearance), *m_Outfit.GetHat(),
                       isFaceB);
-    tables->m_Body.Alloc(&m_BodyHandle);
-    tables->m_EyeTextureAnim.Alloc(&m_EyeHandleA);
-    tables->m_EyeTextureAnim.Alloc(&m_EyeHandleB);
-    tables->m_MouthTextureAnim.Alloc(&m_MouthHandleA);
-    tables->m_MouthTextureAnim.Alloc(&m_MouthHandleB);
+    tables->m_Body.Alloc(&m_Handles.body);
+    tables->m_EyeTextureAnim.Alloc(&m_Handles.eyeA);
+    tables->m_EyeTextureAnim.Alloc(&m_Handles.eyeB);
+    tables->m_MouthTextureAnim.Alloc(&m_Handles.mouthA);
+    tables->m_MouthTextureAnim.Alloc(&m_Handles.mouthB);
     if (isBothFaces) {
-        tables->m_Face.Alloc(&m_FaceHandleB);
-        tables->m_Face.Alloc(&m_FaceHandleA);
+        tables->m_Face.Alloc(&m_Handles.faceB);
+        tables->m_Face.Alloc(&m_Handles.faceA);
     } else if (isFaceB) {
-        tables->m_Face.Alloc(&m_FaceHandleB);
+        tables->m_Face.Alloc(&m_Handles.faceB);
     } else {
-        tables->m_Face.Alloc(&m_FaceHandleA);
+        tables->m_Face.Alloc(&m_Handles.faceA);
     }
-    tables->m_Head.Alloc(&m_HeadHandle);
-    tables->m_Bottoms.Alloc(&m_BottomsHandle);
-    tables->m_Tops.Alloc(&m_TopsHandle);
-    tables->m_Legs.Alloc(&m_LegsHandle);
-    tables->m_Shoes.Alloc(&m_ShoesHandle);
-    tables->m_Acce.Alloc(&m_AcceHandle);
-    tables->m_Cap.Alloc(&m_CapHandle);
-    tables->m_Tool.Alloc(&m_ToolHandle);
+    tables->m_Head.Alloc(&m_Handles.head);
+    tables->m_Bottoms.Alloc(&m_Handles.bottoms);
+    tables->m_Tops.Alloc(&m_Handles.tops);
+    tables->m_Legs.Alloc(&m_Handles.legs);
+    tables->m_Shoes.Alloc(&m_Handles.shoes);
+    tables->m_Acce.Alloc(&m_Handles.acce);
+    tables->m_Cap.Alloc(&m_Handles.cap);
+    tables->m_Tool.Alloc(&m_Handles.tool);
     Build();
-    GetHeadBank()->SetBanks(GetFaceBank(&m_FaceHandleA), GetFaceBank(&m_FaceHandleB), appearance,
-                            GetEyeBank(&m_EyeHandleA), GetEyeBank(&m_EyeHandleB), GetMouthBank(&m_MouthHandleA),
-                            GetMouthBank(&m_MouthHandleB));
+    GetHeadBank()->SetBanks(GetFaceBank(&m_Handles.faceA), GetFaceBank(&m_Handles.faceB), appearance,
+                            GetEyeBank(&m_Handles.eyeA), GetEyeBank(&m_Handles.eyeB), GetMouthBank(&m_Handles.mouthA),
+                            GetMouthBank(&m_Handles.mouthB));
     GetTopsBank()->m_pAppearance = appearance;
     GetBottomsBank()->m_IsMale = isMale;
     GetLegsBank()->m_pAppearance = appearance;
@@ -870,34 +870,34 @@ bool PlayerModel::Draw(bool isDrawTool, bool isSkipExchange)
 bool PlayerModel::Unload()
 {
     BsPlayerMgr::BankTables* tables = BsPlayerMgr::GetBankTables();
-    bool isFreed = tables->m_Tool.Free(&m_ToolHandle);
-    isFreed &= tables->m_Cap.Free(&m_CapHandle);
-    isFreed &= tables->m_Acce.Free(&m_AcceHandle);
-    isFreed &= tables->m_Shoes.Free(&m_ShoesHandle);
-    isFreed &= tables->m_Legs.Free(&m_LegsHandle);
-    isFreed &= tables->m_Tops.Free(&m_TopsHandle);
-    isFreed &= tables->m_Bottoms.Free(&m_BottomsHandle);
-    isFreed &= tables->m_Head.Free(&m_HeadHandle);
-    PlayerFaceBank* face = GetFaceBank(&m_FaceHandleA);
+    bool isFreed = tables->m_Tool.Free(&m_Handles.tool);
+    isFreed &= tables->m_Cap.Free(&m_Handles.cap);
+    isFreed &= tables->m_Acce.Free(&m_Handles.acce);
+    isFreed &= tables->m_Shoes.Free(&m_Handles.shoes);
+    isFreed &= tables->m_Legs.Free(&m_Handles.legs);
+    isFreed &= tables->m_Tops.Free(&m_Handles.tops);
+    isFreed &= tables->m_Bottoms.Free(&m_Handles.bottoms);
+    isFreed &= tables->m_Head.Free(&m_Handles.head);
+    PlayerFaceBank* face = GetFaceBank(&m_Handles.faceA);
     if (face != NULL) {
         face->Unload();
     }
-    face = GetFaceBank(&m_FaceHandleB);
+    face = GetFaceBank(&m_Handles.faceB);
     if (face != NULL) {
         face->Unload();
     }
-    if (GetFaceBank(&m_FaceHandleA) != NULL) {
-        isFreed &= tables->m_Face.Free(&m_FaceHandleA);
+    if (GetFaceBank(&m_Handles.faceA) != NULL) {
+        isFreed &= tables->m_Face.Free(&m_Handles.faceA);
     }
-    if (GetFaceBank(&m_FaceHandleB) != NULL) {
-        isFreed &= tables->m_Face.Free(&m_FaceHandleB);
+    if (GetFaceBank(&m_Handles.faceB) != NULL) {
+        isFreed &= tables->m_Face.Free(&m_Handles.faceB);
     }
-    isFreed &= tables->m_MouthTextureAnim.Free(&m_MouthHandleB);
-    isFreed &= tables->m_MouthTextureAnim.Free(&m_MouthHandleA);
-    isFreed &= tables->m_EyeTextureAnim.Free(&m_EyeHandleB);
-    isFreed &= tables->m_EyeTextureAnim.Free(&m_EyeHandleA);
+    isFreed &= tables->m_MouthTextureAnim.Free(&m_Handles.mouthB);
+    isFreed &= tables->m_MouthTextureAnim.Free(&m_Handles.mouthA);
+    isFreed &= tables->m_EyeTextureAnim.Free(&m_Handles.eyeB);
+    isFreed &= tables->m_EyeTextureAnim.Free(&m_Handles.eyeA);
     FinalizeModel();
-    const bool result = tables->m_Body.Free(&m_BodyHandle) & isFreed;
+    const bool result = tables->m_Body.Free(&m_Handles.body) & isFreed;
     if (result) {
         m_Flags &= ~FLAG_SETUP;
         m_Flags &= ~FLAG_LOADED;
@@ -974,13 +974,6 @@ PlayerModel::PlayerModel()
     // (cleared a second time)
     m_Flags = 0;
     m_pBaseTransform = NULL;
-}
-
-// 0x001D3A24 slot 0x1C
-// 0x001D3A14 (deleting dtor)
-PlayerModel::~PlayerModel()
-{
-    // (only the members are destroyed)
 }
 
 // 0x001AC87C slot 0x0C

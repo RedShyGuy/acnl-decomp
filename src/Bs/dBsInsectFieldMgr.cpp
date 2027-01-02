@@ -1194,14 +1194,14 @@ bool BsInsectFieldMgr::CanAppear(u8 id, u32 mode, const nn::fnd::DateTimeParamet
     return false;
 }
 
-// 0x002ACE14
-u32 BsInsectFieldMgr::CanTigerBeetleAppear(const nn::fnd::DateTimeParameters* date, u32)
+// 0x002ACE18
+u32 BsInsectFieldMgr::CanTigerBeetleAppear(const nn::fnd::DateTimeParameters* date)
 {
     return CanAppear(item::INSECT_ID_TIGER_BEETLE, APPEAR_MODE_ANY, date);
 }
 
-// 0x002ACE28
-u32 BsInsectFieldMgr::CanOrchidMantisAppear(const nn::fnd::DateTimeParameters* date, u32)
+// 0x002ACE2C
+u32 BsInsectFieldMgr::CanOrchidMantisAppear(const nn::fnd::DateTimeParameters* date)
 {
     return CanAppear(item::INSECT_ID_ORCHID_MANTIS, APPEAR_MODE_DRY, date) && Func114C98();
 }

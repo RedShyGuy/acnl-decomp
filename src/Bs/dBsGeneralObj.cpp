@@ -26,7 +26,7 @@ inline nw::gfx::res::ResMaterialData* GetMaterial(const g3d::SkeletalModel& mode
 {
     nw::gfx::Model* gfxModel = model.GetModel();
     const nw::gfx::res::ResModelData* res = gfxModel != NULL ? gfxModel->GetResModel().ptr() : NULL;
-    return static_cast<nw::gfx::res::ResMaterialData*>(res->materials.GetData(index));
+    return static_cast<nw::gfx::res::ResMaterialData*>(res->materials.dic.GetData(index));
 }
 
 } // namespace
@@ -173,7 +173,7 @@ void BsGeneralObj::PlayAnim(const char* name, u32 playMode, f32 speed, f32 start
     void* anim = NULL;
     g3d::ResourceLoader* resource = &m_Resource;
     if (resource != NULL) {
-        anim = resource->GetGraphicsFile().ptr()->skeletalAnims.GetData(name);
+        anim = resource->GetGraphicsFile().ptr()->skeletalAnims.dic.GetData(name);
     }
     PlayAnim(anim, playMode, speed, startFrame, endFrame);
 }

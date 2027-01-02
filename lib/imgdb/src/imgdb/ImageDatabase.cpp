@@ -443,13 +443,12 @@ Result imgdb::ImageDatabase::CreateRecordLink(ImageDbRecordLink& link, StorageTy
                                               const DateTimeSeconds& dateTime, ImageKind kind,
                                               const ImageDbRecordParam& param, s64 size)
 {
-    PictureDatabase& database = m_Databases[storage];
-    int recordIndex = database.CreateNewRecord(storage, kind);
+    int recordIndex = m_Databases[storage].CreateNewRecord(storage, kind);
     if (recordIndex < 0)
     {
-        return database.GetEmptyRecordNum() > 0 ? RESULT_NO_FILE_INDEX : RESULT_DATABASE_FULL;
+        return m_Databases[storage].GetEmptyRecordNum() > 0 ? RESULT_NO_FILE_INDEX : RESULT_DATABASE_FULL;
     }
-    PictureDbRecord* record = database.GetRecord(recordIndex);
+    PictureDbRecord* record = m_Databases[storage].GetRecord(recordIndex);
     record->GetImageInfo()->m_DateTime[1] = dateTime;
     record->GetImageInfo()->m_FileSize = size;
     StorePictureDbRecordFromParam(*record, param, kind);
@@ -745,12 +744,11 @@ ImageDbRecord* imgdb::ImageDatabase::FindRecord(const ImageDbRecordLink& link) c
 // 0x0075511C | nintendogs:bytes [tier B]
 int imgdb::ImageDatabase::GetEmptyImageNum(StorageType storage) const
 {
-    const PictureDatabase& database = m_Databases[storage];
-    if (!database.IsInitialized())
+    if (!m_Databases[storage].IsInitialized())
     {
         return 0;
     }
-    return database.GetEmptyRecordNum();
+    return m_Databases[storage].GetEmptyRecordNum();
 }
 
 // 0x00755148 | nintendogs:bytes [tier B]

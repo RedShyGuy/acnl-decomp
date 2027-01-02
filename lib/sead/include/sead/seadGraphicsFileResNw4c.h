@@ -17,10 +17,7 @@ public:
     // whether the class is the one of typeInfo or derives from it
     virtual bool isKindOf(const RuntimeTypeInfo::Interface* typeInfo) const // 0x0074CE88 (name is ours)
     {
-        if (typeInfo == getTypeInfoStatic()) {
-            return true;
-        }
-        return DirectResource::isKindOf(typeInfo);
+        return typeInfo == getTypeInfoStatic() ? true : DirectResource::isKindOf(typeInfo);
     }
     virtual const RuntimeTypeInfo::Interface* getTypeInfo() const // 0x0074CE34 (name is ours)
     {

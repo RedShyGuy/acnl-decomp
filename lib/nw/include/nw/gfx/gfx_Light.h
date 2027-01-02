@@ -2,12 +2,11 @@
 
 #include "decomp.h"
 #include "nn/math/math_Transform.h"
+#include "nw/gfx/gfx_AnimGroup.h"
 #include "nw/gfx/gfx_TransformNode.h"
 
 namespace nw {
 namespace gfx {
-class AnimGroup;
-
 // RTTI N2nw3gfx5LightE @ 0x008D07D8
 // vtable 0x009029E0 (vptr 0x009029E8), offset_to_top 0, 13 entries
 // The base of the lights: a transform node whose resource animations can change, with a copy of the
@@ -29,7 +28,11 @@ public:
         : TransformNode(pAllocator, resNode, description), m_pOriginalValue(NULL), m_pAnimGroup(NULL)
     {
     }
-    virtual ~Light();
+    // 0x004AAA2C (deleting dtor)
+    virtual ~Light() // 0x004AAA38 slot 0x00 | nintendogs:bytes
+    {
+        SafeDestroy(m_pAnimGroup);
+    }
 
     virtual const TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x0073C820 slot 0x08 | nintendogs:bytes
     virtual void Accept(ISceneVisitor* pVisitor); // 0x004AA9D8 slot 0x10 | nintendogs:bytes

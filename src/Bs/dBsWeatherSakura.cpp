@@ -165,10 +165,10 @@ inline void MovePetal(BsWeatherSakura::Petal* petal)
     petal->m_Rotation[1] += petal->m_RotationSpeed[1];
     petal->m_Rotation[2] += petal->m_RotationSpeed[2];
     petal->m_SwingAngle += petal->m_SwingSpeed;
-    f32 windX = nn::math::SinIdx(petal->m_SwingAngle) * WIND_STRENGTH;
+    f32 windX = math::SinIdx(petal->m_SwingAngle) * WIND_STRENGTH;
     f32 windY = WIND_DRIFT_Y;
-    windY += nn::math::CosIdx(static_cast<u16>(petal->m_SwingAngle * 2)) * WIND_STRENGTH;
-    f32 windZ = nn::math::CosIdx(static_cast<u16>(petal->m_SwingAngle * 3)) * WIND_STRENGTH;
+    windY += math::CosIdx(static_cast<u16>(petal->m_SwingAngle * 2)) * WIND_STRENGTH;
+    f32 windZ = math::CosIdx(static_cast<u16>(petal->m_SwingAngle * 3)) * WIND_STRENGTH;
     petal->m_Velocity.x += windX + WIND_DRIFT_X;
     petal->m_Velocity.y += windY;
     petal->m_Velocity.z += windZ;
@@ -241,7 +241,7 @@ bool BsWeatherSakura::EndInitialize()
     // the texture of the resource
     m_ResourceLoader.Read(TEXTURE_AREA_SIZE_SAKURA, VERTEX_AREA_SIZE_SAKURA, INDEX_AREA_SIZE_SAKURA);
     m_ResourceLoader.InitializeCgfx(&m_Allocator, NULL, false);
-    const void* texture = m_ResourceLoader.GetGraphicsFile().ptr()->textures.GetData(0);
+    const void* texture = m_ResourceLoader.GetGraphicsFile().ptr()->textures.dic.GetData(0);
     const nw::gfx::res::ResImageTextureData* imageTexture =
         nw::gfx::res::DynamicCastData<nw::gfx::res::ResImageTextureData>(texture, nw::gfx::res::ResTexture::TYPE_IMAGE);
     if (texture == NULL) {
@@ -359,7 +359,8 @@ BsWeatherSakura* BsWeatherSakura::GetInstance()
 // 0x00296768 (name is ours)
 void BsWeatherSakura::DrawFunc(nw::gfx::MeshRenderer* renderer, void* userData)
 {
-    static_cast<BsWeatherSakura*>(userData)->DrawPetals(renderer);
+    BsWeatherSakura* weather = static_cast<BsWeatherSakura*>(userData);
+    weather->DrawPetals(renderer);
 }
 
 // 0x00296778 (name is ours)
@@ -381,12 +382,11 @@ void BsWeatherSakura::DrawPetals(nw::gfx::MeshRenderer* /*renderer*/)
         command += 4;
         Petal* petal = m_Petals;
         for (s32 i = 0; i < m_PetalCount; i++, petal++) {
-            const math::Angle16 zero = {0};
             nn::math::MTX34 mtx;
-            MakeWorldCurveMatrix(&mtx, &petal->m_Position, zero);
-            ssys::ma::RotateX(&mtx, math::Angle16::Make(static_cast<u16>(petal->m_Rotation[0])));
-            ssys::ma::RotateY(&mtx, math::Angle16::Make(static_cast<u16>(petal->m_Rotation[1])));
-            ssys::ma::RotateZ(&mtx, math::Angle16::Make(static_cast<u16>(petal->m_Rotation[2])));
+            MakeWorldCurveMatrix(&mtx, &petal->m_Position, 0);
+            ssys::ma::RotateX(&mtx, math::Angle16(static_cast<u16>(petal->m_Rotation[0])));
+            ssys::ma::RotateY(&mtx, math::Angle16(static_cast<u16>(petal->m_Rotation[1])));
+            ssys::ma::RotateZ(&mtx, math::Angle16(static_cast<u16>(petal->m_Rotation[2])));
             sead::Matrix34CalcCtr<f32>::scaleBases(mtx, PETAL_SCALE, PETAL_SCALE, PETAL_SCALE);
             *command++ = m_World.m_Start | 0x80000000;
             *command++ = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);

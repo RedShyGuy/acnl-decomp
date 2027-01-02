@@ -22,10 +22,11 @@ FgDataLoader::FgDataLoader()
 // 0x00201028 (name is ours)
 bool FgDataLoader::Load(const char* path, sead::Heap* heap, u32)
 {
-    if (path == NULL || heap == NULL) {
-        return true;
+    bool result = true;
+    if (path != NULL && heap != NULL) {
+        result = m_File.Read(sead::SafeStringBase<char>(path), heap, 0);
     }
-    return m_File.Read(sead::SafeStringBase<char>(path), heap, 0);
+    return result;
 }
 
 // 0x0020106C (name is ours)

@@ -296,7 +296,8 @@ void BsTelop::SetupText(bool isSilent)
 void BsTelop::State_Wait()
 {
     if (s_TelopState.next != TELOP_NONE && !IsBlocked(s_TelopState.next)) {
-        m_Render.SetTextBoxes(m_pTextBox, NULL);
+        script::RenderGarden& render = m_Render;
+        render.SetTextBoxes(m_pTextBox, NULL);
         SetupText(false);
         Change(&BsTelop::State_In);
     }

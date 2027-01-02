@@ -1022,8 +1022,7 @@ void AcFtrAudio::PlayMusic(u32 song, u64 time, s32 nextSong)
         mgr->m_Unknown860 = static_cast<u32>(nextSong) < count;
         static_cast<AudioObjFurnitureBase&>(mgr->m_MusicAudio).SetKind(GetFtrSoundKind());
     }
-    audio::bgm::GetRequestMgr()->RequestStage(audio::bgm::KIND_MUSIC_OBJ, song, 0,
-                                              audio::bgm::RequestMgr::StageTimes(-1, 0));
+    audio::bgm::GetRequestMgr()->RequestStage(audio::bgm::KIND_MUSIC_OBJ, song, 0);
     m_IsMusicPlaying = true;
 }
 

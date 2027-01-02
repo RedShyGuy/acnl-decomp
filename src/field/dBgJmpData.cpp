@@ -40,19 +40,21 @@ bool BgJmpData::ReadOutdoor()
 // 0x001C24D8 (name is ours)
 bool BgJmpData::ReadIndoor(sead::Heap* heap)
 {
-    if (heap == NULL) {
-        return true;
+    bool result = true;
+    if (heap != NULL) {
+        result = m_Indoor.Read(sead::SafeStringBase<char>("Bg/Data/idr_jmp.bin"), heap, 4);
     }
-    return m_Indoor.Read(sead::SafeStringBase<char>("Bg/Data/idr_jmp.bin"), heap, 4);
+    return result;
 }
 
 // 0x001C2530 (name is ours)
 bool BgJmpData::LoadIndoorBuffered(sead::Heap* heap)
 {
-    if (heap == NULL) {
-        return true;
+    bool result = true;
+    if (heap != NULL) {
+        result = m_Indoor.LoadBuffered(sead::SafeStringBase<char>("Bg/Data/idr_jmp.bin"), heap, 4);
     }
-    return m_Indoor.LoadBuffered(sead::SafeStringBase<char>("Bg/Data/idr_jmp.bin"), heap, 4);
+    return result;
 }
 
 // (falls into LoadSplit::Reset)

@@ -79,12 +79,12 @@ void BsMenuSignList::Trans_Idle()
 void BsMenuSignList::SetPensVisible(s32 num)
 {
     for (s32 i = 0; i < NAME_NUM; i++) {
-        if (i < num) {
-            g_FormatBuffer.format("%s_%02d", "P_pen", i);
-            SetFlagVisible(m_Layout.FindPane(g_FormatBuffer.getCString()), true);
-        } else {
+        if (i >= num) {
             g_FormatBuffer.format("%s_%02d", "P_pen", i);
             SetFlagVisible(m_Layout.FindPane(g_FormatBuffer.getCString()), false);
+        } else {
+            g_FormatBuffer.format("%s_%02d", "P_pen", i);
+            SetFlagVisible(m_Layout.FindPane(g_FormatBuffer.getCString()), true);
         }
     }
 }

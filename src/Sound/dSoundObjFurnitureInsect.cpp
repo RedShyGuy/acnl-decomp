@@ -24,8 +24,8 @@ void SoundObjFurnitureInsect::Update(const nn::math::VEC3* world, const nn::math
             }
             nw::snd::SequenceSoundHandle sequence(handle);
             s16 value = 0;
-            if (sequence.m_pSound != NULL) {
-                sequence.m_pSound->ReadVariable(VARIABLE_SINGING, &value);
+            if (sequence.IsAttached()) {
+                sequence.ReadVariable(VARIABLE_SINGING, &value);
             }
             m_IsSinging = value > 0;
             return;

@@ -470,7 +470,7 @@ bool fgobj::Proc::LoadItemResources()
             ReplaceRegionTexture("fg_soldout", s_SoldOutTextureNames[0], s_SoldOutTextureNames);
             for (u32 i = 0; i < FOG_MODEL_NUM; i++) {
                 g3d::EnableFog(static_cast<const nw::gfx::res::ResModelData*>(
-                    m_ItemLoader.m_GraphicsFile.ptr()->models.GetData(s_FogModelNames[i])));
+                    m_ItemLoader.m_GraphicsFile.ptr()->models.dic.GetData(s_FogModelNames[i])));
             }
         } else if (!s_IsOutdoor) {
             m_LoadState = LOAD_STATE_ITEM_SETUP;
@@ -502,9 +502,9 @@ void fgobj::Proc::ReplaceRegionTexture(const char* modelName, const char* textur
 {
     const nw::gfx::res::ResModelData* model =
         static_cast<const nw::gfx::res::ResModelData*>(nw::gfx::GetModel(reinterpret_cast<const void* const*>(&m_ItemLoader.m_GraphicsFile), modelName));
-    nw::gfx::res::ResMaterial material(model->materials.GetData(0));
+    nw::gfx::res::ResMaterial material(model->materials.dic.GetData(0));
     const char* name = names[GetGardenPlus()->data.townData.region & 0xF];
-    void* texture = m_ItemLoader.m_GraphicsFile.ptr()->textures.GetData(name);
+    void* texture = m_ItemLoader.m_GraphicsFile.ptr()->textures.dic.GetData(name);
     if (texture == NULL) {
         return;
     }
@@ -669,7 +669,7 @@ void fgobj::Proc::CreateQueuedFieldObjects()
 // 0x0059D99C (name is ours)
 void fgobj::Proc::SetTreeTextureAddress(u32 index, const char* name)
 {
-    const void* data = m_FgLoader.m_GraphicsFile.ptr()->textures.GetData(name);
+    const void* data = m_FgLoader.m_GraphicsFile.ptr()->textures.dic.GetData(name);
     const nw::gfx::res::ResImageTextureData* texture =
         nw::gfx::res::DynamicCastData<nw::gfx::res::ResImageTextureData>(data, nw::gfx::res::ResTexture::TYPE_IMAGE);
     const nw::gfx::res::ResImageData* image = texture->image.To<nw::gfx::res::ResImageData>();
@@ -980,7 +980,7 @@ void InitializeMyDesignTextures(MyDesignTextures* textures)
         return;
     }
     for (u32 i = 0; i < MyDesignTextures::PLAYER_NUM * MyDesignTextures::DESIGN_NUM; i++) {
-        const void* data = textures->m_Loaders[i].m_GraphicsFile.ptr()->textures.GetData(0);
+        const void* data = textures->m_Loaders[i].m_GraphicsFile.ptr()->textures.dic.GetData(0);
         const nw::gfx::res::ResImageTextureData* texture =
             nw::gfx::res::DynamicCastData<nw::gfx::res::ResImageTextureData>(data, nw::gfx::res::ResTexture::TYPE_IMAGE);
         const nw::gfx::res::ResImageData* image = texture->image.To<nw::gfx::res::ResImageData>();
@@ -994,7 +994,8 @@ const void* GetMyDesignTexture(u32 player, u32 design)
     if (s_pMyDesignTextures == NULL) {
         return NULL;
     }
-    return s_pMyDesignTextures->m_Loaders[player * MyDesignTextures::DESIGN_NUM + design].m_GraphicsFile.ptr()->textures.GetData(0);
+    return s_pMyDesignTextures->m_Loaders[player * MyDesignTextures::DESIGN_NUM +
+                                          design].m_GraphicsFile.ptr()->textures.dic.GetData(0);
 }
 
 // 0x0059E5A0 (name is ours)

@@ -62,8 +62,8 @@ fgobj::ObjectStump* fgobj::ObjectStump::Create(const SvFgName& item, const s32* 
     stump->Setup(item, *x, *z, false);
     stump->m_Delay = STUMP_DELAY;
     stump->m_FlightFrame = STUMP_FLIGHT_FRAMES;
-    stump->m_Velocity.x = nn::math::SinIdx(angle->value);
-    stump->m_Velocity.z = nn::math::CosIdx(angle->value);
+    stump->m_Velocity.x = math::SinIdx(angle->value);
+    stump->m_Velocity.z = math::CosIdx(angle->value);
     stump->m_Velocity.y = STUMP_START_SPEED_Y;
     stump->m_Gravity = STUMP_GRAVITY;
     stump->m_Alpha = 255;

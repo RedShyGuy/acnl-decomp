@@ -82,7 +82,8 @@ void ChangeStockItem::SetItem(s32 index, const SvFgName* item)
 // 0x00297A40 slot 0x3C
 nw::lyt::Pane* ChangeStockItem::GetParentPane(s32 index)
 {
-    return GetIcon(GetSlot(index)).GetParentPane();
+    const s32 slot = GetSlot(index);
+    return GetIcon(slot).GetParentPane();
 }
 
 // 0x002979EC slot 0x40

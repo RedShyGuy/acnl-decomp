@@ -6,7 +6,6 @@ namespace netgame {
 // 0x00624948 (name is ours)
 void netgame::ConfirmMachine::Update(PlayerNo player, bool isOpen)
 {
-    NetGameMgr* mgr = NetGameMgr::s_pInstance;
     for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
         PlayerNo no = static_cast<PlayerNo>(i);
         if (no == player) {
@@ -15,7 +14,7 @@ void netgame::ConfirmMachine::Update(PlayerNo player, bool isOpen)
             } else {
                 Remove(player);
             }
-        } else if (mgr->IsMultiPlayer() && mgr->IsAdmitted(no)) {
+        } else if (NetGameMgr::s_pInstance->IsMultiPlayer() && NetGameMgr::s_pInstance->IsAdmitted(no)) {
             Remove(no);
         } else {
             Add(no);

@@ -167,7 +167,7 @@ oml::framework::Result BsFtrMgr::Calc()
         }
     }
     // the TV programs and the theremin of the nearest furniture
-    m_ThereminSound.SoundObjTheremin::StopSound();
+    m_ThereminSound.StopSound();
     ssys::ma::Vec3 tvPosition(0.0f, 0.0f, 0.0f);
     ssys::ma::Vec3 thereminPosition(0.0f, 0.0f, 0.0f);
     u8 channel;
@@ -340,8 +340,8 @@ bool BsFtrMgr::EndInitialize()
     // the common model of the furniture with its push/pull animations
     s_CommonResLoader.InitializeCgfx(&s_CommonAllocator, NULL, true);
     void* model = s_CommonResLoader.GetGraphicsFile().GetModels("int_trans_dummy");
-    void* pushAnim = s_CommonResLoader.GetGraphicsFile().ptr()->skeletalAnims.GetData("int_trans_push");
-    void* pullAnim = s_CommonResLoader.GetGraphicsFile().ptr()->skeletalAnims.GetData("int_trans_pull");
+    void* pushAnim = s_CommonResLoader.GetGraphicsFile().ptr()->skeletalAnims.dic.GetData("int_trans_push");
+    void* pullAnim = s_CommonResLoader.GetGraphicsFile().ptr()->skeletalAnims.dic.GetData("int_trans_pull");
     s_CommonModel.model.Create(nw::gfx::res::ResSceneObject(model), &s_CommonAllocator, &s_CommonAllocator, 0, true, 1);
     s_CommonModel.m_pPushAnim = pushAnim;
     s_CommonModel.m_pPullAnim = pullAnim;
@@ -683,8 +683,8 @@ s32 BsFtrMgr::SearchFtrAtUnit(SearchResult* out, s32 x, s32 z, u8 layer, const s
     }
     if (actor != NULL && actor->IsWallItem()) {
         // (furniture with a front: only from the front, the player looking at it)
-        const u32 facing = GetQuarterOfAngle(&actor->m_Rotation.y.value);
-        const u32 looking = (GetQuarterOfAngle(&angle.value) + 2) & 3;
+        const u32 facing = GetQuarterOfAngle(actor->m_Rotation.y);
+        const u32 looking = (GetQuarterOfAngle(angle) + 2) & 3;
         if (looking != facing) {
             return -1;
         }
@@ -907,9 +907,9 @@ BsFtrMgr::CreateFtrArg::CreateFtrArg(const SvFgName& item, u8 x, u8 y, u8 rotati
 }
 
 // 0x00692070
-u32 GetQuarterOfAngle(const u16* angle)
+u32 GetQuarterOfAngle(const math::Angle16& angle)
 {
-    return (((*angle >> 12) + 2) & 15) >> 2;
+    return (((angle.value >> 12) + 2) & 15) >> 2;
 }
 
 // 0x0069222C
@@ -1057,8 +1057,7 @@ u32 BsFtrMgr::SearchPoint(PointResult* out, const ssys::ma::Vec3* position, math
                 if (IsUnitReachable(fromX, fromZ, x, z) && actor != NULL && actor->IsIdle()) {
                     out->item = Func6BB164(actor);
                     s32 a, b;
-                    const math::Angle16 angle = {0};
-                    actor->GetPlacedUnit(&a, &b, NULL, &angle);
+                    actor->GetPlacedUnit(&a, &b, NULL, 0);
                     out->unk4 = a;
                     out->unk8 = b;
                     return actor->HasItemOnTop() ? SEARCH_POINT_ITEM_ON_TOP : SEARCH_POINT_FOUND;
@@ -1135,7 +1134,7 @@ s32 BsFtrMgr::FindPlace(CreateFtrArg* out, const SvFgName* item, const ssys::ma:
     }
     s32 playerX, playerZ;
     FdInfo::ToUnit(playerX, playerZ, *position);
-    const u32 direction = GetQuarterOfAngle(&angle.value);
+    const u32 direction = GetQuarterOfAngle(angle);
     u32 wallMissing = 0;
     u32 wallNotFront = 0;
     u32 unitNum = 0;
@@ -1161,14 +1160,14 @@ s32 BsFtrMgr::FindPlace(CreateFtrArg* out, const SvFgName* item, const ssys::ma:
     for (u32 i = 0; i < 6; i++) {
         ssys::ma::Vec3 v(static_cast<f32>(s_FtrShapeUnits6[i].x) * 1.1f, 0.0f,
                          static_cast<f32>(s_FtrShapeUnits6[i].z) * 1.1f);
-        ssys::ma::RotateY(&v, math::Angle16::Make(static_cast<u16>(back)));
+        ssys::ma::RotateY(&v, math::Angle16(static_cast<u16>(back)));
         units6[i][0] = static_cast<s32>(v.x);
         units6[i][1] = static_cast<s32>(v.z);
     }
     for (u32 i = 0; i < 3; i++) {
         ssys::ma::Vec3 v(static_cast<f32>(s_FtrShapeUnits3[i].x) * 1.1f, 0.0f,
                          static_cast<f32>(s_FtrShapeUnits3[i].z) * 1.1f);
-        ssys::ma::RotateY(&v, math::Angle16::Make(static_cast<u16>(back)));
+        ssys::ma::RotateY(&v, math::Angle16(static_cast<u16>(back)));
         units3[i][0] = static_cast<s32>(v.x);
         units3[i][1] = static_cast<s32>(v.z);
     }
@@ -1375,7 +1374,7 @@ s32 BsFtrMgr::CheckPlace(CreateFtrArg* out, s32 x, s32 z, u8 rotation, const SvF
                 } else if (wall == 3) {
                     wallAngle = static_cast<s16>(0xC000);
                 }
-                ssys::ma::RotateY(&front, math::Angle16::Make(static_cast<u16>(wallAngle)));
+                ssys::ma::RotateY(&front, math::Angle16(static_cast<u16>(wallAngle)));
                 const ssys::ma::Vec3 frontPosition(wallCenter.x + front.x, wallCenter.y + front.y,
                                                    wallCenter.z + front.z);
                 s32 frontX, frontZ;
@@ -1659,7 +1658,7 @@ void BsFtrMgr::LoadMusic(u32 song)
 namespace {
 // the model at position turned by rotation (the matrix of the common model)
 inline void SetCommonModelMatrix(g3d::SkeletalModel* model, const ssys::ma::Vec3* position,
-                                 const math::Angle16* rotation)
+                                 const math::Angle16& rotation)
 {
     nn::math::MTX34 mtx;
     mtx.m[0][0] = 1.0f;
@@ -1674,13 +1673,13 @@ inline void SetCommonModelMatrix(g3d::SkeletalModel* model, const ssys::ma::Vec3
     mtx.m[2][1] = 0.0f;
     mtx.m[2][2] = 1.0f;
     mtx.m[2][3] = position->z;
-    ssys::ma::RotateY(&mtx, math::Angle16::Make(static_cast<u16>(rotation->value)));
+    ssys::ma::RotateY(&mtx, math::Angle16(static_cast<u16>(rotation.value)));
     model->SetMatrix(mtx);
 }
 } // namespace
 
 // 0x00694CC4
-bool BsFtrMgr::CommonModel::StartPull(const ssys::ma::Vec3* position, const math::Angle16* rotation, const void* owner)
+bool BsFtrMgr::CommonModel::StartPull(const ssys::ma::Vec3* position, const math::Angle16& rotation, const void* owner)
 {
     if (m_pOwner != NULL) {
         return false;
@@ -1694,7 +1693,7 @@ bool BsFtrMgr::CommonModel::StartPull(const ssys::ma::Vec3* position, const math
 }
 
 // 0x00694D94
-bool BsFtrMgr::CommonModel::StartPush(const ssys::ma::Vec3* position, const math::Angle16* rotation, const void* owner)
+bool BsFtrMgr::CommonModel::StartPush(const ssys::ma::Vec3* position, const math::Angle16& rotation, const void* owner)
 {
     if (m_pOwner != NULL) {
         return false;
@@ -1952,8 +1951,7 @@ bool DoesFtrCoverHalfway(s32 x, s32 z, const ssys::ma::Vec3* center, const ssys:
         return false;
     }
     AcFtr::FtrUnitList units;
-    const math::Angle16 zero = {0};
-    ftr->GetUnits(&units, NULL, &zero, NULL);
+    ftr->GetUnits(&units, NULL, 0, NULL);
     for (u32 i = 0; i < units.num; i++) {
         const s32 unitX = units.GetUnit(i)->x;
         const s32 unitZ = units.GetUnit(i)->z;

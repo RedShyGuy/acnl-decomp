@@ -171,9 +171,7 @@ void nn::pia::transport::IdentificationInfoTable::SetLocalIdentificationInfo(con
 // 0x0045C62C (deleting dtor)
 nn::pia::transport::IdentificationInfoTable::~IdentificationInfoTable()
 {
-    if (m_pInfos != NULL) {
-        common::DeleteArray(m_pInfos);
-    }
+    common::DeleteArray(m_pInfos);
 }
 
 } // namespace transport

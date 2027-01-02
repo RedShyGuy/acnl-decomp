@@ -45,9 +45,9 @@ void Post::Build(const ssys::ma::Vec3* world)
     m_Model.SetMaterialAnim(&m_MaterialAnim, 0);
     m_MaterialAnim.SetSpeed(isPlaying ? 1.0f : 0.0f);
     m_pBlinkMaxAnim = model->GetGraphicsFile().GetTextureAnims("hobj_post_brink_max");
-    m_pNewMailAnim = model->GetGraphicsFile().ptr()->skeletalAnims.GetData("hobj_post_newmail");
-    m_pOpenAnim = model->GetGraphicsFile().ptr()->skeletalAnims.GetData("hobj_post_open");
-    m_pMaxAnim = model->GetGraphicsFile().ptr()->skeletalAnims.GetData("hobj_post_max");
+    m_pNewMailAnim = model->GetGraphicsFile().ptr()->skeletalAnims.dic.GetData("hobj_post_newmail");
+    m_pOpenAnim = model->GetGraphicsFile().ptr()->skeletalAnims.dic.GetData("hobj_post_open");
+    m_pMaxAnim = model->GetGraphicsFile().ptr()->skeletalAnims.dic.GetData("hobj_post_max");
     m_Anim.Build(&m_Model, nw::anim::res::ResAnim(m_pNewMailAnim), &m_Allocator, 0);
     m_Model.SetSkeletalAnim(&m_Anim);
     m_Anim.SetSpeed(isPlaying ? 1.0f : 0.0f);

@@ -152,13 +152,13 @@ bool IsStraightWayFree(const ssys::ma::Vec3* from, const ssys::ma::Vec3* to)
         }
         ssys::ma::Vec3 side = step;
         sead::Vector3CalcCtr<f32>::multScalar(side, side, WAY_SIDE_RATE);
-        ssys::ma::RotateY(&side, math::Angle16::Make(static_cast<u16>(0x4000)));
+        ssys::ma::RotateY(&side, math::Angle16(static_cast<u16>(0x4000)));
         point = position + side;
         FdInfo::ToUnit(sideX, sideZ, point);
         if ((x != sideX || z != sideZ) && IsWayUnitBlocked(field, mgr, sideX, sideZ)) {
             return false;
         }
-        ssys::ma::RotateY(&side, math::Angle16::Make(static_cast<u16>(0x8000)));
+        ssys::ma::RotateY(&side, math::Angle16(static_cast<u16>(0x8000)));
         point = position + side;
         FdInfo::ToUnit(sideX, sideZ, point);
         if ((x != sideX || z != sideZ) && IsWayUnitBlocked(field, mgr, sideX, sideZ)) {
@@ -205,13 +205,13 @@ bool FindStraightWayEnd(ssys::ma::Vec3* out, const ssys::ma::Vec3* from, const s
         }
         ssys::ma::Vec3 side = step;
         sead::Vector3CalcCtr<f32>::multScalar(side, side, WAY_SIDE_RATE);
-        ssys::ma::RotateY(&side, math::Angle16::Make(static_cast<u16>(0x4000)));
+        ssys::ma::RotateY(&side, math::Angle16(static_cast<u16>(0x4000)));
         point = position + side;
         FdInfo::ToUnit(sideX, sideZ, point);
         if ((x != sideX || z != sideZ) && IsWayUnitBlocked(field, mgr, sideX, sideZ)) {
             return isFound;
         }
-        ssys::ma::RotateY(&side, math::Angle16::Make(static_cast<u16>(0x8000)));
+        ssys::ma::RotateY(&side, math::Angle16(static_cast<u16>(0x8000)));
         point = position + side;
         FdInfo::ToUnit(sideX, sideZ, point);
         if ((x != sideX || z != sideZ) && IsWayUnitBlocked(field, mgr, sideX, sideZ)) {
@@ -390,7 +390,7 @@ void Follower::StartGoToGoal()
         if (node != NULL) {
             ssys::ma::Vec3 target;
             FdInfo::ToCenterWorld(&target, node->pos.x, node->pos.z);
-            action->RequestState2(0, &target, &g_Unknown9547DE, 0, NpcAction::ARRIVE_DISTANCES[1]);
+            action->RequestState2(0, &target, g_Unknown9547DE, 0, NpcAction::ARRIVE_DISTANCES[1]);
             m_Step = STEP_WALK;
         } else {
             m_Step = STEP_WAIT;
@@ -417,7 +417,7 @@ void Follower::UpdateGoToGoal()
         if (node != NULL) {
             ssys::ma::Vec3 target;
             FdInfo::ToCenterWorld(&target, node->pos.x, node->pos.z);
-            action->RequestState2(0, &target, &g_Unknown9547DE, 0, NpcAction::ARRIVE_DISTANCES[1]);
+            action->RequestState2(0, &target, g_Unknown9547DE, 0, NpcAction::ARRIVE_DISTANCES[1]);
             break;
         }
         if (m_Timer < WAIT_FRAMES) {
@@ -433,7 +433,7 @@ void Follower::UpdateGoToGoal()
         }
     approach:
         m_Step = STEP_APPROACH;
-        action->RequestState1(0, &m_Goal, &g_Unknown9547DC, 0, NpcAction::ARRIVE_DISTANCES[0]);
+        action->RequestState1(0, &m_Goal, g_Unknown9547DC, 0, NpcAction::ARRIVE_DISTANCES[0]);
         break;
     case STEP_APPROACH: {
         if (!action->IsArrived(npc)) {
@@ -452,8 +452,7 @@ void Follower::UpdateGoToGoal()
         if (distance < 0x100) {
             goto enter;
         }
-        const s16 door = static_cast<s16>(0x8000);
-        action->RequestState4(0, &door, &g_Unknown9547E2, 0, g_Unknown8816A4);
+        action->RequestState4(0, 0x8000, g_Unknown9547E2, 0, g_Unknown8816A4);
         m_Step = STEP_TURN;
         break;
     }
@@ -567,8 +566,9 @@ bool Follower::Follow(bool canSearch)
         return true;
     }
     // 0x009538EC (guard 0x009538F0)
-    static s16 s_TurnStep = g_Unknown9547DE * 2;
-    return action->RequestState11(0, reinterpret_cast<const u8*>(this), &target, NpcAction::ARRIVE_DISTANCES[1], &s_TurnStep, &param);
+    static math::Angle16 s_TurnStep(g_Unknown9547DE.value * 2);
+    return action->RequestState11(0, reinterpret_cast<const u8*>(this), &target, NpcAction::ARRIVE_DISTANCES[1],
+                                  s_TurnStep, &param);
 }
 
 // 0x0026B6E8
@@ -587,8 +587,8 @@ void Follower::UpdateTurn()
         m_State = STATE_WAIT;
         return;
     }
-    const s16 angle = m_pNpc->GetAngleTo(PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false)).value;
-    action->SetStartAngle(&angle);
+    const math::Angle16 angle = m_pNpc->GetAngleTo(PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false));
+    action->SetStartAngle(angle);
 }
 
 // 0x0026B790
@@ -605,9 +605,9 @@ void Follower::UpdateWait()
     const math::Angle16 angle = m_pNpc->GetAngleTo(PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false));
     if (ssys::ma::GetAngleDistance(m_pNpc->m_Rotation.y.value, angle.value) > 0x4000) {
         NpcAction* turnAction = &m_pNpc->m_Action;
-        const s16 turnStep = g_Unknown9547E2 * 2;
-        const s16 target = m_pNpc->GetAngleTo(PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false)).value;
-        turnAction->RequestState4(0, &target, &turnStep, 0, g_Unknown8816A4);
+        const math::Angle16 turnStep(g_Unknown9547E2.value * 2);
+        const math::Angle16 target = m_pNpc->GetAngleTo(PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false));
+        turnAction->RequestState4(0, target, turnStep, 0, g_Unknown8816A4);
         m_State = STATE_TURN;
         return;
     }

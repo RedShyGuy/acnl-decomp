@@ -36,7 +36,8 @@ public:
     void vf_0x0C(); // 0x006ACFE4 slot 0x0C
     void vf_0x10(); // 0x006AD1D8 slot 0x10
     void vf_0x14(); // 0x006ACDD0 slot 0x14
-    virtual ~NpcModel(); // 0x006AD30C slot 0x1C
+    // 0x006AD2FC (deleting dtor)
+    virtual ~NpcModel() {} // 0x006AD30C slot 0x1C
     // 0x006AD2FC slot 0x20 (deleting dtor)
     // StartLoad of NpcModelBase, then the banks of the items of m_ItemFlags
     bool StartLoad(const stage::NpcInfo* info, u16 modelIndex); // 0x006ACE34 slot 0x30

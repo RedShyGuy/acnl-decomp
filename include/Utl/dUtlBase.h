@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Other/dSmallBitArray.h"
 #include "decomp.h"
 #include "oml/framework/dProcess.h"
 
@@ -17,15 +18,16 @@ public:
     // the bits of m_UtlFlags
     enum
     {
-        UTL_FLAG_INITIALIZE_STARTED = 1 << 0, // StartInitialize succeeded
-        UTL_FLAG_INITIALIZED = 1 << 1,        // EndInitialize succeeded
-        UTL_FLAG_FINALIZE_STARTED = 1 << 2,   // StartFinalize ran
-        UTL_FLAG_FINALIZE_UPDATED = 1 << 3,   // UpdateFinalize and EndFinalize ran
-        UTL_FLAG_FINALIZE_FAILED = 1 << 4,    // a step of Finalize failed (Finalize gives RESULT_FAIL)
-        UTL_FLAG_FINALIZING = 1 << 5,
+        UTL_FLAG_INITIALIZE_STARTED, // StartInitialize succeeded
+        UTL_FLAG_INITIALIZED,        // EndInitialize succeeded
+        UTL_FLAG_FINALIZE_STARTED,   // StartFinalize ran
+        UTL_FLAG_FINALIZE_UPDATED,   // UpdateFinalize and EndFinalize ran
+        UTL_FLAG_FINALIZE_FAILED,    // a step of Finalize failed (Finalize gives RESULT_FAIL)
+        UTL_FLAG_FINALIZING,
+        UTL_FLAG_NUM
     };
 
-    UtlBase() : m_UtlFlags(0) {}
+    UtlBase() : m_UtlFlags(false) {}
     virtual ~UtlBase() {}
 
     // StartInitialize once (false: RESULT_FAIL), then UpdateInitialize until it gives RESULT_SUCCESS, then
@@ -42,7 +44,7 @@ public:
     virtual oml::framework::Result UpdateFinalize() = 0;
     virtual bool EndFinalize() = 0;
 
-    u8 m_UtlFlags;
+    SmallBitArray<UTL_FLAG_NUM> m_UtlFlags;
 };
 
 template <typename T>
@@ -52,52 +54,48 @@ oml::framework::Result UtlBase<T>::Initialize()
     if (result != oml::framework::RESULT_SUCCESS) {
         return result;
     }
-    if (!(m_UtlFlags & UTL_FLAG_INITIALIZE_STARTED)) {
+    if (!m_UtlFlags.Get(UTL_FLAG_INITIALIZE_STARTED)) {
         if (!StartInitialize()) {
             return oml::framework::RESULT_FAIL;
         }
-        m_UtlFlags |= UTL_FLAG_INITIALIZE_STARTED;
+        m_UtlFlags.On(UTL_FLAG_INITIALIZE_STARTED);
     }
     result = UpdateInitialize();
-    if (result != oml::framework::RESULT_SUCCESS) {
-        return result;
+    if (result == oml::framework::RESULT_SUCCESS) {
+        if (!EndInitialize()) {
+            return oml::framework::RESULT_FAIL;
+        }
+        m_UtlFlags.On(UTL_FLAG_INITIALIZED);
     }
-    if (!EndInitialize()) {
-        return oml::framework::RESULT_FAIL;
-    }
-    m_UtlFlags |= UTL_FLAG_INITIALIZED;
     return result;
 }
 
 template <typename T>
 oml::framework::Result UtlBase<T>::Finalize()
 {
-    m_UtlFlags |= UTL_FLAG_FINALIZING;
-    if (!(m_UtlFlags & UTL_FLAG_FINALIZE_STARTED)) {
+    m_UtlFlags.On(UTL_FLAG_FINALIZING);
+    if (!m_UtlFlags.Get(UTL_FLAG_FINALIZE_STARTED)) {
         if (!StartFinalize()) {
-            m_UtlFlags |= UTL_FLAG_FINALIZE_FAILED;
+            m_UtlFlags.On(UTL_FLAG_FINALIZE_FAILED);
         }
-        m_UtlFlags |= UTL_FLAG_FINALIZE_STARTED;
+        m_UtlFlags.On(UTL_FLAG_FINALIZE_STARTED);
     }
-    if (!(m_UtlFlags & UTL_FLAG_FINALIZE_UPDATED)) {
+    if (!m_UtlFlags.Get(UTL_FLAG_FINALIZE_UPDATED)) {
         const oml::framework::Result update = UpdateFinalize();
         if (update == oml::framework::RESULT_RETRY) {
             return update;
         }
         if (update == oml::framework::RESULT_FAIL) {
-            m_UtlFlags |= UTL_FLAG_FINALIZE_FAILED;
+            m_UtlFlags.On(UTL_FLAG_FINALIZE_FAILED);
         }
         if (!EndFinalize()) {
-            m_UtlFlags |= UTL_FLAG_FINALIZE_FAILED;
+            m_UtlFlags.On(UTL_FLAG_FINALIZE_FAILED);
         }
-        m_UtlFlags |= UTL_FLAG_FINALIZE_UPDATED;
+        m_UtlFlags.On(UTL_FLAG_FINALIZE_UPDATED);
     }
     oml::framework::Result result = T::Finalize();
-    if (result != oml::framework::RESULT_SUCCESS) {
-        return result;
-    }
-    if (m_UtlFlags & UTL_FLAG_FINALIZE_FAILED) {
-        return oml::framework::RESULT_FAIL;
+    if (result == oml::framework::RESULT_SUCCESS && m_UtlFlags.Get(UTL_FLAG_FINALIZE_FAILED)) {
+        result = oml::framework::RESULT_FAIL;
     }
     return result;
 }

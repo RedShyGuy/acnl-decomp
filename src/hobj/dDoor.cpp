@@ -134,7 +134,7 @@ void Door::Build()
     m_Model.Create(nw::gfx::res::ResSceneObject(model->GetGraphicsFile().GetModels(0)), &m_Allocator, &m_Allocator, 0,
                    true, 1);
     textures->InitializeCgfx(&m_Allocator, NULL, true);
-    const nw::gfx::res::ResTexture texture(textures->GetGraphicsFile().ptr()->textures.GetData(0));
+    const nw::gfx::res::ResTexture texture(textures->GetGraphicsFile().ptr()->textures.dic.GetData(0));
     g3d::SetTexture(m_Model.GetModel()->GetResModel().FindMaterial("hobj_door_m"), "hobj_door_dummy", texture);
     g3d::ResourceLoader* anims = BsStrcMgr::s_pInstance->GetHobjDoorOutAnim();
     m_Anim.Build(&m_Model, nw::anim::res::ResAnim(anims->GetGraphicsFile().GetSkeletalAnims(0)), &m_Allocator, 0);

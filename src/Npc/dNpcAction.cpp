@@ -109,9 +109,9 @@ const f32 MOVE_ACCEL_RATE = 0.1f;
 } // namespace
 
 // 0x009547DC
-s16 g_Unknown9547DC;
+math::Angle16 g_Unknown9547DC(0);
 // 0x009547DE
-s16 g_Unknown9547DE;
+math::Angle16 g_Unknown9547DE(0);
 // (built by a static initializer of another file at 0x0078BD64: the animations 48, 49, 51, 50, 52; meaning unknown)
 // 0x00A843A8
 AcNpc::AnimData g_UnknownA843A8[5];
@@ -119,7 +119,7 @@ AcNpc::AnimData g_UnknownA843A8[5];
 // 0x00A843E4
 NpcMoveSpeeds g_UnknownA843E4[4];
 // 0x009547E0
-s16 g_Unknown9547E0;
+math::Angle16 g_Unknown9547E0(0);
 // 0x009547E8
 NpcMove::Param NpcAction::s_RequestParam;
 
@@ -127,9 +127,8 @@ NpcMove::Param NpcAction::s_RequestParam;
 void NpcAction::EndState17()
 {
     if (m_IsHeadPushed) {
-        NpcHeadCtrl* head = &m_pNpc->m_HeadCtrl;
-        if (head->m_pEnd - head->m_pBegin > 1) {
-            head->m_pEnd--;
+        if (m_pNpc->m_HeadCtrl.GetNum() > 1) {
+            m_pNpc->m_HeadCtrl.Pop();
         }
         m_IsHeadPushed = false;
     }
@@ -241,7 +240,7 @@ void NpcAction::UpdateState16()
 bool NpcAction::BeginState15()
 {
     Reset();
-    m_TargetAngle = m_pNpc->m_Rotation.y.value;
+    m_TargetAngle = m_pNpc->m_Rotation.y;
     m_TurnStep = m_Args.turnStep;
     const u32 flags = m_Args.unknown2D ? (HumanModel::PLAY_FLAG_SPEED | HumanModel::PLAY_FLAG_FRAME |
                                          HumanModel::PLAY_FLAG_PLAY_MODE | HumanModel::PLAY_FLAG_RESTART)
@@ -256,7 +255,7 @@ bool NpcAction::BeginState15()
 // 0x006E800C (name is ours)
 void NpcAction::UpdateState15()
 {
-    m_TargetAngle = m_pNpc->m_Rotation.y.value;
+    m_TargetAngle = m_pNpc->m_Rotation.y;
     g3d::MorphSkeletalAnim* anim = &m_pNpc->m_pModel->m_Anim.m_Anims[HumanModel::ANIM_SLOT_BODY];
     if (anim->m_PlayMode == g3d::FrameController::PLAY_MODE_ONETIME) {
         if (anim->IsFinished()) {
@@ -273,7 +272,7 @@ void NpcAction::UpdateState15()
 bool NpcAction::BeginState17()
 {
     Reset();
-    m_TargetAngle = m_pNpc->m_Rotation.y.value;
+    m_TargetAngle = m_pNpc->m_Rotation.y;
     m_TurnStep = m_StartArgs.turnStep;
     m_Param = m_StartArgs.moveParam;
     m_TurnDirection = m_StartArgs.turnDirection;
@@ -331,9 +330,8 @@ void NpcAction::UpdateState17()
     if (anim->IsFinished()) {
         HumanModel* npcModel = m_pNpc->m_pModel;
         npcModel->PlayAnim(m_pNpc->m_Anims.waitId, 1, 0, 0.0f, 1.0f, m_StartArgs.morphFrames, NULL, 0);
-        NpcHeadCtrl* head = &m_pNpc->m_HeadCtrl;
-        if (head->m_pEnd - head->m_pBegin > 1) {
-            head->m_pEnd--;
+        if (m_pNpc->m_HeadCtrl.GetNum() > 1) {
+            m_pNpc->m_HeadCtrl.Pop();
         }
         m_IsHeadPushed = false;
         m_IsInterruptible = true;
@@ -370,7 +368,7 @@ bool NpcAction::MoveToPackedPosition(const u8* packed)
     if (distanceSq <= 1.0f) {
         return true;
     }
-    const u16 angle = math::Angle16::Atan2(diff.x, diff.z).value;
+    const u16 angle = math::Angle16::Atan2(diff.x, diff.z);
     const f32 distance = std::sqrt(distanceSq);
     m_Target = target;
     m_TargetAngle = static_cast<s16>(angle);
@@ -402,7 +400,7 @@ bool NpcAction::MoveToPackedPosition(const u8* packed)
 bool NpcAction::BeginState13()
 {
     Reset();
-    m_TargetAngle = m_pNpc->m_Rotation.y.value;
+    m_TargetAngle = m_pNpc->m_Rotation.y;
     m_TurnStep = m_Args.turnStep;
     const u16 animId = m_Args.animId;
     const u32 flags = m_Args.unknown2D ? (HumanModel::PLAY_FLAG_SPEED | HumanModel::PLAY_FLAG_FRAME |
@@ -436,7 +434,7 @@ void NpcAction::UpdateState13()
 {
     HumanModel* model = m_pNpc->m_pModel;
     g3d::MorphSkeletalAnim* anim = &model->m_Anim.m_Anims[GetMainAnimSlot(model)];
-    m_TargetAngle = m_pNpc->m_Rotation.y.value;
+    m_TargetAngle = m_pNpc->m_Rotation.y;
     if (anim->m_PlayMode == g3d::FrameController::PLAY_MODE_ONETIME) {
         if (anim->IsFinished()) {
             m_IsInterruptible = true;
@@ -448,22 +446,12 @@ void NpcAction::UpdateState13()
     }
 }
 
-// 0x006E87DC (name is ours)
-void NpcAction::SetStartAngle(const s16* angle)
-{
-    m_StartArgs.angle = *angle;
-    if (m_RequestState < STATE_NUM) {
-        m_RequestArgs.angle = *angle;
-    }
-}
-
 // 0x006E8808 (name is ours)
 void NpcAction::EndState21()
 {
     if (m_IsHeadPushed) {
-        NpcHeadCtrl* head = &m_pNpc->m_HeadCtrl;
-        if (head->m_pEnd - head->m_pBegin > 1) {
-            head->m_pEnd--;
+        if (m_pNpc->m_HeadCtrl.GetNum() > 1) {
+            m_pNpc->m_HeadCtrl.Pop();
         }
         m_IsHeadPushed = false;
     }
@@ -522,9 +510,9 @@ void NpcAction::SetStartTarget(const nn::math::VEC3* target)
 // 0x006E8A14 (name is ours)
 bool NpcAction::TurnOrCall(BeginFunc func)
 {
-    s16 angle = 0;
+    math::Angle16 angle(0);
     SyncNetTarget();
-    if (m_pNpc->IsFacing(&angle, &m_Args.target, &g_Unknown94E7AC)) {
+    if (m_pNpc->IsFacing(&angle, &m_Args.target, g_Unknown94E7AC)) {
         (this->*func)();
         m_SubState = 1;
     } else {
@@ -546,11 +534,11 @@ void NpcAction::TurnThenCall(BeginFunc func)
     m_TargetAngle = m_StartArgs.angle;
     m_TurnStep = m_StartArgs.turnStep;
     m_Param = m_StartArgs.moveParam;
-    s16 diff = static_cast<s16>(m_TargetAngle - m_pNpc->m_Rotation.y.value);
+    s16 diff = static_cast<s16>(m_TargetAngle.value - m_pNpc->m_Rotation.y.value);
     if (diff < 0) {
         diff = -diff;
     }
-    if (g_Unknown94E7AC > diff) {
+    if (static_cast<s16>(g_Unknown94E7AC.value) > diff) {
         (this->*func)();
         m_SubState = 1;
         return;
@@ -580,7 +568,7 @@ void NpcAction::EndState25()
 bool NpcAction::BeginState21()
 {
     Reset();
-    m_TargetAngle = m_pNpc->m_Rotation.y.value;
+    m_TargetAngle = m_pNpc->m_Rotation.y;
     m_TurnStep = m_StartArgs.turnStep;
     m_Param = m_StartArgs.moveParam;
     m_TurnDirection = m_StartArgs.turnDirection;
@@ -659,9 +647,8 @@ void NpcAction::Update2State21()
         return;
     }
     m_pNpc->m_pModel->PlayAnim(m_pNpc->m_Anims.waitId, 1, 0, 0.0f, 1.0f, m_StartArgs.morphFrames, NULL, 0);
-    NpcHeadCtrl* head = &m_pNpc->m_HeadCtrl;
-    if (head->m_pEnd - head->m_pBegin > 1) {
-        head->m_pEnd--;
+    if (m_pNpc->m_HeadCtrl.GetNum() > 1) {
+        m_pNpc->m_HeadCtrl.Pop();
     }
     m_IsHeadPushed = false;
     m_IsInterruptible = true;
@@ -676,10 +663,7 @@ void NpcAction::ApplyNetState(const u8* net)
         const u8 priority = net[7] >> 6;
         switch (net[7] & 0x3F) {
         case 0: {
-            const s16 angle = 0;
-            const s16 turnStep = 0;
-            SetRequest(0, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, g_Unknown8816A4, &angle, &turnStep, false,
-                       &PARAM_STOP);
+            SetRequest(0, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, g_Unknown8816A4, 0, 0, false, PARAM_STOP);
             break;
         }
         case 1:
@@ -688,9 +672,8 @@ void NpcAction::ApplyNetState(const u8* net)
             UnpackPosition(&target, data);
             s_RequestParam.speed = m_MoveSpeeds[0];
             s_RequestParam.accel = m_MoveSpeeds[0] * MOVE_ACCEL_RATE;
-            const s16 angle = 0;
-            SetRequest(net[7] & 0x3F, priority, &target, ARRIVE_DISTANCES[0], MOVE_MORPH_FRAMES, &angle,
-                       &g_Unknown9547DC, false, &s_RequestParam);
+            SetRequest(net[7] & 0x3F, priority, target, ARRIVE_DISTANCES[0], MOVE_MORPH_FRAMES, 0, g_Unknown9547DC,
+                       false, s_RequestParam);
             break;
         }
         case 2:
@@ -699,9 +682,8 @@ void NpcAction::ApplyNetState(const u8* net)
             UnpackPosition(&target, data);
             s_RequestParam.speed = m_MoveSpeeds[1];
             s_RequestParam.accel = m_MoveSpeeds[1] * MOVE_ACCEL_RATE;
-            const s16 angle = 0;
-            SetRequest(net[7] & 0x3F, priority, &target, ARRIVE_DISTANCES[1], MOVE_MORPH_FRAMES, &angle,
-                       &g_Unknown9547DE, false, &s_RequestParam);
+            SetRequest(net[7] & 0x3F, priority, target, ARRIVE_DISTANCES[1], MOVE_MORPH_FRAMES, 0, g_Unknown9547DE,
+                       false, s_RequestParam);
             break;
         }
         case 3: {
@@ -709,35 +691,30 @@ void NpcAction::ApplyNetState(const u8* net)
             UnpackPosition(&target, data);
             s_RequestParam.speed = m_MoveSpeeds[2];
             s_RequestParam.accel = m_MoveSpeeds[2] * MOVE_ACCEL_RATE;
-            const s16 angle = 0;
-            SetRequest(3, priority, &target, ARRIVE_DISTANCES[2], MOVE_MORPH_FRAMES, &angle, &g_Unknown9547E0, false,
-                       &s_RequestParam);
+            SetRequest(3, priority, target, ARRIVE_DISTANCES[2], MOVE_MORPH_FRAMES, 0, g_Unknown9547E0, false,
+                       s_RequestParam);
             break;
         }
         case 4: {
-            const s16 angle = data[0] << 8;
+            const math::Angle16 angle(data[0] << 8);
             s16 turnStep = data[1] << 4;
             if (turnStep & 0x800) {
                 turnStep = static_cast<s16>(turnStep | 0xF000);
             }
-            SetRequest(4, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, g_Unknown8816A4, &angle, &turnStep, false,
-                       &PARAM_STOP);
+            SetRequest(4, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, g_Unknown8816A4, angle, turnStep, false,
+                       PARAM_STOP);
             break;
         }
         case 10: {
             ssys::ma::Vec3 target;
             UnpackPosition(&target, data);
-            const s16 angle = 0;
-            SetRequest(10, priority, &target, ARRIVE_DISTANCES[2], g_Unknown8816A4, &angle, &g_Unknown9547E0, false,
-                       &PARAM_STOP);
+            SetRequest(10, priority, target, ARRIVE_DISTANCES[2], g_Unknown8816A4, 0, g_Unknown9547E0, false,
+                       PARAM_STOP);
             break;
         }
         case 12: {
             const u8 value = data[0];
-            const s16 angle = 0;
-            const s16 turnStep = 0;
-            if (SetRequest(12, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, g_Unknown8816A4, &angle, &turnStep, false,
-                           &PARAM_STOP)) {
+            if (SetRequest(12, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, g_Unknown8816A4, 0, 0, false, PARAM_STOP)) {
                 m_RequestArgs.unknown25 = value;
             }
             break;
@@ -747,10 +724,8 @@ void NpcAction::ApplyNetState(const u8* net)
             const u16 animId = data[2] + ((data[3] & 3) << 8);
             const f32 frame = static_cast<f32>(static_cast<u32>(data[1]));
             const f32 morphFrames = static_cast<f32>(static_cast<u32>(data[0]));
-            const s16 angle = 0;
-            const s16 turnStep = 0;
-            if (SetRequest(net[7] & 0x3F, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, morphFrames, &angle, &turnStep,
-                           false, &PARAM_STOP)) {
+            if (SetRequest(net[7] & 0x3F, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, morphFrames, 0, 0, false,
+                           PARAM_STOP)) {
                 m_RequestArgs.animId = animId;
                 m_RequestArgs.frame = frame;
                 m_RequestArgs.unknown2C = 2;
@@ -761,46 +736,34 @@ void NpcAction::ApplyNetState(const u8* net)
         case 17:
         case 18: {
             const SvFgName item(static_cast<u32>(data[0] + (data[1] << 8) + (data[2] << 16) + (data[3] << 24)));
-            const s16 angle = 0;
-            const s16 turnStep = 0;
-            if (SetRequest(net[7] & 0x3F, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, &angle,
-                           &turnStep, false, &PARAM_STOP)) {
+            if (SetRequest(net[7] & 0x3F, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, 0, 0, false,
+                           PARAM_STOP)) {
                 m_RequestArgs.item = item;
             }
             break;
         }
         case 19: {
             const s8 isPkn = data[0] & 1;
-            const s16 angle = 0;
-            const s16 turnStep = 0;
-            if (SetRequest(19, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, &angle, &turnStep, false,
-                           &PARAM_STOP)) {
+            if (SetRequest(19, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, 0, 0, false,
+                           PARAM_STOP)) {
                 m_RequestArgs.isOtherModel = isPkn;
             }
             break;
         }
         case 21: {
             const s8 hasAccessory = data[0] & 1;
-            const s16 angle = 0;
-            const s16 turnStep = 0;
-            if (SetRequest(21, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, &angle, &turnStep, false,
-                           &PARAM_STOP)) {
+            if (SetRequest(21, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, 0, 0, false,
+                           PARAM_STOP)) {
                 m_RequestArgs.hasAccessory = hasAccessory;
             }
             break;
         }
         case 22: {
-            const s16 angle = 0;
-            const s16 turnStep = 0;
-            SetRequest(22, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, &angle, &turnStep, false,
-                       &PARAM_STOP);
+            SetRequest(22, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, 0, 0, false, PARAM_STOP);
             break;
         }
         case 27: {
-            const s16 angle = 0;
-            const s16 turnStep = 0;
-            SetRequest(27, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, 0.0f, &angle, &turnStep, false,
-                       &PARAM_UNKNOWN_CC);
+            SetRequest(27, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, 0.0f, 0, 0, false, PARAM_UNKNOWN_CC);
             break;
         }
         default:
@@ -823,13 +786,12 @@ void NpcAction::ApplyNetState(const u8* net)
     }
     case 4: {
         const u8 priority = net[7] >> 6;
-        const s16 angle = data[0] << 8;
+        const math::Angle16 angle(data[0] << 8);
         s16 turnStep = data[1] << 4;
         if (turnStep & 0x800) {
             turnStep = static_cast<s16>(turnStep | 0xF000);
         }
-        SetRequest(4, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, g_Unknown8816A4, &angle, &turnStep, false,
-                   &PARAM_STOP);
+        SetRequest(4, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, g_Unknown8816A4, angle, turnStep, false, PARAM_STOP);
         break;
     }
     default:
@@ -856,7 +818,6 @@ bool NpcAction::BeginState26()
     m_pNpc->m_Flags.Set(AcNpc::FLAG_UNKNOWN_2, false);
     m_pNpc->m_Flags.Set(AcNpc::FLAG_DRAW, true);
     math::Angle16 angle;
-    angle.value = 0;
     m_pNpc->vf_0xB8(11, &door, angle);
     Reset();
     m_Target.x = door.x;
@@ -1051,7 +1012,7 @@ bool NpcAction::BeginState12()
     if (emoticon > EmoticonAction::EMOTICON_NUM) {
         emoticon = 0;
     }
-    m_TargetAngle = m_pNpc->m_Rotation.y.value;
+    m_TargetAngle = m_pNpc->m_Rotation.y;
     m_Emoticon.Start(emoticon, m_pNpc->m_Anims.waitId);
     if (m_pNpc->Func7533C4() && !m_RequestUnknown4A8) {
         u8* net = reinterpret_cast<u8*>(m_pNpc->m_pNetRecord);
@@ -1118,7 +1079,7 @@ void NpcAction::UpdateState5()
 bool NpcAction::BeginState27()
 {
     Reset();
-    m_TargetAngle = m_pNpc->m_Rotation.y.value;
+    m_TargetAngle = m_pNpc->m_Rotation.y;
     if (m_pNpc->Func7533C4() && !m_RequestUnknown4A8) {
         u8* net = reinterpret_cast<u8*>(m_pNpc->m_pNetRecord);
         if (net != NULL) {
@@ -1146,7 +1107,7 @@ void NpcAction::UpdateState27()
 bool NpcAction::BeginState24()
 {
     Reset();
-    m_TargetAngle = m_pNpc->m_Rotation.y.value;
+    m_TargetAngle = m_pNpc->m_Rotation.y;
     m_TurnStep = m_StartArgs.turnStep;
     m_Param = m_StartArgs.moveParam;
     m_TurnDirection = m_StartArgs.turnDirection;
@@ -1175,7 +1136,7 @@ void NpcAction::UpdateState24()
     if (model->IsAnimFramePassed(EAT_PARTICLE_FRAME, HumanModel::ANIM_SLOT_BODY)) {
         nn::math::MTX34 mtx;
         if (model->GetBoneMatrix(&mtx, model->m_BoneIndices[HumanModel::BONE_FEEL], false)) {
-            ssys::ma::RotateY(&mtx, math::Angle16::Make(static_cast<u16>(0x8000)));
+            ssys::ma::RotateY(&mtx, math::Angle16(static_cast<u16>(0x8000)));
             SeadParticle::StartMatrix(PARTICLE_CGU_PLY_MENU_EAT, &mtx, 0);
         }
     }
@@ -1233,7 +1194,7 @@ void NpcAction::UpdateState11()
 // 0x006EAC58 (name is ours)
 void NpcAction::SubState11Walk()
 {
-    s16 angle = 0;
+    math::Angle16 angle(0);
     m_Target = m_StartArgs.target;
     m_TurnStep = m_StartArgs.turnStep;
     m_Param = m_StartArgs.moveParam;
@@ -1243,7 +1204,7 @@ void NpcAction::SubState11Walk()
         m_SubState = 2;
         return;
     }
-    if (m_pNpc->IsFacing(&angle, &m_Target, &g_Unknown94E7AC)) {
+    if (m_pNpc->IsFacing(&angle, &m_Target, g_Unknown94E7AC)) {
         return;
     }
     // (turned away: the NPC turns again)
@@ -1267,7 +1228,7 @@ void NpcAction::SubState11Turn()
 bool NpcAction::BeginWalk()
 {
     m_Target = m_Args.target;
-    m_TargetAngle = m_pNpc->m_Rotation.y.value;
+    m_TargetAngle = m_pNpc->m_Rotation.y;
     m_TurnStep = m_Args.turnStep;
     m_Param = m_Args.moveParam;
     m_TurnDirection = m_Args.turnDirection;
@@ -1313,14 +1274,13 @@ void NpcAction::UpdateLate()
 bool NpcAction::RequestState16(u8 priority, u16 animId, const nn::math::VEC3* target, f32 arriveDistance, f32 frame,
                                f32 morphFrames, const Param* moveParam, u8 unknown2C)
 {
-    const s16 angle = 0;
-    const s16 turnStep = 0;
-    if (!SetRequest(16, priority, target, arriveDistance, morphFrames, &angle, &turnStep, false, moveParam)) {
+    if (!SetRequest(16, priority, *target, arriveDistance, morphFrames, 0, 0, false, *moveParam)) {
         return false;
     }
-    m_RequestArgs.animId = animId;
-    m_RequestArgs.frame = frame;
-    m_RequestArgs.unknown2C = unknown2C;
+    Args& args = m_RequestArgs;
+    args.animId = animId;
+    args.frame = frame;
+    args.unknown2C = unknown2C;
     return true;
 }
 
@@ -1332,7 +1292,7 @@ bool NpcAction::BeginTurn()
     m_TurnStep = m_Args.turnStep;
     m_TurnDirection = m_Args.turnDirection;
     m_pNpc->m_PrevRotation.y = m_pNpc->m_Rotation.y;
-    if (static_cast<s16>(m_pNpc->m_Rotation.y.value) != m_TargetAngle) {
+    if (static_cast<s16>(m_pNpc->m_Rotation.y.value) != static_cast<s16>(m_TargetAngle.value)) {
         m_pNpc->m_pModel->PlayAnim(m_pNpc->m_Anims.moveIds[0], 1, 0, 0.0f, 1.0f, m_Args.morphFrames, NULL, 0);
         m_IsInterruptible = false;
     } else {
@@ -1346,7 +1306,7 @@ bool NpcAction::BeginTurn()
 bool NpcAction::BeginState22()
 {
     Reset();
-    m_TargetAngle = m_pNpc->m_Rotation.y.value;
+    m_TargetAngle = m_pNpc->m_Rotation.y;
     m_TurnStep = m_StartArgs.turnStep;
     m_Param = m_StartArgs.moveParam;
     m_TurnDirection = m_StartArgs.turnDirection;
@@ -1419,28 +1379,25 @@ void NpcAction::UpdateState9()
 // 0x006EB2FC (name is ours)
 bool NpcAction::RequestState17(u8 priority, const SvFgName* item)
 {
-    const s16 angle = 0;
-    const s16 turnStep = 0;
-    if (!SetRequest(17, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, &angle, &turnStep, false,
-                    &PARAM_STOP)) {
+    if (!SetRequest(17, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, 0, 0, false, PARAM_STOP)) {
         return false;
     }
-    m_RequestArgs.item = *item;
+    Args& args = m_RequestArgs;
+    args.item = *item;
     return true;
 }
 
 // 0x006EB384 (name is ours)
 bool NpcAction::RequestState13(u8 priority, u16 animId, f32 frame, f32 morphFrames, u8 unknown2C, u8 unknown2D)
 {
-    const s16 angle = 0;
-    const s16 turnStep = 0;
-    if (!SetRequest(13, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, morphFrames, &angle, &turnStep, false, &PARAM_STOP)) {
+    if (!SetRequest(13, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, morphFrames, 0, 0, false, PARAM_STOP)) {
         return false;
     }
-    m_RequestArgs.animId = animId;
-    m_RequestArgs.frame = frame;
-    m_RequestArgs.unknown2C = unknown2C;
-    m_RequestArgs.unknown2D = unknown2D;
+    Args& args = m_RequestArgs;
+    args.animId = animId;
+    args.frame = frame;
+    args.unknown2C = unknown2C;
+    args.unknown2D = unknown2D;
     return true;
 }
 
@@ -1448,9 +1405,8 @@ bool NpcAction::RequestState13(u8 priority, u16 animId, f32 frame, f32 morphFram
 void NpcAction::EndState28()
 {
     if (m_IsHeadPushed) {
-        NpcHeadCtrl* head = &m_pNpc->m_HeadCtrl;
-        if (head->m_pEnd - head->m_pBegin > 1) {
-            head->m_pEnd--;
+        if (m_pNpc->m_HeadCtrl.GetNum() > 1) {
+            m_pNpc->m_HeadCtrl.Pop();
         }
         m_IsHeadPushed = false;
     }
@@ -1474,7 +1430,7 @@ void NpcAction::UpdateState10()
 bool NpcAction::BeginWalk2()
 {
     m_Target = m_Args.target;
-    m_TargetAngle = m_pNpc->m_Rotation.y.value;
+    m_TargetAngle = m_pNpc->m_Rotation.y;
     m_TurnStep = m_Args.turnStep;
     m_Param = m_Args.moveParam;
     m_TurnDirection = m_Args.turnDirection;
@@ -1532,7 +1488,7 @@ void NpcAction::StartMoveAnim()
 void NpcAction::SubState9Walk()
 {
     const BeginFunc func = s_BeginWalk;
-    s16 angle = 0;
+    math::Angle16 angle(0);
     m_Target = m_StartArgs.target;
     m_TurnStep = m_StartArgs.turnStep;
     m_Param = m_StartArgs.moveParam;
@@ -1542,7 +1498,7 @@ void NpcAction::SubState9Walk()
         m_SubState = 2;
         return;
     }
-    if (m_pNpc->IsFacing(&angle, &m_Target, &g_Unknown94E7AC)) {
+    if (m_pNpc->IsFacing(&angle, &m_Target, g_Unknown94E7AC)) {
         UpdateMoveAnim();
         return;
     }
@@ -1637,7 +1593,7 @@ void NpcAction::FollowNetPosition(const u8* net)
 bool NpcAction::BeginState23()
 {
     Reset();
-    m_TargetAngle = m_pNpc->m_Rotation.y.value;
+    m_TargetAngle = m_pNpc->m_Rotation.y;
     m_TurnStep = m_StartArgs.turnStep;
     m_Param = m_StartArgs.moveParam;
     m_TurnDirection = m_StartArgs.turnDirection;
@@ -1683,13 +1639,15 @@ void NpcAction::UpdateState23()
 }
 
 // 0x006EBCB4 (name is ours)
-s32 NpcAction::RequestState6(u8 priority, const nn::math::VEC3* target, const s16* angle, const s16* turnStep, u8 turnDirection,
+s32 NpcAction::RequestState6(u8 priority, const nn::math::VEC3* target, const math::Angle16& angle,
+                             const math::Angle16& turnStep, u8 turnDirection,
                               f32 arriveDistance)
 {
     const f32 speed = m_MoveSpeeds[1];
     s_RequestParam.speed = speed;
     s_RequestParam.accel = speed * MOVE_ACCEL_RATE;
-    return SetRequest(6, priority, target, arriveDistance, MOVE_MORPH_FRAMES, angle, turnStep, turnDirection, &s_RequestParam);
+    return SetRequest(6, priority, *target, arriveDistance, MOVE_MORPH_FRAMES, angle, turnStep, turnDirection,
+                      s_RequestParam);
 }
 
 // 0x006EBD1C (name is ours)
@@ -1783,9 +1741,8 @@ void NpcAction::EndState18()
 void NpcAction::EndState19()
 {
     if (m_IsHeadPushed) {
-        NpcHeadCtrl* head = &m_pNpc->m_HeadCtrl;
-        if (head->m_pEnd - head->m_pBegin > 1) {
-            head->m_pEnd--;
+        if (m_pNpc->m_HeadCtrl.GetNum() > 1) {
+            m_pNpc->m_HeadCtrl.Pop();
         }
         m_IsHeadPushed = false;
     }
@@ -1795,7 +1752,7 @@ void NpcAction::EndState19()
 bool NpcAction::BeginState28()
 {
     Reset();
-    m_TargetAngle = m_pNpc->m_Rotation.y.value;
+    m_TargetAngle = m_pNpc->m_Rotation.y;
     m_TurnStep = m_StartArgs.turnStep;
     m_Param = m_StartArgs.moveParam;
     m_TurnDirection = m_StartArgs.turnDirection;
@@ -1803,11 +1760,11 @@ bool NpcAction::BeginState28()
     const bool isPlaying = m_pNpc->m_pModel->PlayAnim(HumanAnimName::MR_DANCE_1, HumanModel::PLAY_MODE_OF_ANIM, 0, 0.0f,
                                                       1.0f, m_StartArgs.morphFrames, NULL, 0);
     const math::Angle16 angle = m_pNpc->GetAngleToPlayer(4);
-    m_StartArgs.angle = angle.value;
+    m_StartArgs.angle = angle;
     if (m_RequestState < STATE_NUM) {
-        m_RequestArgs.angle = angle.value;
+        m_RequestArgs.angle = angle;
     }
-    m_TargetAngle = angle.value;
+    m_TargetAngle = angle;
     if (!isPlaying) {
         m_IsHeadPushed = false;
     } else {
@@ -1828,14 +1785,14 @@ void NpcAction::UpdateState28()
 {
     HumanModel* model = m_pNpc->m_pModel;
     const u32 slot = GetMainAnimSlot(model);
-    if (static_cast<s16>(m_pNpc->m_Rotation.y.value) != m_TargetAngle) {
+    if (static_cast<s16>(m_pNpc->m_Rotation.y.value) != static_cast<s16>(m_TargetAngle.value)) {
         // (the NPC turns to the angle until the frame of the change)
         f32 frames = 1.0f;
         const f32 frame = model->m_Anim.m_Anims[slot].GetFrame();
         if (frame < DANCE_CHANGE_FRAME) {
             frames = DANCE_CHANGE_FRAME - frame;
         }
-        const u16 target = m_TargetAngle;
+        const u16 target = m_TargetAngle.value;
         u32 current = m_pNpc->m_Rotation.y.value;
         if (current <= target) {
             current += 0x10000;
@@ -1881,9 +1838,8 @@ void NpcAction::Update2State28()
         return;
     }
     m_pNpc->m_pModel->PlayAnim(m_pNpc->m_Anims.waitId, 1, 0, 0.0f, 1.0f, m_StartArgs.morphFrames, NULL, 0);
-    NpcHeadCtrl* head = &m_pNpc->m_HeadCtrl;
-    if (head->m_pEnd - head->m_pBegin > 1) {
-        head->m_pEnd--;
+    if (m_pNpc->m_HeadCtrl.GetNum() > 1) {
+        m_pNpc->m_HeadCtrl.Pop();
     }
     m_IsHeadPushed = false;
     m_IsInterruptible = true;
@@ -1892,55 +1848,53 @@ void NpcAction::Update2State28()
 // 0x006EC3E8 (name is ours)
 bool NpcAction::RequestState21(u8 priority, s8 hasAccessory)
 {
-    const s16 angle = 0;
-    const s16 turnStep = 0;
-    if (!SetRequest(21, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, &angle, &turnStep, false,
-                    &PARAM_STOP)) {
+    if (!SetRequest(21, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, 0, 0, false, PARAM_STOP)) {
         return false;
     }
-    m_RequestArgs.hasAccessory = hasAccessory;
+    Args& args = m_RequestArgs;
+    args.hasAccessory = hasAccessory;
     return true;
 }
 
 // 0x006EC460 (name is ours)
 bool NpcAction::RequestState26(u8 priority, u16 animId)
 {
-    const s16 angle = 0;
-    const s16 turnStep = 0;
-    if (!SetRequest(26, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, 0.0f, &angle, &turnStep, false, &PARAM_UNKNOWN_CC)) {
+    if (!SetRequest(26, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, 0.0f, 0, 0, false, PARAM_UNKNOWN_CC)) {
         return false;
     }
-    m_RequestArgs.animId = animId;
+    Args& args = m_RequestArgs;
+    args.animId = animId;
     return true;
 }
 
 // 0x006EC4E0 (name is ours)
 bool NpcAction::RequestState12(u8 priority, u8 emoticon, f32 morphFrames)
 {
-    const s16 angle = 0;
-    const s16 turnStep = 0;
-    if (!SetRequest(12, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, morphFrames, &angle, &turnStep, false, &PARAM_STOP)) {
+    if (!SetRequest(12, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, morphFrames, 0, 0, false, PARAM_STOP)) {
         return false;
     }
-    m_RequestArgs.unknown25 = emoticon;
+    Args& args = m_RequestArgs;
+    args.unknown25 = emoticon;
     return true;
 }
 
 // 0x006EC554 (name is ours)
-s32 NpcAction::RequestState5(u8 priority, const nn::math::VEC3* target, const s16* angle, const s16* turnStep, u8 turnDirection,
+s32 NpcAction::RequestState5(u8 priority, const nn::math::VEC3* target, const math::Angle16& angle,
+                             const math::Angle16& turnStep, u8 turnDirection,
                               f32 arriveDistance)
 {
     const f32 speed = m_MoveSpeeds[0];
     s_RequestParam.speed = speed;
     s_RequestParam.accel = speed * MOVE_ACCEL_RATE;
-    return SetRequest(5, priority, target, arriveDistance, MOVE_MORPH_FRAMES, angle, turnStep, turnDirection, &s_RequestParam);
+    return SetRequest(5, priority, *target, arriveDistance, MOVE_MORPH_FRAMES, angle, turnStep, turnDirection,
+                      s_RequestParam);
 }
 
 // 0x006EC5BC (name is ours)
 bool NpcAction::BeginState14()
 {
     Reset();
-    m_TargetAngle = m_pNpc->m_Rotation.y.value;
+    m_TargetAngle = m_pNpc->m_Rotation.y;
     m_TurnStep = m_Args.turnStep;
     const u16 animId = m_Args.animId;
     const u32 flags = m_Args.unknown2D ? (HumanModel::PLAY_FLAG_SPEED | HumanModel::PLAY_FLAG_FRAME |
@@ -1970,7 +1924,7 @@ void NpcAction::UpdateState14()
 {
     HumanModel* model = m_pNpc->m_pModel;
     g3d::MorphSkeletalAnim* anim = &model->m_Anim.m_Anims[GetMainAnimSlot(model)];
-    m_TargetAngle = m_pNpc->m_Rotation.y.value;
+    m_TargetAngle = m_pNpc->m_Rotation.y;
     if (anim->m_PlayMode == g3d::FrameController::PLAY_MODE_ONETIME) {
         if (anim->IsFinished()) {
             m_IsInterruptible = true;
@@ -1986,7 +1940,7 @@ void NpcAction::UpdateState14()
 bool NpcAction::BeginState18()
 {
     Reset();
-    m_TargetAngle = m_pNpc->m_Rotation.y.value;
+    m_TargetAngle = m_pNpc->m_Rotation.y;
     m_TurnStep = m_StartArgs.turnStep;
     m_Param = m_StartArgs.moveParam;
     m_TurnDirection = m_StartArgs.turnDirection;
@@ -2287,7 +2241,7 @@ void NpcAction::UpdateState18()
 bool NpcAction::BeginState19()
 {
     Reset();
-    m_TargetAngle = m_pNpc->m_Rotation.y.value;
+    m_TargetAngle = m_pNpc->m_Rotation.y;
     m_TurnStep = m_StartArgs.turnStep;
     m_Param = m_StartArgs.moveParam;
     m_TurnDirection = m_StartArgs.turnDirection;
@@ -2360,9 +2314,8 @@ void NpcAction::Update2State19()
         return;
     }
     m_pNpc->m_pModel->PlayAnim(m_pNpc->m_Anims.waitId, 1, 0, 0.0f, 1.0f, m_StartArgs.morphFrames, NULL, 0);
-    NpcHeadCtrl* head = &m_pNpc->m_HeadCtrl;
-    if (head->m_pEnd - head->m_pBegin > 1) {
-        head->m_pEnd--;
+    if (m_pNpc->m_HeadCtrl.GetNum() > 1) {
+        m_pNpc->m_HeadCtrl.Pop();
     }
     m_IsHeadPushed = false;
     m_IsInterruptible = true;
@@ -2371,13 +2324,11 @@ void NpcAction::Update2State19()
 // 0x006EDBCC (name is ours)
 bool NpcAction::RequestState25(u8 priority, u16 animId)
 {
-    const s16 angle = 0;
-    const s16 turnStep = 0;
-    if (!SetRequest(25, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, &angle, &turnStep, false,
-                    &PARAM_UNKNOWN_CC)) {
+    if (!SetRequest(25, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, 0, 0, false, PARAM_UNKNOWN_CC)) {
         return false;
     }
-    m_RequestArgs.animId = animId;
+    Args& args = m_RequestArgs;
+    args.animId = animId;
     return true;
 }
 
@@ -2394,7 +2345,7 @@ bool NpcAction::BeginTurnOrWalk()
     m_TargetAngle = m_Args.angle;
     m_TurnStep = m_Args.turnStep;
     m_TurnDirection = m_Args.turnDirection;
-    if (static_cast<s16>(m_pNpc->m_Rotation.y.value) == m_TargetAngle) {
+    if (static_cast<s16>(m_pNpc->m_Rotation.y.value) == static_cast<s16>(m_TargetAngle.value)) {
         BeginWalk();
         m_SubState = 1;
     } else {
@@ -2421,9 +2372,8 @@ bool NpcAction::BeginState5()
 void NpcAction::EndState20()
 {
     if (m_IsHeadPushed) {
-        NpcHeadCtrl* head = &m_pNpc->m_HeadCtrl;
-        if (head->m_pEnd - head->m_pBegin > 1) {
-            head->m_pEnd--;
+        if (m_pNpc->m_HeadCtrl.GetNum() > 1) {
+            m_pNpc->m_HeadCtrl.Pop();
         }
         m_IsHeadPushed = false;
     }
@@ -2455,18 +2405,14 @@ void NpcAction::SyncNetTarget()
 // 0x006EDE14 (name is ours)
 bool NpcAction::RequestState24(u8 priority)
 {
-    const s16 angle = 0;
-    const s16 turnStep = 0;
-    return SetRequest(24, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, &angle, &turnStep, false,
-                      &PARAM_STOP);
+    return SetRequest(24, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, 0, 0, false, PARAM_STOP);
 }
 
 // 0x006EDE78 (name is ours)
 bool NpcAction::RequestState11(u8 priority, const u8* speedObject, const nn::math::VEC3* target, f32 arriveDistance,
-                               const s16* turnStep, const Param* moveParam)
+                               const math::Angle16& turnStep, const Param* moveParam)
 {
-    const s16 angle = 0;
-    if (!SetRequest(11, priority, target, arriveDistance, MOVE_MORPH_FRAMES, &angle, turnStep, false, moveParam)) {
+    if (!SetRequest(11, priority, *target, arriveDistance, MOVE_MORPH_FRAMES, 0, turnStep, false, *moveParam)) {
         return false;
     }
     m_pUnknown2C = speedObject;
@@ -2476,10 +2422,7 @@ bool NpcAction::RequestState11(u8 priority, const u8* speedObject, const nn::mat
 // 0x006EDED8 (name is ours)
 bool NpcAction::RequestState22(u8 priority)
 {
-    const s16 angle = 0;
-    const s16 turnStep = 0;
-    return SetRequest(22, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, &angle, &turnStep, false,
-                      &PARAM_STOP);
+    return SetRequest(22, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, 0, 0, false, PARAM_STOP);
 }
 
 // 0x006EDF3C (name is ours)
@@ -2515,7 +2458,7 @@ void NpcAction::SetTool(const SvFgName* tool)
 bool NpcAction::BeginState20()
 {
     Reset();
-    m_TargetAngle = m_pNpc->m_Rotation.y.value;
+    m_TargetAngle = m_pNpc->m_Rotation.y;
     m_TurnStep = m_StartArgs.turnStep;
     m_Param = m_StartArgs.moveParam;
     m_TurnDirection = m_StartArgs.turnDirection;
@@ -2523,11 +2466,11 @@ bool NpcAction::BeginState20()
     const bool isPlaying = m_pNpc->m_pModel->PlayAnim(HumanAnimName::MR_DANCE_1, HumanModel::PLAY_MODE_OF_ANIM, 0, 0.0f,
                                                       1.0f, m_StartArgs.morphFrames, NULL, 0);
     const math::Angle16 angle = m_pNpc->GetAngleToPlayer(4);
-    m_StartArgs.angle = angle.value;
+    m_StartArgs.angle = angle;
     if (m_RequestState < STATE_NUM) {
-        m_RequestArgs.angle = angle.value;
+        m_RequestArgs.angle = angle;
     }
-    m_TargetAngle = angle.value;
+    m_TargetAngle = angle;
     if (!isPlaying) {
         m_IsHeadPushed = false;
     } else {
@@ -2548,14 +2491,14 @@ void NpcAction::UpdateState20()
 {
     HumanModel* model = m_pNpc->m_pModel;
     const u32 slot = GetMainAnimSlot(model);
-    if (static_cast<s16>(m_pNpc->m_Rotation.y.value) != m_TargetAngle) {
+    if (static_cast<s16>(m_pNpc->m_Rotation.y.value) != static_cast<s16>(m_TargetAngle.value)) {
         // (the NPC turns to the angle until the frame of the change)
         f32 frames = 1.0f;
         const f32 frame = model->m_Anim.m_Anims[slot].GetFrame();
         if (frame < DANCE_CHANGE_FRAME) {
             frames = DANCE_CHANGE_FRAME - frame;
         }
-        const u16 target = m_TargetAngle;
+        const u16 target = m_TargetAngle.value;
         u32 current = m_pNpc->m_Rotation.y.value;
         if (current <= target) {
             current += 0x10000;
@@ -2601,73 +2544,63 @@ void NpcAction::Update2State20()
         return;
     }
     m_pNpc->m_pModel->PlayAnim(m_pNpc->m_Anims.waitId, 1, 0, 0.0f, 1.0f, m_StartArgs.morphFrames, NULL, 0);
-    NpcHeadCtrl* head = &m_pNpc->m_HeadCtrl;
-    if (head->m_pEnd - head->m_pBegin > 1) {
-        head->m_pEnd--;
+    if (m_pNpc->m_HeadCtrl.GetNum() > 1) {
+        m_pNpc->m_HeadCtrl.Pop();
     }
     m_IsHeadPushed = false;
     m_IsInterruptible = true;
 }
 
 // 0x006EE4D8 (name is ours)
-s32 NpcAction::RequestState9(u8 priority, const nn::math::VEC3* target, const s16* turnStep, u8 turnDirection,
+s32 NpcAction::RequestState9(u8 priority, const nn::math::VEC3* target, const math::Angle16& turnStep, u8 turnDirection,
                               f32 arriveDistance)
 {
     const f32 speed = m_MoveSpeeds[1];
     s_RequestParam.speed = speed;
     s_RequestParam.accel = speed * MOVE_ACCEL_RATE;
-    const s16 angle = 0;
-    return SetRequest(9, priority, target, arriveDistance, MOVE_MORPH_FRAMES, &angle, turnStep, turnDirection,
-                      &s_RequestParam);
+    return SetRequest(9, priority, *target, arriveDistance, MOVE_MORPH_FRAMES, 0, turnStep, turnDirection,
+                      s_RequestParam);
 }
 
 // 0x006EE544 (name is ours)
 bool NpcAction::RequestState23(u8 priority)
 {
-    const s16 angle = 0;
-    const s16 turnStep = 0;
-    return SetRequest(23, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, &angle, &turnStep, false,
-                      &PARAM_STOP);
+    return SetRequest(23, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, 0, 0, false, PARAM_STOP);
 }
 
 // 0x006EE5A8 (name is ours)
-s32 NpcAction::RequestState8(u8 priority, const nn::math::VEC3* target, const s16* turnStep, u8 turnDirection,
+s32 NpcAction::RequestState8(u8 priority, const nn::math::VEC3* target, const math::Angle16& turnStep, u8 turnDirection,
                               f32 arriveDistance)
 {
     const f32 speed = m_MoveSpeeds[0];
     s_RequestParam.speed = speed;
     s_RequestParam.accel = speed * MOVE_ACCEL_RATE;
-    const s16 angle = 0;
-    return SetRequest(8, priority, target, arriveDistance, MOVE_MORPH_FRAMES, &angle, turnStep, turnDirection,
-                      &s_RequestParam);
+    return SetRequest(8, priority, *target, arriveDistance, MOVE_MORPH_FRAMES, 0, turnStep, turnDirection,
+                      s_RequestParam);
 }
 
 // 0x006EE614 (name is ours)
 bool NpcAction::RequestState28(u8 priority, s8 isGuest)
 {
-    const s16 angle = 0;
-    const s16 turnStep = 0;
-    if (!SetRequest(28, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, &angle, &turnStep, false,
-                    &PARAM_STOP)) {
+    if (!SetRequest(28, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, 0, 0, false, PARAM_STOP)) {
         return false;
     }
-    m_RequestArgs.isOtherModel = isGuest;
+    Args& args = m_RequestArgs;
+    args.isOtherModel = isGuest;
     return true;
 }
 
 // 0x006EE68C (name is ours)
 bool NpcAction::RequestState14(u8 priority, u16 animId, u8 unknown2C, f32 frame, f32 morphFrames, u8 unknown2D)
 {
-    const s16 angle = 0;
-    const s16 turnStep = 0;
-    if (!SetRequest(14, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, morphFrames, &angle, &turnStep, false,
-                    &PARAM_STOP)) {
+    if (!SetRequest(14, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, morphFrames, 0, 0, false, PARAM_STOP)) {
         return false;
     }
-    m_RequestArgs.animId = animId;
-    m_RequestArgs.frame = frame;
-    m_RequestArgs.unknown2C = unknown2C;
-    m_RequestArgs.unknown2D = unknown2D;
+    Args& args = m_RequestArgs;
+    args.animId = animId;
+    args.frame = frame;
+    args.unknown2C = unknown2C;
+    args.unknown2D = unknown2D;
     return true;
 }
 
@@ -2677,7 +2610,7 @@ void NpcAction::SubState0()
     m_TargetAngle = m_StartArgs.angle;
     m_TurnStep = m_StartArgs.turnStep;
     m_Param = m_StartArgs.moveParam;
-    if (static_cast<s16>(m_pNpc->m_Rotation.y.value) == m_TargetAngle) {
+    if (static_cast<s16>(m_pNpc->m_Rotation.y.value) == static_cast<s16>(m_TargetAngle.value)) {
         BeginWalk();
         m_SubState = 1;
     }
@@ -2686,39 +2619,33 @@ void NpcAction::SubState0()
 // 0x006EE778 (name is ours)
 bool NpcAction::RequestState18(u8 priority, const SvFgName* tool)
 {
-    const s16 angle = 0;
-    const s16 turnStep = 0;
-    if (!SetRequest(18, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, &angle, &turnStep, false,
-                    &PARAM_STOP)) {
+    if (!SetRequest(18, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, 0, 0, false, PARAM_STOP)) {
         return false;
     }
-    m_RequestArgs.item = *tool;
+    Args& args = m_RequestArgs;
+    args.item = *tool;
     return true;
 }
 
 // 0x006EE800 (name is ours)
 bool NpcAction::RequestState19(u8 priority, s8 isPkn)
 {
-    const s16 angle = 0;
-    const s16 turnStep = 0;
-    if (!SetRequest(19, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, &angle, &turnStep, false,
-                    &PARAM_STOP)) {
+    if (!SetRequest(19, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, 0, 0, false, PARAM_STOP)) {
         return false;
     }
-    m_RequestArgs.isOtherModel = isPkn;
+    Args& args = m_RequestArgs;
+    args.isOtherModel = isPkn;
     return true;
 }
 
 // 0x006EE878 (name is ours)
 bool NpcAction::RequestState20(u8 priority, s8 isMka)
 {
-    const s16 angle = 0;
-    const s16 turnStep = 0;
-    if (!SetRequest(20, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, &angle, &turnStep, false,
-                    &PARAM_STOP)) {
+    if (!SetRequest(20, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, MOVE_MORPH_FRAMES, 0, 0, false, PARAM_STOP)) {
         return false;
     }
-    m_RequestArgs.isOtherModel = isMka;
+    Args& args = m_RequestArgs;
+    args.isOtherModel = isMka;
     return true;
 }
 
@@ -2729,11 +2656,11 @@ void NpcAction::Update()
     if (m_pState != NULL && m_pState->update != NULL) {
         (this->*m_pState->update)();
     }
-    m_pNpc->m_PrevRotation.y.value = m_TargetAngle;
+    m_pNpc->m_PrevRotation.y = m_TargetAngle;
     if (m_IsKeepSpeed) {
         m_TurnDelta = 0;
     } else {
-        m_TurnDelta = ChaseAngle(&m_pNpc->m_Rotation.y, m_TargetAngle, m_TurnStep, m_TurnDirection);
+        m_TurnDelta = ChaseAngle(&m_pNpc->m_Rotation.y, m_TargetAngle.value, m_TurnStep.value, m_TurnDirection);
     }
 }
 
@@ -2776,8 +2703,8 @@ bool NpcAction::BeginState4()
             net[7] = (net[7] & ~0xC0) | (m_Priority << 6);
             net[8]++;
             m_Unknown552 = net[8];
-            net[9] = static_cast<u16>(m_Args.angle) >> 8;
-            net[10] = static_cast<u16>(m_Args.turnStep) >> 4;
+            net[9] = m_Args.angle.value >> 8;
+            net[10] = m_Args.turnStep.value >> 4;
         }
     }
     return result;
@@ -2790,7 +2717,7 @@ void NpcAction::UpdateState4()
     m_TargetAngle = m_StartArgs.angle;
     m_TurnStep = m_StartArgs.turnStep;
     m_Param = m_StartArgs.moveParam;
-    if (static_cast<s16>(m_pNpc->m_Rotation.y.value) == m_TargetAngle) {
+    if (static_cast<s16>(m_pNpc->m_Rotation.y.value) == static_cast<s16>(m_TargetAngle.value)) {
         if (!m_IsInterruptible) {
             m_pNpc->m_pModel->PlayAnim(m_pNpc->m_Anims.waitId, 1, 0, 0.0f, 1.0f, m_Args.morphFrames, NULL, 0);
             m_IsInterruptible = true;
@@ -2814,7 +2741,7 @@ void NpcAction::SetStartParam(const Param* param)
 bool NpcAction::BeginState0()
 {
     Reset();
-    m_TargetAngle = m_pNpc->m_Rotation.y.value;
+    m_TargetAngle = m_pNpc->m_Rotation.y;
     HumanModel* model = m_pNpc->m_pModel;
     const u16 waitAnimId = m_pNpc->m_Anims.waitId;
     if (IsChairWaitAnim(model->m_AnimIds[HumanModel::ANIM_SLOT_BODY]) &&
@@ -2891,8 +2818,9 @@ void NpcAction::ChangeState(u8 state, u8 priority)
 }
 
 // 0x006E7D54 (name is ours)
-s32 NpcAction::SetRequest(u8 state, u8 priority, const nn::math::VEC3* target, f32 arriveDistance, f32 morphFrames,
-                                       const s16* angle, const s16* turnStep, u8 turnDirection, const Param* moveParam)
+s32 NpcAction::SetRequest(u8 state, u8 priority, const nn::math::VEC3& target, f32 arriveDistance, f32 morphFrames,
+                                       const math::Angle16& angle, const math::Angle16& turnStep, u8 turnDirection,
+                                           const Param& moveParam)
 {
     if (priority < m_RequestPriority && m_RequestState < STATE_NUM) {
         return 0;
@@ -2901,13 +2829,13 @@ s32 NpcAction::SetRequest(u8 state, u8 priority, const nn::math::VEC3* target, f
     m_RequestPriority = priority;
     m_RequestUnknown4A8 = m_Unknown554;
     m_RequestArgs.Clear();
-    m_RequestArgs.target = *target;
+    m_RequestArgs.target = target;
     if (arriveDistance <= 0.0f) {
         arriveDistance = MIN_ARRIVE_DISTANCE;
     }
-    m_RequestArgs.moveParam = *moveParam;
-    m_RequestArgs.angle = *angle;
-    m_RequestArgs.turnStep = *turnStep;
+    m_RequestArgs.moveParam = moveParam;
+    m_RequestArgs.angle = angle;
+    m_RequestArgs.turnStep = turnStep;
     m_RequestArgs.morphFrames = morphFrames;
     m_RequestArgs.arriveDistance = arriveDistance;
     m_RequestArgs.turnDirection = turnDirection;
@@ -2915,63 +2843,66 @@ s32 NpcAction::SetRequest(u8 state, u8 priority, const nn::math::VEC3* target, f
 }
 
 // 0x006EA198 (name is ours)
-s32 NpcAction::RequestState2(u8 priority, const nn::math::VEC3* target, const s16* turnStep, u8 turnDirection, f32 arriveDistance)
+s32 NpcAction::RequestState2(u8 priority, const nn::math::VEC3* target, const math::Angle16& turnStep, u8 turnDirection,
+                             f32 arriveDistance)
 {
     const f32 speed = m_MoveSpeeds[1];
     s_RequestParam.speed = speed;
     s_RequestParam.accel = speed * MOVE_ACCEL_RATE;
-    const s16 angle = 0;
-    return SetRequest(2, priority, target, arriveDistance, MOVE_MORPH_FRAMES, &angle, turnStep, turnDirection, &s_RequestParam);
+    return SetRequest(2, priority, *target, arriveDistance, MOVE_MORPH_FRAMES, 0, turnStep, turnDirection,
+                      s_RequestParam);
 }
 
 // 0x006EA6CC (name is ours)
-s32 NpcAction::RequestState3(u8 priority, const nn::math::VEC3* target, const s16* turnStep, u8 turnDirection, f32 arriveDistance)
+s32 NpcAction::RequestState3(u8 priority, const nn::math::VEC3* target, const math::Angle16& turnStep, u8 turnDirection,
+                             f32 arriveDistance)
 {
     const f32 speed = m_MoveSpeeds[2];
     s_RequestParam.speed = speed;
     s_RequestParam.accel = speed * MOVE_ACCEL_RATE;
-    const s16 angle = 0;
-    return SetRequest(3, priority, target, arriveDistance, MOVE_MORPH_FRAMES, &angle, turnStep, turnDirection, &s_RequestParam);
+    return SetRequest(3, priority, *target, arriveDistance, MOVE_MORPH_FRAMES, 0, turnStep, turnDirection,
+                      s_RequestParam);
 }
 
 // 0x006EA738 (name is ours)
-s32 NpcAction::RequestState4(u8 priority, const s16* angle, const s16* turnStep, u8 turnDirection, f32 morphFrames)
+s32 NpcAction::RequestState4(u8 priority, const math::Angle16& angle, const math::Angle16& turnStep, u8 turnDirection,
+                             f32 morphFrames)
 {
-    return SetRequest(4, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, morphFrames, angle, turnStep, turnDirection, &PARAM_STOP);
+    return SetRequest(4, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, morphFrames, angle, turnStep, turnDirection,
+                      PARAM_STOP);
 }
 
 // 0x003042C8 (name is ours)
 s32 NpcAction::RequestState27(u8 priority)
 {
-    const s16 angle = 0;
-    const s16 turnStep = 0;
-    return SetRequest(27, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, 0.0f, &angle, &turnStep, false, &PARAM_UNKNOWN_CC);
+    return SetRequest(27, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, 0.0f, 0, 0, false, PARAM_UNKNOWN_CC);
 }
 
 // 0x006EA77C (name is ours)
 s32 NpcAction::RequestState0(u8 priority, f32 morphFrames)
 {
-    const s16 angle = 0;
-    const s16 turnStep = 0;
-    return SetRequest(0, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, morphFrames, &angle, &turnStep, false, &PARAM_STOP);
+    return SetRequest(0, priority, VEC3_ZERO, STAND_ARRIVE_DISTANCE, morphFrames, 0, 0, false, PARAM_STOP);
 }
 
 // 0x006EA7D4 (name is ours)
-s32 NpcAction::RequestState1(u8 priority, const nn::math::VEC3* target, const s16* turnStep, u8 turnDirection, f32 arriveDistance)
+s32 NpcAction::RequestState1(u8 priority, const nn::math::VEC3* target, const math::Angle16& turnStep, u8 turnDirection,
+                             f32 arriveDistance)
 {
     const f32 speed = m_MoveSpeeds[0];
     s_RequestParam.speed = speed;
     s_RequestParam.accel = speed * MOVE_ACCEL_RATE;
-    const s16 angle = 0;
-    return SetRequest(1, priority, target, arriveDistance, MOVE_MORPH_FRAMES, &angle, turnStep, turnDirection, &s_RequestParam);
+    return SetRequest(1, priority, *target, arriveDistance, MOVE_MORPH_FRAMES, 0, turnStep, turnDirection,
+                      s_RequestParam);
 }
 
 // 0x006EA840 (name is ours)
-void NpcAction::SetAngle(const s16* angle)
+void NpcAction::SetAngle(const math::Angle16& angle)
 {
-    m_StartArgs.angle = *angle;
+    Args& startArgs = m_StartArgs;
+    startArgs.angle = angle;
     if (m_RequestState < STATE_NUM) {
-        m_RequestArgs.turnStep = *angle;
+        Args& requestArgs = m_RequestArgs;
+        requestArgs.turnStep = angle;
     }
 }
 

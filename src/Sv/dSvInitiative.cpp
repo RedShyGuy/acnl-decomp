@@ -489,7 +489,10 @@ bool SvPlayerInitiative::IsOffered(u32 id) const
     case SvInitiativeInfo::KIND_TUTORIAL:
         return tutorialInitiative == id;
     case SvInitiativeInfo::KIND_WEEKLY:
-        return weeklyInitiatives[0] == id || weeklyInitiatives[1] == id;
+        if (weeklyInitiatives[0] == id || weeklyInitiatives[1] == id) {
+            return true;
+        }
+        return false;
     case SvInitiativeInfo::KIND_DAILY_0:
         for (s32 i = 0; i < 7; i++) {
             if (dailyInitiatives[0].days[i] == id) {

@@ -56,10 +56,12 @@ void nn::pia::inet::NatProbeList::ProcessProbeReply(const nn::pia::transport::St
 // 0x003E4794 | fefates:bytes [tier B]
 nn::pia::inet::NatProbe* nn::pia::inet::NatProbeList::FindByConnectionId(unsigned int connectionId)
 {
-    for (Iterator it = Begin(); it != End(); ++it) {
+    Iterator it = Begin();
+    while (it != End()) {
         if (it->m_Location.m_StationKey == connectionId) {
             return &*it;
         }
+        ++it;
     }
     return NULL;
 }
@@ -207,9 +209,7 @@ nn::pia::inet::NatProbeList::~NatProbeList()
         return;
     }
     Clear();
-    if (m_pNodeBuffer != NULL) {
-        common::DeleteArray(m_pNodeBuffer);
-    }
+    common::DeleteArray(m_pNodeBuffer);
     m_pNodeBuffer = NULL;
 }
 

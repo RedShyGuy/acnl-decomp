@@ -7,15 +7,6 @@
 namespace nw {
 namespace anim {
 namespace res {
-namespace {
-// a self-relative offset copied to another place, still pointing to the same data
-inline void CopyOffset(s32* pDst, const s32* pSrc)
-{
-    const u8* p = *pSrc != 0 ? reinterpret_cast<const u8*>(pSrc) + *pSrc : NULL;
-    *pDst = p != NULL ? p - reinterpret_cast<const u8*>(pDst) : 0;
-}
-} // namespace
-
 // 0x004D5850 (name is ours)
 nw::anim::res::ResAnim nw::anim::res::ResAnim::Clone(os::IAllocator* pAllocator, const ResAnim& source)
 {
@@ -38,8 +29,8 @@ nw::anim::res::ResAnim nw::anim::res::ResAnim::Clone(os::IAllocator* pAllocator,
     const ut::ResDicPatricia::Data* pSourceDic = source.ptr()->memberAnimDic.To<ut::ResDicPatricia::Data>();
     for (int i = 0; i < count; i++) {
         ut::ResDicPatricia::Node* pNode = &pDic->nodes[i + 1];
-        CopyOffset(&pNode->ofsName, &pSourceDic->nodes[i + 1].ofsName);
-        CopyOffset(&pNode->ofsData, &pSourceDic->nodes[i + 1].ofsData);
+        pNode->name = pSourceDic->nodes[i + 1].name;
+        pNode->data = pSourceDic->nodes[i + 1].data;
         if (source.GetMemberAnim(i).GetPrimitiveType() != PRIMITIVE_TEXTURE) {
             continue;
         }
@@ -62,7 +53,7 @@ nw::anim::res::ResAnim nw::anim::res::ResAnim::Clone(os::IAllocator* pAllocator,
             pTexture->userDataDic = pSourceTexture->userDataDic;
             pTexture->path = pSourceTexture->path;
             pTexture->target.m_Offset = 0;
-            pTextureOffsets[j].m_Offset = reinterpret_cast<u8*>(pTexture) - reinterpret_cast<u8*>(&pTextureOffsets[j]);
+            pTextureOffsets[j].Set(pTexture);
         }
         ResTextureAnimData* pMember = static_cast<ResTextureAnimData*>(pAllocator->Alloc(sizeof(ResTextureAnimData), 4));
         if (pSourceMember->flags & ResMemberAnimData::FLAG_CONSTANT) {
@@ -75,7 +66,7 @@ nw::anim::res::ResAnim nw::anim::res::ResAnim::Clone(os::IAllocator* pAllocator,
         pMember->flags = pSourceMember->flags;
         pMember->path = pSourceMember->path;
         pMember->primitiveType = pSourceMember->primitiveType;
-        pNode->ofsData = pMember != NULL ? reinterpret_cast<u8*>(pMember) - reinterpret_cast<u8*>(&pNode->ofsData) : 0;
+        pNode->data.Set(pMember);
     }
     pData->memberAnimDic.Set(pDic);
     return ResAnim(pData);
@@ -105,14 +96,7 @@ void nw::anim::res::ResAnim::DestroyClone(os::IAllocator* pAllocator, const ResA
 void nw::anim::res::ResAnim::Cleanup()
 {
     for (int i = 0; i < GetMemberAnimCount(); ++i) {
-        ResMemberAnim memberAnim = GetMemberAnim(i);
-        if (memberAnim.GetPrimitiveType() != PRIMITIVE_TEXTURE) {
-            continue;
-        }
-        ResTextureAnim textureAnim(memberAnim.ptr());
-        for (int j = 0; j < textureAnim.GetTextureCount(); ++j) {
-            textureAnim.GetTexture(j)->target.m_Offset = 0;
-        }
+        GetMemberAnim(i).Cleanup();
     }
 }
 
@@ -122,7 +106,7 @@ u32 nw::anim::res::ResAnim::Setup(os::IAllocator* pAllocator, gfx::res::ResGraph
     u32 result = gfx::RESULT_SUCCESS;
     for (int i = 0; i < GetMemberAnimCount(); ++i) {
         ResMemberAnim memberAnim = GetMemberAnim(i);
-        result |= memberAnim.GetPrimitiveType() == PRIMITIVE_TEXTURE ? ResTextureAnim(memberAnim.ptr()).Setup(pAllocator, graphicsFile) : 0;
+        result |= memberAnim.Setup(pAllocator, graphicsFile);
     }
     return result;
 }

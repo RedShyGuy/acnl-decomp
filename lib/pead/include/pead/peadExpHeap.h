@@ -66,10 +66,7 @@ public:
     // whether the class is the one of typeInfo or derives from it
     virtual bool isKindOf(const RuntimeTypeInfo::Interface* typeInfo) const // 0x00749B70 (name after sead)
     {
-        if (typeInfo == getTypeInfoStatic()) {
-            return true;
-        }
-        return Heap::isKindOf(typeInfo);
+        return typeInfo == getTypeInfoStatic() ? true : Heap::isKindOf(typeInfo);
     }
     virtual const RuntimeTypeInfo::Interface* getTypeInfo() const // 0x0074974C (name after sead)
     {

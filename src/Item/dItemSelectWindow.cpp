@@ -210,7 +210,7 @@ void ItemSelectWindow::Trans_SelectIn()
     if (m_IsTabBlocked) {
         BsMenuTab::s_Flags |= BsMenuTab::DO_NOT_UPDATE_BUTTONS;
     }
-    m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     m_HandMode = BsMenuMgr::Get()->m_HandMode;
     BsMenuMgr::s_pInstance->m_HandGrabTimer = CURSOR_TIMER;
     BsMenuMgr::Get()->m_pBsHandCursor->Disable();
@@ -251,14 +251,14 @@ void ItemSelectWindow::State_End()
 // 0x002BA650 選択終了
 void ItemSelectWindow::Trans_End()
 {
-    m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     SetFlagVisible(m_pCursorPane, false);
 }
 
 // 0x002BA670 Select Out
 void ItemSelectWindow::Trans_SelectOut()
 {
-    m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     m_Layout.BindAnimation(&m_OutNameAnim, m_Layout.FindGroup("G_name"), false);
     m_Layout.BindAnimation(&m_OutWindowAnim, m_Layout.FindGroup("G_W_slct"), false);
     m_OutNameAnim.SetFrame(0.0f);
@@ -376,7 +376,7 @@ void ItemSelectWindow::State_SelectOut()
 // 0x002BA8E0 選択待ち
 void ItemSelectWindow::Trans_Select()
 {
-    m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, false);
     BsMenuMgr::s_pInstance->m_CurrentActionNodeIndex = s_Cursor;
     m_CurrentRow = s_Cursor;
     MoveCursor(s_Cursor);

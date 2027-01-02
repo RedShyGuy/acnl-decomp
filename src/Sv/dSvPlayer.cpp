@@ -623,11 +623,10 @@ void SvPlayer::Clear(bool keepBunnyDayYear)
 // 0x006BE8E8 (name is ours)
 void SvPlayer::PayDebt(u32 value)
 {
-    SvEncValue* debt = &debtAmount;
-    if (debt->Get() < value) {
-        debt->Set(0);
+    if (debtAmount.Get() < value) {
+        debtAmount.Set(0);
     } else {
-        debt->Sub(value);
+        debtAmount.Sub(value);
     }
 }
 
@@ -2066,11 +2065,11 @@ const SvMyDesign* SvPlayerDesigns::GetDesign(u32 index) const
 // 0x0020C4E0 (name is ours)
 bool SvPlayerDesigns::SetDesign(u32 index, const SvMyDesign* src)
 {
-    if (index >= NUM) {
-        return false;
+    if (index < NUM) {
+        patterns[index].Assign(src);
+        return true;
     }
-    patterns[index].Assign(src);
-    return true;
+    return false;
 }
 
 // 0x0020C524 (name is ours)
@@ -2104,7 +2103,7 @@ void SvPlayerDesigns::Reset()
 // 0x0020C5B4 (name is ours)
 void SvPlayerDesigns::SwapOrder(u32 a, u32 b)
 {
-    const u8 place = patternOrder[a];
+    u32 place = patternOrder[a];
     patternOrder[a] = patternOrder[b];
     patternOrder[b] = place;
 }

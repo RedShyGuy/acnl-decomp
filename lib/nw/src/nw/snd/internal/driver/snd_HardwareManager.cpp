@@ -245,8 +245,7 @@ void nw::snd::internal::driver::HardwareManager::SetOutputMode(OutputMode mode)
 // 0x004CD2D0 | nintendogs:callseq-callee [tier A]
 void nw::snd::internal::driver::HardwareManager::FinalizeEffect(AuxBus bus)
 {
-    const nn::snd::CTR::AuxBusId busId = static_cast<nn::snd::CTR::AuxBusId>(bus);
-    nn::snd::CTR::ClearEffect(busId);
+    nn::snd::CTR::ClearEffect(static_cast<nn::snd::CTR::AuxBusId>(bus));
     for (int i = 0; i < DSP_EFFECT_TYPE_COUNT; ++i) {
         DspEffect& effect = m_DspEffects[bus][i];
         if (effect.state != DspEffect::STATE_ENABLED) {
@@ -268,7 +267,7 @@ void nw::snd::internal::driver::HardwareManager::FinalizeEffect(AuxBus bus)
     if (list.empty()) {
         return;
     }
-    nn::snd::CTR::ClearAuxCallback(busId);
+    nn::snd::CTR::ClearAuxCallback(static_cast<nn::snd::CTR::AuxBusId>(bus));
     m_AuxCallbackTicks[bus] = nn::os::Tick(0);
     for (ut::LinkList<FxBase, 4>::iterator it = list.begin(); it != list.end(); ++it) {
         ut::LinkList<FxBase, 4>::GetPointerFromNode(it.GetNode())->Finalize();

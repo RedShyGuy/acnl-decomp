@@ -72,18 +72,18 @@ oml::framework::Result BsMenuLetterStock::Calc()
     const bool isBusy = m_IsBusy || button->IsSelectOkDone() || button->IsSelectOkOngoing();
     DragIconControl* control = &m_Control;
     if (isBusy) {
-        control->m_Flags |= ButtonActionControl::DISABLED;
+        control->SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        control->m_Flags &= ~ButtonActionControl::DISABLED;
+        control->SetFlags(ButtonActionControl::DISABLED, false);
     }
     control->DragIconControl::Update();
     m_Window.LetterDragStockWindow::Update();
     const bool isDisabled = m_IsBusy || control->IsSelectOkDone() || control->IsSelectOkOngoing() ||
                             control->m_IsDragging;
     if (isDisabled) {
-        button->m_Flags |= ButtonActionControl::DISABLED;
+        button->SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        button->m_Flags &= ~ButtonActionControl::DISABLED;
+        button->SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_Stock.ChangeListBase::Update();
     Call();
@@ -318,9 +318,8 @@ void BsMenuLetterStock::Action_Discard()
 {
     GetLetter(m_SelectedIndex)->Clear();
     UpdateIcon(m_SelectedIndex);
-    DragIconControl* control = &m_Control;
-    SoundMgr::PlaySound(SE_SYS_ERASE, control->GetCurrentPan());
-    control->Reset();
+    SoundMgr::PlaySound(SE_SYS_ERASE, m_Control.GetCurrentPan());
+    m_Control.Reset();
     Change(&BsMenuLetterStock::State_Main);
 }
 
@@ -394,7 +393,7 @@ oml::framework::Result BsMenuLetterStock::Initialize()
         m_Control.AddGroup(&m_Stock.m_HolderGroup);
         m_Control.AddGroup(&m_Stock.m_PageGroup);
         m_Control.AddGroup(&m_Stock.m_IconGroup);
-        m_Control.m_Flags |= ButtonActionControl::ENABLE_BUTTON_SHORTCUT;
+        m_Control.SetFlags(ButtonActionControl::ENABLE_BUTTON_SHORTCUT, true);
         Start("BsMenuLetterStock", s_StateInfos, 7);
         m_InitStep++;
         break;

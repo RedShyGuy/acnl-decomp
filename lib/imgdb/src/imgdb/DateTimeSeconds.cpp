@@ -209,7 +209,10 @@ void imgdb::DateTimeSeconds::ConvertToDateTimeString(char* buffer, int size) con
 // 0x00755924 | nintendogs:bytes [tier B]
 bool imgdb::DateTimeSeconds::IsInvalid() const
 {
-    return m_Seconds < GetMinSeconds().m_Seconds || m_Seconds > GetMaxSeconds().m_Seconds;
+    if (m_Seconds < GetMinSeconds().m_Seconds || m_Seconds > GetMaxSeconds().m_Seconds) {
+        return true;
+    }
+    return false;
 }
 
 } // namespace imgdb

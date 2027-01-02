@@ -59,9 +59,7 @@ void SoundSharedObjMgr::WriteVariable(u32 soundId, const void* owner, s16 value,
             sead::SoundHandle* handle = &m_Entries[i].obj->m_HandleSet.m_Handles[0];
             if (handle != NULL && handle->GetId() == soundId) {
                 nw::snd::SequenceSoundHandle sequence(handle);
-                if (sequence.m_pSound != NULL) {
-                    sequence.m_pSound->WriteVariable(variable, value);
-                }
+                sequence.WriteVariable(variable, value);
             }
         }
     }

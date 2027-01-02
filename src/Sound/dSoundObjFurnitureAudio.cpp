@@ -156,7 +156,10 @@ bool SoundObjFurnitureAudio::IsMusicFinished()
 bool SoundObjFurnitureAudio::IsMusicLoaded()
 {
     SoundRoomMusicPlayer* player = SoundRoomMusicPlayer::s_pInstance;
-    return player != NULL && player->m_State == SoundRoomMusicPlayer::STATE_LOADED;
+    if (player == NULL) {
+        return false;
+    }
+    return player->m_State == SoundRoomMusicPlayer::STATE_LOADED;
 }
 
 // 0x007264C4

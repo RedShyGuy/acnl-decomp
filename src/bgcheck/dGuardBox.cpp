@@ -26,9 +26,14 @@ void bgcheck::GuardBox::Set(const ssys::ma::Vec3& base, const ssys::ma::Vec3& si
                             Callback callback)
 {
     math::Angle16 angle;
-    angle.value = 0;
     MoveBg::Set(base, size, angle, group, mask, 0, 1.0f);
     m_pCallback = callback;
+}
+
+// 0x006F8954 (name is ours)
+void bgcheck::GuardBox::SetMask(u32 mask)
+{
+    Body::SetMask(mask);
 }
 
 } // namespace bgcheck

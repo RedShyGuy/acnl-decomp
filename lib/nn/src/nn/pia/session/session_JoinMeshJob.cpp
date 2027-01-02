@@ -767,18 +767,11 @@ nn::pia::session::JoinMeshJob::~JoinMeshJob()
 {
     CancelConnectingToHost();
     if (m_pConnectCallContext != NULL) {
-        m_pConnectCallContext->~CallContext();
-        pead::FreeMemory(m_pConnectCallContext);
+        common::DeleteObject(m_pConnectCallContext);
     }
-    if (m_pStationConnectionInfos != NULL) {
-        common::DeleteArray(m_pStationConnectionInfos);
-    }
-    if (m_pStationIndices != NULL) {
-        common::DeleteArray(m_pStationIndices);
-    }
-    if (m_pIsSkipped != NULL) {
-        common::DeleteArray(m_pIsSkipped);
-    }
+    common::DeleteArray(m_pStationConnectionInfos);
+    common::DeleteArray(m_pStationIndices);
+    common::DeleteArray(m_pIsSkipped);
 }
 
 // 0x00733580 (name is ours)

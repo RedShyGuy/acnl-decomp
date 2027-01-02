@@ -237,10 +237,11 @@ bool net::Net::SendTextMessage(const u32* principalId, const wchar_t* text)
 bool net::Net::HasMyPrincipalId()
 {
     FriendList* friendList = FriendList::s_pInstance;
-    if (friendList == NULL) {
-        return false;
+    bool result = false;
+    if (friendList != NULL) {
+        result = friendList->GetMyPrincipalId() != 0;
     }
-    return friendList->GetMyPrincipalId() != 0;
+    return result;
 }
 
 // 0x0050D9D8 (name is ours)

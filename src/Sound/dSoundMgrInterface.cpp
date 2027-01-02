@@ -163,7 +163,7 @@ void SoundMgr::SCalcInterface()
     if (s_pInstance == NULL || !s_Interface.isInitialized || s_Interface.isDisabled) {
         return;
     }
-    SoundDataLoadThread::Wake();
+    SWakeDataLoadThread();
     SCalc();
     SUpdateRiverMgr();
     SUpdateSeaMgr();

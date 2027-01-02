@@ -858,8 +858,9 @@ s32 item::GetIndex(const SvFgName& item)
     if (entry == NULL) {
         return -1;
     }
+    const s32 id = item.id & ~0x8000;
     const u8 kind = entry->kind < KIND_END ? entry->kind : static_cast<u8>(KIND_DEFAULT);
-    return (item.id & ~0x8000) - Func5360A8(kind)->first;
+    return id - Func5360A8(kind)->first;
 }
 
 // 0x006BA2A8 (name is ours)

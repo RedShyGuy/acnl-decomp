@@ -52,8 +52,8 @@ public:
     u8 m_TurnDirection;       // 0x10 ChaseAngle: 1/2 the long way round
     Param m_Param;            // 0x14
     f32 m_ArriveDistance;     // 0x1C the NPC has arrived when it is this close (plus its speed)
-    s16 m_TargetAngle;        // 0x20
-    s16 m_TurnStep;           // 0x22 the turn per frame (ChaseAngle)
+    math::Angle16 m_TargetAngle; // 0x20
+    math::Angle16 m_TurnStep; // 0x22 the turn per frame (ChaseAngle)
     s16 m_TurnDelta;          // 0x24 the turn of the last frame
     bool m_IsKeepSpeed;       // 0x26 the speed does not drop when the NPC looks away from the target
     bool m_IsNoSlowDown;      // 0x27 (for one frame) no slowing down near the target

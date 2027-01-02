@@ -376,7 +376,7 @@ void SoundLivePlayer::Update()
     }
 
     nw::snd::SequenceSoundHandle sequence(&m_Handle);
-    u32 tick = sequence.m_pSound != NULL ? sequence.m_pSound->GetTick() : 0;
+    u32 tick = sequence.GetTick();
     u32 now = tick + s_LookaheadTicks;
 
     // the note that plays
@@ -393,22 +393,20 @@ void SoundLivePlayer::Update()
     }
 
     s16 value = -1;
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->ReadVariable(0, &value);
+    if (sequence.IsAttached()) {
+        sequence.ReadVariable(0, &value);
     }
     if (static_cast<u32>(value + 1) <= 2) {
         m_Variable0 = value;
     }
     value = -1;
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->ReadVariable(1, &value);
-    }
+    sequence.ReadVariable(1, &value);
     if (static_cast<u32>(value) <= 1) {
         m_Variable1 = value;
     }
     value = -1;
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->ReadVariable(2, &value);
+    if (sequence.IsAttached()) {
+        sequence.ReadVariable(2, &value);
     }
     if (static_cast<u32>(value + 1) <= 2) {
         m_Variable2 = m_Variable2 >= value ? m_Variable2 : value;
@@ -569,8 +567,8 @@ void SoundLivePlayer::FreeBuffers()
     if (!m_IsAllocated) {
         return;
     }
-    if (m_Handle.m_pSound != NULL) {
-        m_Handle.m_pSound->Stop(0);
+    if (m_Handle.IsAttached()) {
+        m_Handle.Stop(0);
     }
     for (s32 i = 0; i < NOTE_TABLE_NUM; i++) {
         delete[] m_pNoteTables[i];

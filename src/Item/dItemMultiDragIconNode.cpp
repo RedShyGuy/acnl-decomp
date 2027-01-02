@@ -54,7 +54,11 @@ void ItemMultiDragIconNode::FUN_002b72e0()
 // 0x00328994
 void ItemMultiDragIconNode::SetMarker(bool show)
 {
-    m_pSelectCircle->m_Alpha = show ? 255 : 0;
+    if (show) {
+        m_pSelectCircle->m_Alpha = 255;
+    } else {
+        m_pSelectCircle->m_Alpha = 0;
+    }
     m_IsMarked = show;
     m_SeOk = show ? SE_SYS_ITEM_ICON_MARKING_OFF : SE_SYS_ITEM_ICON_MARKING_ON;
     m_OkSoundEnabled = true;

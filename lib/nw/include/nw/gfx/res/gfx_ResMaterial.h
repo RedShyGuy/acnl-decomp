@@ -141,7 +141,7 @@ struct ResMaterialData
     u32 revision;                        // 0x008
     ut::Offset name;                     // 0x00C
     s32 userDataCount;                   // 0x010
-    ut::Offset userDataDic;              // 0x014
+    ut::DicOffset userDataDic;             // 0x014
     u32 flags;                           // 0x018
     u32 textureCoordinateConfig;         // 0x01C which coordinators the texture units use (low byte)
     u32 translucencyKind;                // 0x020 TranslucencyKind (low byte)

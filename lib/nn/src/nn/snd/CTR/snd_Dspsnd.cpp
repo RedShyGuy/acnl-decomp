@@ -460,7 +460,8 @@ bool nn::snd::CTR::Dspsnd::SetChannelPlayStop(u8 channel)
         return false;
     }
     DspChannelParam* param = GetChannelParam(channel);
-    param->m_PlayState &= ~0xFF;
+    u16& playState = param->m_PlayState;
+    playState &= ~0xFF;
     param->m_DirtyFlags |= CHANNEL_DIRTY_PLAY_STATE;
     nn::dsp::CTR::UnlockComponent();
     return true;

@@ -95,7 +95,12 @@ bool AcInsectFieldFly::SetTargetNeighbor(s16 angle)
     m_IsDirectionBlocked = (freeMask & (1 << direction)) == 0;
     if (m_IsDirectionBlocked) {
         // the nearest free direction, on a random side first
-        const s32 side = GetRandom(2) != 0 ? 1 : -1;
+        s32 side;
+        if (GetRandom(2) != 0) {
+            side = 1;
+        } else {
+            side = -1;
+        }
         for (s32 i = 1; i <= 4; i++) {
             u32 d = (direction + side * i) & 7;
             if (freeMask & (1 << d)) {

@@ -270,5 +270,23 @@ int FindHash(RegistrationList** found, const void* hash)
     return -1;
 }
 } // namespace detail
+
+// 0x0034CC64 (name is ours)
+nn::Result GetSizeInfo(SizeInfo* info, const void* cro)
+{
+    return Module::GetSizeInfo(info, cro);
+}
+
+// 0x0034CD7C (name is ours)
+bool Module::Finalize()
+{
+    return DoFinalize();
+}
+
+// 0x0034CE10 (name is ours)
+bool Module::Initialize()
+{
+    return DoInitialize();
+}
 } // namespace ro
 } // namespace nn

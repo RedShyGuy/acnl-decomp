@@ -382,7 +382,8 @@ void UpdateGrassAndHouseRoomsDay(s32 days, const nn::fnd::DateTimeParameters* to
             for (u32 z = 0; z < ACRE_ROW_NUM; z++) {
                 for (u32 x = 0; x < ACRE_COLUMN_NUM; x++) {
                     const char* name = GetBgNameString(*Func75EBB4(map, x, z));
-                    textures[z][x] = nw::gfx::res::ResTexture(loader->GetGraphicsFile().ptr()->textures.GetData(name));
+                    textures[z][x] =
+                        nw::gfx::res::ResTexture(loader->GetGraphicsFile().ptr()->textures.dic.GetData(name));
                 }
             }
         }

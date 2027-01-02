@@ -502,7 +502,7 @@ public:
     bool IsOn(); // 0x007510AC
     bool IsTheremin(); // 0x007510B8
     bool IsWallItem(); // 0x007510D0
-    void GetUnits(FtrUnitList* out, const ssys::ma::Vec3* offset, const math::Angle16* angle,
+    void GetUnits(FtrUnitList* out, const ssys::ma::Vec3* offset, const math::Angle16& angle,
                                   nn::math::MTX34* mtx); // 0x007510E4
     bool IsRoomParamFlag2(); // 0x007518B0
     const SvFgName* GetOrientedItem(); // 0x007518CC
@@ -511,7 +511,7 @@ public:
     const ssys::ma::Vec3* GetCenterPosition(); // 0x007519D4
     bool IsChair16Or17(); // 0x00751A48
     void GetDrawMatrix(nn::math::MTX34* out, const ssys::ma::Vec3* offset,
-                                       const math::Angle16* angle); // 0x00751A64
+                                       const math::Angle16& angle); // 0x00751A64
     void GetDrawTranslation(ssys::ma::Vec3* out); // 0x00751D5C
     u8 GetPlaceType(); // 0x00751D80
     bool IsChair15(); // 0x00751D88
@@ -534,7 +534,7 @@ public:
     bool CanCarry(); // 0x0075225C
     // the unit of the furniture on the field (false: not placed)
     bool GetPlacedUnit(s32* x, s32* z, const ssys::ma::Vec3* offset,
-                                       const math::Angle16* angle); // 0x00752298
+                                       const math::Angle16& angle); // 0x00752298
     bool IsChair20(); // 0x00752400
     // mode: WorldPositionMode
     void GetWorldPosition(ssys::ma::Vec3* out, u32 mode); // 0x0075242C
@@ -557,7 +557,7 @@ public:
     u8 GetLayer(); // 0x00752A3C
     bool IsChair11Or18(); // 0x00752A4C
     bool IsChair12(); // 0x00752A68
-    void GetMatrix(nn::math::MTX34* out, const ssys::ma::Vec3* offset, const math::Angle16* angle,
+    void GetMatrix(nn::math::MTX34* out, const ssys::ma::Vec3* offset, const math::Angle16& angle,
                                    bool isFull); // 0x00752A80
     f32 GetTopHeight(); // 0x00752D1C
     u8 GetFtrType(); // 0x00752D50
@@ -585,10 +585,10 @@ public:
     void SetAudioKind(u32 kind); // 0x0056F190
     void SetupLight(); // 0x0056F9C0
     void UpdateShadow(const ssys::ma::Vec3* position); // 0x0056FCA0
-    u32 GetUnitInfo(const ssys::ma::Vec3* offset, const math::Angle16* angle); // 0x0056FE34
+    u32 GetUnitInfo(const ssys::ma::Vec3* offset, const math::Angle16& angle); // 0x0056FE34
     bool SetupRemake(nw::os::IAllocator* allocator); // 0x0056FF7C
-    bool CanRotate(const math::Angle16* angle, bool isOnTable); // 0x00570550
-    bool CanRotateOnTable(const math::Angle16* angle); // 0x005705BC
+    bool CanRotate(const math::Angle16& angle, bool isOnTable); // 0x00570550
+    bool CanRotateOnTable(const math::Angle16& angle); // 0x005705BC
     void AddToParent(); // 0x0057087C
     void RemoveFromParent(); // 0x005709D0
     void UpdateRotation(); // 0x00570D28
@@ -619,7 +619,7 @@ public:
     bool BeginAppear(); // 0x00572BBC
     bool BeginTalkEnd(); // 0x00572D38
     static bool IsFtrAudio(AcFtr* ftr); // 0x00572D40
-    bool StartRotate(const math::Angle16* delta, bool isFast); // 0x00572D6C
+    bool StartRotate(const math::Angle16& delta, bool isFast); // 0x00572D6C
     void SetAnimSpeed(u32 mask, f32 speed); // 0x00572E08
     bool TurnOffAudio(); // 0x00572FD4
     void DetachFromParent(); // 0x00573018
@@ -672,7 +672,7 @@ public:
     void RegisterBg(); // 0x00576CB0
     void UpdateUnits(bool flag, const ssys::ma::Vec3* offset, math::Angle16 angle, bool updateIndex); // 0x0057630C
     void MoveBy(const ssys::ma::Vec3* offset, math::Angle16 angle, bool updateCache, bool detach); // 0x00576AAC
-    bool CanPlaceAt(const ssys::ma::Vec3* offset, const math::Angle16* angle, bool flag); // 0x00576D68
+    bool CanPlaceAt(const ssys::ma::Vec3* offset, const math::Angle16& angle, bool flag); // 0x00576D68
     bool CanPlaceAt(const ssys::ma::Vec3* offset); // 0x005775E0
     void RemoveUnits(bool flag, bool alsoLayer1); // 0x005775F8
     void UpdateBg(); // 0x00577DA8

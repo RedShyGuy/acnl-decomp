@@ -17,7 +17,7 @@ struct ResTextureData
     u32 m_Unknown0x8;      // 0x08
     ut::Offset name;       // 0x0C
     s32 userDataCount;     // 0x10
-    ut::Offset userDataDic; // 0x14
+    ut::DicOffset userDataDic;// 0x14
 };
 ASSERT_SIZE(ResTextureData, 0x18);
 
@@ -137,6 +137,9 @@ public:
     // (inline)
     explicit ResReferenceTexture(const void* pData = NULL) : ResTexture(pData) {}
     const ResReferenceTextureData* ptr() const { return static_cast<const ResReferenceTextureData*>(m_pData); }
+    // (inline; names are ours) the texture the reference is resolved to
+    ResTexture GetTarget() const { return ResTexture(ptr()->target.ToPtr()); }
+    void ClearTarget() { ptr()->target.m_Offset = 0; }
     ResReferenceTextureData* ptr() { return const_cast<ResReferenceTextureData*>(static_cast<const ResReferenceTextureData*>(m_pData)); }
 };
 

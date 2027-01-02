@@ -110,8 +110,8 @@ inline s32 GetFlakeCountOf(weather::Weather weather)
 // the swing of a flake around its center
 inline void SwingFlake(BsWeatherSnow::Flake* flake, f32 centerX, f32 centerZ)
 {
-    flake->m_Position.x = centerX + nn::math::CosIdx(flake->m_SwingAngle) * SWING_RADIUS;
-    flake->m_Position.z = centerZ + nn::math::SinIdx(flake->m_SwingAngle) * SWING_RADIUS;
+    flake->m_Position.x = centerX + math::CosIdx(flake->m_SwingAngle) * SWING_RADIUS;
+    flake->m_Position.z = centerZ + math::SinIdx(flake->m_SwingAngle) * SWING_RADIUS;
 }
 } // namespace
 
@@ -185,7 +185,7 @@ bool BsWeatherSnow::EndInitialize()
     // the texture of the resource
     m_ResourceLoader.Read(TEXTURE_AREA_SIZE_SNOW, VERTEX_AREA_SIZE_SNOW, INDEX_AREA_SIZE_SNOW);
     m_ResourceLoader.InitializeCgfx(&m_Allocator, NULL, false);
-    const void* texture = m_ResourceLoader.GetGraphicsFile().ptr()->textures.GetData(0);
+    const void* texture = m_ResourceLoader.GetGraphicsFile().ptr()->textures.dic.GetData(0);
     const nw::gfx::res::ResImageTextureData* imageTexture =
         nw::gfx::res::DynamicCastData<nw::gfx::res::ResImageTextureData>(texture, nw::gfx::res::ResTexture::TYPE_IMAGE);
     if (texture == NULL) {
@@ -301,7 +301,8 @@ BsWeatherSnow* BsWeatherSnow::GetInstance()
 // 0x0022B000 (name is ours)
 void BsWeatherSnow::DrawFunc(nw::gfx::MeshRenderer* renderer, void* userData)
 {
-    static_cast<BsWeatherSnow*>(userData)->DrawFlakes(renderer);
+    BsWeatherSnow* weather = static_cast<BsWeatherSnow*>(userData);
+    weather->DrawFlakes(renderer);
 }
 
 // 0x0022B010 (name is ours)
@@ -339,8 +340,8 @@ void BsWeatherSnow::DrawFlakes(nw::gfx::MeshRenderer* /*renderer*/)
                 u16 angle = static_cast<s32>(flake->m_Position.z * degreesPerUnit * math::DEG_TO_ANGLE16);
                 f32 distance = flake->m_Position.y + radius;
                 x = flake->m_Position.x;
-                y = nn::math::CosIdx(angle) * distance;
-                z = nn::math::SinIdx(angle) * distance;
+                y = math::CosIdx(angle) * distance;
+                z = math::SinIdx(angle) * distance;
             } else {
                 x = flake->m_Position.x;
                 y = flake->m_Position.y;

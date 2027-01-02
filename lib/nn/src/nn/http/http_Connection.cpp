@@ -237,7 +237,8 @@ nn::Result nn::http::Connection::GetProgress(u32* pReceived, u32* pTotal) const
     if (!s_LibManager.m_IsInitialized) {
         return nn::Result(RESULT_NOT_INITIALIZED);
     }
-    return s_LibManager.m_Ipc.GetConnectionProgress(m_Handle, pReceived, pTotal);
+    ConnectionIpc& ipc = s_LibManager.m_Ipc;
+    return ipc.GetConnectionProgress(m_Handle, pReceived, pTotal);
 }
 
 // 0x007371C4 | fefates:bytes [tier B]
@@ -252,7 +253,8 @@ nn::Result nn::http::Connection::GetSslError(int* pError) const
     if (!s_LibManager.m_IsInitialized) {
         return nn::Result(RESULT_NOT_INITIALIZED);
     }
-    return s_LibManager.m_Ipc.GetConnectionSslError(m_Handle, pError);
+    ConnectionIpc& ipc = s_LibManager.m_Ipc;
+    return ipc.GetConnectionSslError(m_Handle, pError);
 }
 
 // 0x00737218 | fefates:bytes [tier B]

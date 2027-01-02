@@ -1,3 +1,4 @@
+#include "nn/pia/common/common_NewArray.h"
 #include "nn/pia/inet/inet_NatTraverser.h"
 #include "nn/nex/nex_Credentials.h"
 #include "nn/nex/nex_Globals.h"
@@ -36,13 +37,11 @@ nn::pia::inet::NatTraverser::~NatTraverser()
 {
     m_pProtocol = NULL;
     if (m_pOldStationUrl != NULL) {
-        m_pOldStationUrl->~StationURL();
-        pead::FreeMemory(m_pOldStationUrl);
+        common::DeleteObject(m_pOldStationUrl);
         m_pOldStationUrl = NULL;
     }
     if (m_pNewStationUrl != NULL) {
-        m_pNewStationUrl->~StationURL();
-        pead::FreeMemory(m_pNewStationUrl);
+        common::DeleteObject(m_pNewStationUrl);
         m_pNewStationUrl = NULL;
     }
 }

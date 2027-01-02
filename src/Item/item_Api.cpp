@@ -276,11 +276,11 @@ bool Func749310(const item::ParamItemEntry* entry)
 // 0x00749354
 bool Func749354(const item::ParamItemEntry* entry)
 {
-    if (!Func749394(entry)) {
-        return false;
+    if (Func749394(entry)) {
+        const u8 type = Func7493C4(entry);
+        return type == 2 || type == 3;
     }
-    const u8 type = Func7493C4(entry);
-    return type == 2 || type == 3;
+    return false;
 }
 
 // (the furniture kind of the item is not FTR_KIND_DEFAULT)
@@ -288,18 +288,14 @@ bool Func749354(const item::ParamItemEntry* entry)
 bool Func749394(const item::ParamItemEntry* entry)
 {
     const u8 kind = entry->ftr;
-    if (kind >= AcFtr::FTR_KIND_NUM) {
-        return false;
-    }
-    return kind != AcFtr::FTR_KIND_DEFAULT;
+    return kind < AcFtr::FTR_KIND_NUM && kind != AcFtr::FTR_KIND_DEFAULT;
 }
 
 // (AcFtr::FtrType: the high four bits of ParamItemEntry::type, 0 for 6 or more)
 // 0x007493C4
 u8 Func7493C4(const item::ParamItemEntry* entry)
 {
-    const u32 type = entry->type >> 4;
-    return type < 6 ? type : 0;
+    return (entry->type >> 4) < 6 ? (entry->type >> 4) : 0;
 }
 
 namespace item {

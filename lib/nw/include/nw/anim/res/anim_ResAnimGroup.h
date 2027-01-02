@@ -31,7 +31,7 @@ struct ResAnimGroupData
     u32 m_Unknown0x8;      // 0x8
     u32 targetType;        // 0xC TargetType
     s32 memberCount;       // 0x10
-    ut::Offset memberDic;  // 0x14 ResDicPatricia of the ResAnimGroupMemberData
+    ut::DicOffset memberDic; // 0x14 ResDicPatricia of the ResAnimGroupMemberData
     s32 blendOpCount;      // 0x18
     ut::Offset blendOps;   // 0x1C the kind of each blend operation (u32 array, see AnimGroup)
     u32 evaluationTiming;  // 0x20 in which pass of the scene update the group is animated (0 or 1)
@@ -53,13 +53,12 @@ public:
     u32 GetBlendOpType(int index) const { return m_pData->blendOps.To<u32>()[index]; }
     ut::ResDicPatricia GetMemberDic() const
     {
-        ut::ResDicPatricia dic(m_pData->memberDic.To<ut::ResDicPatricia::Data>());
-        return dic;
+        return m_pData->memberDic.GetDic();
     }
     // the member at index (the order of the dictionary)
     ResAnimGroupMember GetMember(int index) const
     {
-        return ResAnimGroupMember(GetMemberDic().GetDataByIndex(index));
+        return ResAnimGroupMember(m_pData->memberDic.GetData(index));
     }
 
     const ResAnimGroupData* m_pData; // 0x0

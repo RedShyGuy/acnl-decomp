@@ -60,7 +60,8 @@ void FtrList::Update()
 // 0x0060D254 slot 0x14
 void FtrList::Draw()
 {
-    ssys::ma::lyt::LayoutMgr::Get()->Register(&m_Tab.m_Layout, true);
+    Tab<TAB_NUM>& tab = m_Tab;
+    ssys::ma::lyt::LayoutMgr::Get()->Register(&tab.m_Layout, true);
     CatalogBase::Draw();
 }
 
@@ -106,7 +107,8 @@ bool FtrList::SetupItems()
 // 0x0060D230 slot 0x38
 void FtrList::InitializeScroll()
 {
-    m_ScrollBar.Scroll(m_Tab.m_Scroll[m_Tab.m_Current]);
+    Tab<TAB_NUM>& tab = m_Tab;
+    m_ScrollBar.Scroll(tab.m_Scroll[tab.m_Current]);
 }
 
 // 0x0060D1E8 slot 0x44
@@ -121,7 +123,8 @@ void FtrList::UpdateItemNum()
 // 0x0060D578 slot 0x4C
 void FtrList::OnEnterIn()
 {
-    m_Tab.Change(&Tab<TAB_NUM>::State_In);
+    Tab<TAB_NUM>& tab = m_Tab;
+    tab.Change(&Tab<TAB_NUM>::State_In);
     Reset();
 }
 

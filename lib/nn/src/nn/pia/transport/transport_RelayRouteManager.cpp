@@ -942,7 +942,10 @@ bool nn::pia::transport::RelayRouteManager::DecideBrokenRouteRelayStation(unsign
 nn::Result nn::pia::transport::RelayRouteManager::UpdateRttBetweenRelayNodeData(const unsigned char* rttTable, unsigned int size)
 {
     u32 n = GetStationNum();
-    if (size != n || !common::IsValidPointer(rttTable)) {
+    if (size != n) {
+        return common::RESULT_INVALID_ARGUMENT;
+    }
+    if (!common::IsValidPointer(rttTable)) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     for (u32 i = 0; i < n; i++) {

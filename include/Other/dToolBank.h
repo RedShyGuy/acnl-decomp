@@ -138,7 +138,7 @@ public:
     void AddToScene(s32 sceneIdx); // 0x006BF6AC
     void AddExtrasToScene(s32 sceneIdx); // 0x006BF6D0
     // the pinwheel in the wind of a moving actor (from: the last, to: the current position, angle: its direction)
-    void UpdateWindmill(const ssys::ma::Vec3* from, const ssys::ma::Vec3* to, const math::Angle16* angle); // 0x006C08F4
+    void UpdateWindmill(const ssys::ma::Vec3* from, const ssys::ma::Vec3* to, const math::Angle16& angle); // 0x006C08F4
     // the sound position and the frames of the animations of the shown model
     void UpdateFrames(); // 0x006C0A98
     // the player hooked the fish: the float at position (FLOAT_STATE_HOOKED)
@@ -158,7 +158,7 @@ public:
     void BiteFloat(const Actor* actor, const nn::math::MTX34* matrix); // 0x006C21C8
     void HoldFloat(const Actor* actor, const nn::math::MTX34* matrix, u16 followFrames); // 0x006C21D8
     // the balloon string of the shown slot is released in direction (false: no balloon)
-    bool ReleaseBalloon(const math::Angle16* direction); // 0x006C2520
+    bool ReleaseBalloon(const math::Angle16& direction); // 0x006C2520
     // the float falls to landing (from position; the water flag is set)
     void ThrowFloatToWater(const Actor* actor, const nn::math::MTX34* matrix, const ssys::ma::Vec3* position,
                            const ssys::ma::Vec3* landing); // 0x006C25DC

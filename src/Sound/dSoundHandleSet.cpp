@@ -44,9 +44,7 @@ void SoundHandleSetBase::ApplyParam(nw::snd::SoundHandle* handle, s32 priorityOf
         } else if (surroundPan > 2.0f) {
             surroundPan = 2.0f;
         }
-        if (handle->m_pSound != NULL) {
-            handle->m_pSound->SetSurroundPan(surroundPan);
-        }
+        handle->SetSurroundPan(surroundPan);
     }
     if (param->isPriority == true) {
         s32 priority = param->priority - priorityOffset;
@@ -55,9 +53,7 @@ void SoundHandleSetBase::ApplyParam(nw::snd::SoundHandle* handle, s32 priorityOf
         } else if (priority > 127) {
             priority = 127;
         }
-        if (handle->m_pSound != NULL) {
-            handle->m_pSound->SetPlayerPriority(priority);
-        }
+        handle->SetPlayerPriority(priority);
     }
 }
 

@@ -25,7 +25,7 @@ void collision::World::Body::Set(Shape* shape, u32 group, u32 mask)
     m_Mask = mask;
 }
 
-// 0x006F8954 (name is ours)
+// 0x006F8958 (name is ours)
 void collision::World::Body::SetMask(u32 mask)
 {
     m_Mask = mask;

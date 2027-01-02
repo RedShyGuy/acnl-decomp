@@ -20,10 +20,7 @@ public:
     AudioSettingParameter(); // 0x0012CBD0
     virtual bool isKindOf(const RuntimeTypeInfo::Interface* typeInfo) const // 0x0074D4D8 (name is ours)
     {
-        if (typeInfo == getTypeInfoStatic()) {
-            return true;
-        }
-        return TaskParameter::isKindOf(typeInfo);
+        return typeInfo == getTypeInfoStatic() ? true : TaskParameter::isKindOf(typeInfo);
     }
     virtual const RuntimeTypeInfo::Interface* getTypeInfo() const // 0x0074D48C (name is ours)
     {

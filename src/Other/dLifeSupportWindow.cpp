@@ -93,7 +93,7 @@ void LifeSupportWindow::StartIn()
 // 0x002CE7B4 Neutral
 void LifeSupportWindow::Trans_Neutral()
 {
-    m_List.m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_List.m_Control.SetFlags(ButtonActionControl::DISABLED, false);
     m_IsDecided = false;
 }
 
@@ -108,7 +108,7 @@ bool LifeSupportWindow::IsInDone() const
 void LifeSupportWindow::Trans_In()
 {
     m_List.SetupItems();
-    m_List.m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_List.m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     if (IsInitiativeSelected()) {
         const s32 selected = g_LifeSupportSetting.selected;
         nw::lyt::Pane* cursor = m_List.m_pCursor;
@@ -227,7 +227,7 @@ void LifeSupportWindow::Trans_StampDemo()
 // 0x002CEEA0 Out
 void LifeSupportWindow::Trans_Out()
 {
-    m_List.m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_List.m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     if (g_Unknown954378 != 0) {
         m_List.m_InOut.SetInEnd();
         m_List.m_InOut.SetState(InOutAnimation::STATE_OUT);

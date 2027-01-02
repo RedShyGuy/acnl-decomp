@@ -8,11 +8,11 @@ u32 nw::anim::res::ResTextureAnim::Setup(os::IAllocator* /*pAllocator*/, gfx::re
 {
     u32 result = gfx::RESULT_SUCCESS;
     for (int i = 0; i < GetTextureCount(); ++i) {
-        if (GetTexture(i)->target.ToPtr() != NULL) {
+        if (GetTexture(i).GetTarget().IsValid()) {
             continue;
         }
         gfx::res::ReferenceTarget<gfx::res::ResTexture> target =
-            gfx::res::GetReferenceTextureTarget(gfx::res::ResReferenceTexture(GetTexture(i)), graphicsFile);
+            gfx::res::GetReferenceTextureTarget(GetTexture(i), graphicsFile);
         if (!target.isFound) {
             result |= gfx::res::RESULT_TEXTURE_NOT_FOUND;
         }

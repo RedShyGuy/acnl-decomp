@@ -924,7 +924,11 @@ void SvNpcDataUnk173A4::Func5BE20C(u32 bit)
 void SvPlayerUnk8D6C::Func5BE220(u32 value)
 {
     SendItemResult(&unk_0xC, value);
-    unk_0x9 = value != 0 ? 1 : 2;
+    if (value != 0) {
+        unk_0x9 = 1;
+    } else {
+        unk_0x9 = 2;
+    }
 }
 
 // 0x005BE25C (name is ours)

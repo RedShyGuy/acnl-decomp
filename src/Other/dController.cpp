@@ -57,7 +57,10 @@ bool Controller::IsTrigAIfAllowed()
     if (applet::ErrEulaMgr::IsInputBlocked()) {
         return false;
     }
-    return (GetController()->mPadTrig & A) != 0;
+    if ((GetController()->mPadTrig & A) != 0) {
+        return true;
+    }
+    return false;
 }
 
 // 0x00522480

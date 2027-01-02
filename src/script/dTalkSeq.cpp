@@ -1356,7 +1356,11 @@ void TalkSeq::Tag10_1(const Tag* tag)
     SvPlayer* player = SvGetCurrentPlayer();
     u32 index;
     if (player != NULL && player->playerInfo.IsValid()) {
-        index = (player->playerInfo.playerData.gender & 1) != 0 ? 1 : 0;
+        if ((player->playerInfo.playerData.gender & 1) != 0) {
+            index = 1;
+        } else {
+            index = 0;
+        }
     } else {
         index = 0;
     }
@@ -1423,10 +1427,10 @@ void TalkSeq::TagBranchHour(const Tag* tag)
     s32 to = labels[1];
     s32 hour = m_pOwner->m_pDate->hour;
     bool isInRange;
-    if (to < from) {
-        isInRange = hour >= from || hour < to;
-    } else {
+    if (to >= from) {
         isInRange = hour >= from && hour < to;
+    } else {
+        isInRange = hour >= from || hour < to;
     }
     u32 index = isInRange ? 2 : 3;
     Branch(labels[index]);
@@ -1552,9 +1556,8 @@ void TalkSeq::Tag10_14(const Tag* tag)
     if (netgame::IsMultiPlayer()) {
         index = 0;
     } else {
-        netgame::ConnectMgr& connect = netgame::NetGameMgr::s_pInstance->m_ConnectMgr;
-        if (connect.IsConnected(netgame::ConnectMgr::CONNECTION_RANDOM_MATCH) ||
-            connect.IsConnected(netgame::ConnectMgr::CONNECTION_BEST_FRIEND)) {
+        if (netgame::NetGameMgr::s_pInstance->m_ConnectMgr.IsConnected(netgame::ConnectMgr::CONNECTION_RANDOM_MATCH) ||
+            netgame::NetGameMgr::s_pInstance->m_ConnectMgr.IsConnected(netgame::ConnectMgr::CONNECTION_BEST_FRIEND)) {
             index = 2;
         } else {
             index = 1;

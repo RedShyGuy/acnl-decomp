@@ -150,7 +150,7 @@ const NpcTalkRecept::FlowHandlerTable<NpcTalkRecept::EventFunc> s_GameEventTable
 // 0x009548A4
 s16 g_Unknown9548A4 = static_cast<s32>(g_Unknown881B3C * 1152.0f);
 // 0x009548A6
-s16 g_Unknown9548A6 = 4096;
+math::Angle16 g_Unknown9548A6(4096);
 // 0x009548A8
 NpcTalkRecept* NpcTalkRecept::s_pCheckRecept;
 
@@ -230,7 +230,7 @@ NpcTalkRecept::NpcTalkRecept(AcNpc* npc)
     m_GameCount = 0;
     m_WinCount = 0;
     m_LoseCount = 0;
-    m_Flags = BitFlag19();
+    m_Flags = BitFlag<19>();
     m_Flags.Set(FLAG_FACE_TALK, false);
     m_Flags.Set(FLAG_UNKNOWN_1, true);
     m_Flags.Set(FLAG_UNKNOWN_2, true);

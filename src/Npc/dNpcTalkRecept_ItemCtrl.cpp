@@ -145,8 +145,8 @@ inline bool TurnBy(AcNpc* npc, s16 angle)
         return false;
     }
     npc->m_Action.m_Unknown554 = 1;
-    const s16 target = npc->m_Rotation.y.value + angle;
-    npc->m_Action.RequestState4(0, &target, &g_Unknown9547E2, 0, g_Unknown8816A4);
+    const math::Angle16 target(npc->m_Rotation.y.value + angle);
+    npc->m_Action.RequestState4(0, target, g_Unknown9547E2, 0, g_Unknown8816A4);
     npc->m_Action.m_Unknown554 = 0;
     return true;
 }
@@ -350,7 +350,7 @@ bool NpcTalkRecept::ItemCtrl::BeginNpcReceive(NpcTalkRecept* owner, const Event*
         } else {
             MakeNearPosition(&position, player, ratio);
             npc->m_Action.m_Unknown554 = 1;
-            npc->m_Action.RequestState1(0, &position, &g_Unknown9547DC, 0, NpcAction::ARRIVE_DISTANCES[0]);
+            npc->m_Action.RequestState1(0, &position, g_Unknown9547DC, 0, NpcAction::ARRIVE_DISTANCES[0]);
             npc->m_Action.m_Unknown554 = 0;
         }
     }
@@ -482,7 +482,7 @@ bool NpcTalkRecept::ItemCtrl::BeginPartnerReceive(NpcTalkRecept* owner, const Ev
         ResetStep();
         MakeNearPosition(&position, npc, ratio);
         partner->m_Action.m_Unknown554 = 1;
-        partner->m_Action.RequestState1(0, &position, &g_Unknown9547DC, 0, NpcAction::ARRIVE_DISTANCES[0]);
+        partner->m_Action.RequestState1(0, &position, g_Unknown9547DC, 0, NpcAction::ARRIVE_DISTANCES[0]);
         partner->m_Action.m_Unknown554 = 0;
     }
     return true;
@@ -1564,7 +1564,7 @@ bool NpcTalkRecept::ItemCtrl::BeginNpcTowel(NpcTalkRecept* owner, const Event*)
     npc->m_HeadCtrl.LookAtNothing(1);
     ResetStep();
     // (away from the camera)
-    m_Angle = Actor::CalcAngleY(&BsCamera::s_pInstance->m_pCamera->m_Eye, &npc->m_Position).value;
+    m_Angle = Actor::CalcAngleY(&BsCamera::s_pInstance->m_pCamera->m_Eye, &npc->m_Position);
     return true;
 }
 

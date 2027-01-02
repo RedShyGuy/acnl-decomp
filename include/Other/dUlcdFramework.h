@@ -13,10 +13,7 @@ public:
     // whether the class is the one of typeInfo or derives from it (the sead pattern; names are ours)
     virtual bool isKindOf(const sead::RuntimeTypeInfo::Interface* typeInfo) const // 0x00718F28
     {
-        if (typeInfo == getTypeInfoStatic()) {
-            return true;
-        }
-        return UlcdDoubleCmdGameFrameworkCtrNw4c::isKindOf(typeInfo);
+        return typeInfo == getTypeInfoStatic() ? true : UlcdDoubleCmdGameFrameworkCtrNw4c::isKindOf(typeInfo);
     }
     virtual const sead::RuntimeTypeInfo::Interface* getTypeInfo() const // 0x00718EDC
     {

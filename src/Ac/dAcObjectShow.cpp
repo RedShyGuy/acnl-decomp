@@ -87,7 +87,7 @@ const f32 s_SplashScales[] = {0.45f, 0.6f, 1.0f, 1.2f, 1.0f, 1.1f, 1.2f, 1.2f};
 // (inline) the file of the loader has a skeletal animation "book"
 inline bool HasBookAnim(const g3d::ResourceLoader* loader)
 {
-    return loader != NULL && loader->m_GraphicsFile.ptr()->skeletalAnims.GetData("book") != NULL;
+    return loader != NULL && loader->m_GraphicsFile.ptr()->skeletalAnims.dic.GetData("book") != NULL;
 }
 } // namespace
 
@@ -299,7 +299,7 @@ bool AcObjectShow::ShowInBook(const SvFgName* item)
                                           s_BookPosition.z + entry->offset.z);
         sead::Matrix34CalcCtr<f32>::multiply(m_Matrix, m_Matrix, translation);
         // (the fish models look along x)
-        const math::Angle16 rotationY = {static_cast<u16>(entry->rotationY.value - QUARTER_TURN)};
+        const math::Angle16 rotationY(static_cast<u16>(entry->rotationY.value - QUARTER_TURN));
         ssys::ma::RotateY(&m_Matrix, rotationY);
         ssys::ma::RotateZ(&m_Matrix, entry->rotationZ);
         ssys::ma::RotateX(&m_Matrix, entry->rotationX);
@@ -351,7 +351,7 @@ void AcObjectShow::UpdateState()
                     m_State = STATE_REEL_IN_END;
                 }
                 const f32 height =
-                    fabsf(nn::math::SinIdx(static_cast<u16>(static_cast<s32>(ratio * -HALF_TURN)))) * REEL_IN_HEIGHT;
+                    fabsf(math::SinIdx(static_cast<u16>(static_cast<s32>(ratio * -HALF_TURN)))) * REEL_IN_HEIGHT;
                 const f32 ratio2 = ratio * ratio;
                 const f32 rest = 1.0f - ratio2;
                 m_ShownPosition.x = leftHand.x * ratio2 + floatPosition.x * rest;
@@ -437,7 +437,7 @@ void AcObjectShow::UpdateState()
         }
         // still in the air: turns towards the target
         s32 rotation = 0;
-        s16 angle = math::GetAngleY(&m_ShownPosition, &m_TargetPosition).value;
+        s16 angle = math::GetAngleY(&m_ShownPosition, &m_TargetPosition);
         if (m_Id == item::FISH_ID_FROG) {
             angle = static_cast<s16>(angle - HALF_TURN_S16);
             rotation = -QUARTER_TURN;
@@ -454,8 +454,8 @@ void AcObjectShow::UpdateState()
             return;
         }
         const math::Angle16 angle = m_Rotation.y;
-        m_ShownPosition.x += SHADOW_SPEED * nn::math::SinIdx(angle.value);
-        m_ShownPosition.z += SHADOW_SPEED * nn::math::CosIdx(angle.value);
+        m_ShownPosition.x += SHADOW_SPEED * math::SinIdx(angle.value);
+        m_ShownPosition.z += SHADOW_SPEED * math::CosIdx(angle.value);
         m_Position = m_ShownPosition;
         if (ssys::ma::Chase(&m_Alpha, 0, SHADOW_FADE_STEP)) {
             m_State = STATE_NONE;
@@ -557,8 +557,8 @@ bool AcObjectShow::ShowShadow()
         AcFishFieldBase::GetSwimHeight(static_cast<const ssys::ma::Vec3&>(m_ShownPosition), static_cast<u8>(id));
     const math::Angle16 angle = m_Rotation.y;
     const f32 length = AcFishFieldBase::GetShadowLength(size) * SHADOW_LENGTH_SCALE;
-    m_ShownPosition.x += length * nn::math::SinIdx(angle.value);
-    m_ShownPosition.z += length * nn::math::CosIdx(angle.value);
+    m_ShownPosition.x += length * math::SinIdx(angle.value);
+    m_ShownPosition.z += length * math::CosIdx(angle.value);
     m_NextItem = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY_CAN));
     m_ShowItem = SvFgName(SvFgName::s_Empty);
     return true;
@@ -585,8 +585,8 @@ void AcObjectShow::ReleaseFish(const SvFgName* item, const ssys::ma::Vec3* posit
         const AcPlayer* player = PlayerGetActorEntry(static_cast<netgame::PlayerNo>(m_Player), false);
         if (player != NULL) {
             const math::Angle16 angle = player->m_Rotation.y;
-            point.x += SWIM_RELEASE_DISTANCE * nn::math::SinIdx(angle.value);
-            point.z += SWIM_RELEASE_DISTANCE * nn::math::CosIdx(angle.value);
+            point.x += SWIM_RELEASE_DISTANCE * math::SinIdx(angle.value);
+            point.z += SWIM_RELEASE_DISTANCE * math::CosIdx(angle.value);
             if (FdInfo::IsPart95E93ENonZero(point, FIELD_NAME_CURRENT)) {
                 m_TargetPosition = point;
             }
@@ -610,14 +610,14 @@ void AcObjectShow::ReleaseFish(const SvFgName* item, const ssys::ma::Vec3* posit
             const math::Angle16 angle = math::GetAngleY(&m_TargetPosition, position);
             for (s32 i = 0; i < RELEASE_STEP_NUM; i++) {
                 ssys::ma::Vec3 point = m_TargetPosition;
-                point.x += s_ReleaseStep * nn::math::SinIdx(angle.value);
-                point.z += s_ReleaseStep * nn::math::CosIdx(angle.value);
+                point.x += s_ReleaseStep * math::SinIdx(angle.value);
+                point.z += s_ReleaseStep * math::CosIdx(angle.value);
                 const f32 px = position->x - point.x;
                 const f32 pz = position->z - point.z;
                 if (px * px + pz * pz <= s_ReleaseNearDistanceSq) {
                     const f32 back = -FdInfo::UNIT_WORLD_SIZE_XF;
-                    m_TargetPosition.x += back * nn::math::SinIdx(angle.value);
-                    m_TargetPosition.z += back * nn::math::CosIdx(angle.value);
+                    m_TargetPosition.x += back * math::SinIdx(angle.value);
+                    m_TargetPosition.z += back * math::CosIdx(angle.value);
                     break;
                 }
                 if (FdInfo::IsPart95E93ENonZero(point, FIELD_NAME_CURRENT)) {
@@ -712,9 +712,8 @@ void AcObjectShow::CreateInsect()
     const u32 arg = AcObjectBase::MakeCreateArg(m_Id, 0, 0, 1, netgame::GetMyPlayerNo() == m_Player);
     ssys::ma::Vec3 position;
     math::Angle16 angle;
-    angle.value = 0;
     PlayerGetPositionAndAngle(&position, &angle, m_Player, true);
-    const math::Angle16Vec3 rotation = {{0}, angle, {0}};
+    const math::Angle16Vec3 rotation(0, angle, 0);
     {
         sead::ScopedCurrentHeapSetter setter(m_Allocator.m_pHeap);
         AcInsectFieldBase* insect = static_cast<AcInsectFieldBase*>(
@@ -756,7 +755,7 @@ bool AcObjectShow::PlaceModel(const SvFgName* item, const ssys::ma::Vec3* positi
         ResourceGetSkeletal::SetAnim(ANIM_GET_7, 1.0f);
     }
     m_Position = *position;
-    const math::Angle16Vec3 rotate = {{static_cast<u16>(rotation)}, m_Rotation.y, {0}};
+    const math::Angle16Vec3 rotate(static_cast<u16>(rotation), m_Rotation.y, 0);
     MakeWorldCurveMatrixNoCamera(&m_Matrix, position, &rotate);
     m_ViewCenter.x = m_Matrix.m[0][3];
     m_ViewCenter.y = m_Matrix.m[1][3];

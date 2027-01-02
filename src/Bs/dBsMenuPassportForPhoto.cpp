@@ -130,7 +130,8 @@ oml::framework::Result BsMenuPassportForPhoto::Calc()
 // 0x0032F640 slot 0x18
 oml::framework::Result BsMenuPassportForPhoto::Finalize()
 {
-    static_cast<SoPaCaWindowBase&>(m_Passport).Finalize();
+    SoPaCaWindowBase& window = m_Passport;
+    window.Finalize();
     return oml::framework::RESULT_SUCCESS;
 }
 

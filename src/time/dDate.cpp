@@ -47,8 +47,8 @@ s32 Func2FD4D8(const nn::fnd::DateTimeParameters* a, const nn::fnd::DateTimePara
 {
     nn::fnd::DateTime dateTimeA = nn::fnd::DateTime::FromParameters(*a);
     nn::fnd::DateTime dateTimeB = nn::fnd::DateTime::FromParameters(*b);
-    if (flag && (s_State.flags & FLAG_BEFORE_FIRST_DAY) != 0 && dateTimeA < dateTimeB) {
-        dateTimeA += nn::fnd::TimeSpan::FromNanoSeconds(s_State.yearsSpan);
+    if (flag && (s_Flags & FLAG_BEFORE_FIRST_DAY) != 0 && dateTimeA < dateTimeB) {
+        dateTimeA += s_YearsSpan;
     }
     // the days (the nanoseconds divided by 86400 * 10^9)
     return (dateTimeA - dateTimeB).DivideNanoSeconds(0x683FFF6F48F948E3LL, 45);
@@ -69,7 +69,7 @@ namespace time {
 // 0x003004A8
 void Func3004A8(nn::fnd::DateTimeParameters* date)
 {
-    if (s_State.flags & FLAG_BIT3) {
+    if (s_Flags & FLAG_BIT3) {
         nn::fnd::DateTimeParameters day = s_CurrentDate;
         Func308EF0(&day);
         *date = day;
@@ -77,15 +77,15 @@ void Func3004A8(nn::fnd::DateTimeParameters* date)
     }
     if (g_SvIsSaveMemoryValid && GetGardenPlus()->data.townData.townData1.IsValid() &&
         SvTimeIsValid(&GetGardenPlus()->data.townData.dayInfo.savedTime)) {
-        SvTimeClear(&s_State.savedTime);
+        SvTimeClear(&s_SavedTime);
         *date = SvTimeToParameters(&GetGardenPlus()->data.townData.dayInfo.savedTime);
         return;
     }
-    if (!SvTimeIsValid(&s_State.savedTime)) {
-        SvTimeSet(&s_State.savedTime, s_CurrentDate);
-        SvTimeNormalize(&s_State.savedTime);
+    if (!SvTimeIsValid(&s_SavedTime)) {
+        SvTimeSet(&s_SavedTime, s_CurrentDate);
+        SvTimeNormalize(&s_SavedTime);
     }
-    *date = SvTimeToParameters(&s_State.savedTime);
+    *date = SvTimeToParameters(&s_SavedTime);
 }
 } // namespace time
 
@@ -122,10 +122,10 @@ bool IsDateInRange(nn::fnd::DateTimeParameters date, nn::fnd::DateTimeParameters
     if (time < endTime) {
         return true;
     }
-    if (time < beginTime) {
-        return false;
+    if (time >= beginTime) {
+        return true;
     }
-    return true;
+    return false;
 }
 
 // 0x00301B70 (name is ours)

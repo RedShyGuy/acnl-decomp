@@ -65,7 +65,8 @@ void BsMenuRandomHeadsUp::Trans_TextOut()
 // 0x002F3480 (name from the table)
 void BsMenuRandomHeadsUp::State_NextMessage()
 {
-    if (--m_Timer > 0) {
+    m_Timer--;
+    if (m_Timer > 0) {
         return;
     }
     Change(&BsMenuRandomHeadsUp::State_TextOut);
@@ -109,7 +110,8 @@ void BsMenuRandomHeadsUp::Trans_NextMessage()
 // 0x002F34BC (name from the table)
 void BsMenuRandomHeadsUp::State_FirstMessage()
 {
-    if (--m_Timer > 0) {
+    m_Timer--;
+    if (m_Timer > 0) {
         return;
     }
     Change(&BsMenuRandomHeadsUp::State_TextOut);

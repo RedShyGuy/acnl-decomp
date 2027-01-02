@@ -7,14 +7,13 @@
 #include "Bs/dBsFtrMgr.h"
 #include "Bs/dBsFtrMgrExtern.h"
 #include "fgobj/dPlace.h"
+#include "ftr/dSeatPermission.h"
 #include "collision/dCylinder.h"
 #include "field/dFieldTypes.h"
 #include "g3d/modelEffect/dModelEffectHandle.h"
 #include "isfactory/dTourType.h"
 #include "ssys/ma/dVec3.h"
-#include "Other/dBitFlag3.h"
-#include "Other/dBitFlag50.h"
-#include "Other/dBitFlag96.h"
+#include "Other/dBitFlag.h"
 #include "Other/dEmoticonActionEx.h"
 #include "Other/dEmoticonId.h"
 #include "Other/dFootMark.h"
@@ -720,7 +719,8 @@ public:
     static f32 Func651E94Entry(); // 0x00651E90
     static f32 Func6508A4Entry(); // 0x006508A0
     // Func651E94 times PLAYER_CONST_8878F4 (the factor of kind 5; called by game code at 0x006B1D74)
-    static f32 Func669A9C(); // 0x00669A9C
+    static f32 Func669AA0(); // 0x00669AA0
+    static f32 Func669AA0Entry(); // 0x00669A9C
     // m_Item88C is placed at the left hand or the tool (an ObjectOther; a fish, insect, feather, snowflake, amulet or
     // SMP item is shown in the hand by BsShowMgr) and cleared
     void PlaceItem88C(); // 0x0064E014
@@ -793,7 +793,13 @@ public:
     // m_Rotation.y turns to target by step (UpdateRotationY; true when it is already there; name is ours)
     bool TurnYTo(math::Angle16 target, s16 step); // 0x00654BFC
     // stops walking (the original calls it everywhere)
-    void StopMove(); // 0x0064FE40
+    void StopMove() // 0x0064FE40
+    {
+        m_ActionFlags.Clear(ACTION_FLAG_MOVING);
+        m_TargetSpeed = 0.0f;
+        m_SpeedStep = 0.0f;
+        m_Speed = 0.0f;
+    }
     // (the own player) the fanfare for an item that was got (PlayerSimpleMessage::FANFARE_GET_1), once per message;
     // with fadeHornet the music of the hornets fades out first
     void StartFanfareGet(bool fadeHornet); // 0x0064E850
@@ -861,9 +867,9 @@ public:
     bool DoEmoticonAction(EmoticonId emoticon, u32 endKind, u32 delay, u32 duration, u32 isCameraSet,
                           const math::Angle16* angle, u32 npcNotify, u32 isLoop); // 0x00674490
     // CEREMONY_TREE_HOLD: the player steps from where it stands (or to position, unless NULL) and turns by angle
-    bool StartCeremonyTreeHold(const math::Angle16* angle, const ssys::ma::Vec3* position); // 0x00674670 (name is ours)
+    bool StartCeremonyTreeHold(const math::Angle16& angle, const ssys::ma::Vec3* position); // 0x00674670 (name is ours)
     // (names are ours) ENTER_CONNECTION_STAIR to target, SHAKE_TREE_WAIT at the unit of the tree
-    bool StartEnterConnectionStair(const ssys::ma::Vec3* target, const math::Angle16* angle, u8 isUp); // 0x0067459C
+    bool StartEnterConnectionStair(const ssys::ma::Vec3* target, const math::Angle16& angle, u8 isUp); // 0x0067459C
     bool StartShakeTreeWait(s32 x, s32 z, u8 hasBees); // 0x00674634
     // CEREMONY_TREE_PUT: the player steps from where it stands (or to position, unless NULL) and keeps its rotation
     // (or turns to angle, unless NULL)
@@ -1004,13 +1010,26 @@ public:
     s32 RequestPitfallOrUnknown1EAt(const ssys::ma::Vec3* position); // 0x007660F0
     // ftr::RequestSeat with position (name is ours)
     void RequestSeat(const ssys::ma::Vec3* position); // 0x00765624
+    // the functions of the furniture API for the bed and the chair of the player (dAcPlayerFtr.cpp; names are ours)
+    ftr::SeatPermission GetBedLiedownPermission(); // 0x004E2104
+    ftr::SeatPermission GetBedTurnPermission(); // 0x004E2118
+    ftr::SeatPermission GetBedStandupPermission(); // 0x004E2B58
+    ftr::SeatPermission GetChairSitdownPermission(); // 0x004E3C78
+    ftr::SeatPermission GetChairStandupPermission(); // 0x004E3DF0
+    void ReleaseBed(); // 0x004E3C8C
+    void ReleaseChair(); // 0x004E4714
+    void RequestBedTurn(const ssys::ma::Vec3* position); // 0x004E3CE4
+    void RequestBedStandup(const ssys::ma::Vec3* position); // 0x004E3F98
+    void RequestChairStandup(const ssys::ma::Vec3* position); // 0x004E5140
+    void RequestChairSitdown(const ssys::ma::Vec3* position); // 0x007666CC
+    s32 CheckStandupFront(const ssys::ma::Vec3* position, math::Angle16 angle); // 0x004E5B2C
     // HumanAnimName::MENU_THINK_1/2 (by PlayerState::FLAG_THINK_2) with the blend frames (name is ours)
     void PlayMenuThinkAnim(f32 frame); // 0x0065201C
     // (the own player) the pinwheel of the held tool turns in the wind of the movement (with its sound when it turns
     // fast enough)
     void UpdateWindmillTool(); // 0x00651CC8
     // a foot mark at position (foot 0: left, 1: right, with the kind of the shoes; else a right one of kind 2)
-    bool PutFootMark(const ssys::ma::Vec3* position, math::Angle16 angleY, u32 foot); // 0x00651DC0
+    bool PutFootMark(const ssys::ma::Vec3* position, s16 angleY, u32 foot); // 0x00651DC0
     // m_Speed chases speed by step (MoveTo; true when it is already there)
     bool SetTargetSpeed(f32 speed, f32 step); // 0x00651EB0
     // the wait animation: swimming, sitting (PlaySitWaitAnim) or HumanAnimName::NML_WAIT_1
@@ -1217,7 +1236,7 @@ public:
     // the height of the player) and the angle from there to the furniture
     bool FindFtrSwitchHigh(s32* x, s32* z, ssys::ma::Vec3* position, math::Angle16* angle); // 0x007663A8
     // FTR_SWITCH_HIGH at the unit of the furniture (name is ours)
-    bool StartFtrSwitchHigh(s32 x, s32 z, const ssys::ma::Vec3* position, const math::Angle16* angle); // 0x0067F968
+    bool StartFtrSwitchHigh(s32 x, s32 z, const ssys::ma::Vec3* position, const math::Angle16& angle); // 0x0067F968
     // (Reset Surveillance Center, g_ModuleReMoCntA9F8 and not m_Unknown5AC[1]; name is ours) the player stands on the
     // unit below (7, 2) within 1.6 units of its center, facing north (within 0x2000 of 0x8000), i.e. in front of the
     // voice-recognition machine (Nookipedia: saying "scramble" into the microphone sends Resetti out):
@@ -1350,7 +1369,7 @@ public:
     // the exhibition StartIdleOrRetrieveTool instead; name is ours)
     bool StartFaint(u8 kind); // 0x00665C8C
     // starts PlayerAction::FTR_HOLD_WAIT at position with angle (from the modules; name is ours)
-    bool StartFtrHoldWait(const ssys::ma::Vec3* position, const math::Angle16* angle); // 0x00665D40
+    bool StartFtrHoldWait(const ssys::ma::Vec3* position, const math::Angle16& angle); // 0x00665D40
     // starts the jump into the sea (PlayerAction::JUMP) to target; a long jump when the water lies more than two
     // units below the player (name is ours)
     bool StartJump(const ssys::ma::Vec3* target, math::Angle16 angle); // 0x00665D8C
@@ -1466,10 +1485,10 @@ public:
     u32 GetEffectGround(const ssys::ma::Vec3* position) const; // 0x007642B4
     // the smoke of the running steps at position (not while it hits a wall or walks slower than Func651E94; with
     // isFull the full size, else 0.75)
-    void PutRunSmoke(const ssys::ma::Vec3* position, const math::Angle16* angleY, bool isFull); // 0x006525E0
+    void PutRunSmoke(const ssys::ma::Vec3* position, const math::Angle16& angleY, bool isFull); // 0x006525E0
     // the effect of sliding into handle (the one before is released)
     void PutSlideEffect(SeadParticleHandle* handle, const ssys::ma::Vec3* position,
-                        const math::Angle16* angleY); // 0x00652710
+                        const math::Angle16& angleY); // 0x00652710
     // the effects of PutRunSmoke by EffectGround
     static const s32 s_RunSmokeEffects[EFFECT_GROUND_NUM];
     // an effect by EffectGround with the callback of its particles (s_SlideEffects, s_DownEffects)
@@ -1591,7 +1610,7 @@ public:
     // the actions DIVE_END, DOOR_EXIT, MOVE_FTR and THROW_INSECTFISH with their data (names are ours)
     bool StartDiveEnd(const SvFgName& item, f32 unknown4, u8 unknown8); // 0x00658370
     bool StartDoorExit(u8 unknown0, u8 unknown1); // 0x00658400
-    bool StartMoveFtr(const ssys::ma::Vec3* position, const math::Angle16* angle); // 0x00658434
+    bool StartMoveFtr(const ssys::ma::Vec3* position, const math::Angle16& angle); // 0x00658434
     bool StartThrowInsectfish(const SvFgName* item, const nn::math::VEC3* position, u8 unknown9,
                                               u8 unknown10); // 0x00658480
     // (inline copy) the pockets of the player are full (no empty slot; false without the player) (name is ours)
@@ -1667,10 +1686,10 @@ public:
     // ENTER_CONNECTION_WALK, with isWalk2 ENTER_CONNECTION_WALK_2 or (with isAutocamp) ENTER_AUTOCAMP
     // (ActionEnterConnectionWalk; name is ours)
     bool StartEnterConnectionWalk(const ssys::ma::Vec3& position, const ssys::ma::Vec3& remotePosition,
-                                                  const math::Angle16* angle, u8 unknown9, bool isWalk2,
+                                                  const math::Angle16& angle, u8 unknown9, bool isWalk2,
                                                   bool isAutocamp); // 0x0066BD58
     // ENTER_DOWNTOWN (ActionEnterConnectionWalk without remotePosition; name is ours)
-    bool StartEnterDowntown(const ssys::ma::Vec3& position, const math::Angle16* angle,
+    bool StartEnterDowntown(const ssys::ma::Vec3& position, const math::Angle16& angle,
                                             u8 unknown9); // 0x0068A368
     // (StartUseItem) with the toy hammer: in a multiplayer session HAMMER_SWING at another player in reach of the
     // hammer body (GetHammerBody: its radius + 16 around, between its bottom - 42 and its top), at an obstacle ahead
@@ -1767,7 +1786,7 @@ public:
     bool StartRodCast(bool isCheckOnly); // 0x0067066C
     // (names are ours) AUTOCAMP_DANCE at position (called from ModuleAutoCamp), CHEST_WAIT (only called from a
     // module), FILL_HOLE_WAIT at the unit, SIGNBOARD_WAIT at position with the face 1..4
-    bool StartAutocampDance(const ssys::ma::Vec3& position, const math::Angle16* angle); // 0x00670770
+    bool StartAutocampDance(const ssys::ma::Vec3& position, const math::Angle16& angle); // 0x00670770
     bool StartChestWait(u8 unknown0); // 0x006707BC
     bool StartFillHoleWait(s32 x, s32 z); // 0x006707E8
     bool StartSignboardWait(const ssys::ma::Vec3& position, math::Angle16 angle, u8 face); // 0x0067081C
@@ -1850,7 +1869,7 @@ public:
     // requests of an action with its action data (names are ours)
     bool StartChestOpen(const ssys::ma::Vec3* position, math::Angle16 angle, u8 unknown); // 0x0065EC18
     bool StartUnknown227(u8 unknown); // 0x0065EC68
-    bool StartDoorKnock(const ssys::ma::Vec3* position, const math::Angle16* angle, u32 isTalk, s32 sound,
+    bool StartDoorKnock(const ssys::ma::Vec3* position, const math::Angle16& angle, u32 isTalk, s32 sound,
                         u32 enterUnknown1); // 0x0065EC94
     bool StartFtrTurn(u8 unknown); // 0x0065ED10
     bool StartTrainWalkBegin(u8 unknown); // 0x0065ED3C
@@ -1870,7 +1889,7 @@ public:
     bool StartNetCatchPutaway(const SvFgName* item, u8 unknown4, u8 unknown5, const nn::math::VEC3* position); // 0x0065A7EC
     bool StartApproachDoor(const ssys::ma::Vec3* position, const math::Angle16* angle, u8 next, f32 frame,
                            u8 walkKind); // 0x0065A874
-    bool StartWaitNpc(const math::Angle16* angle, u8 unknown3, u8 turnDivisor, u8 unknown4); // 0x0065A90C
+    bool StartWaitNpc(const math::Angle16& angle, u8 unknown3, u8 turnDivisor, u8 unknown4); // 0x0065A90C
     bool StartThink(f32 frame); // 0x0065A964
     // (names are ours) the sleep actions SLEEP, CHAIR_SLEEP_WAIT, CHAIR_SLEEP_2 and SWIM_SLEEP from frame
     bool StartSleep(f32 frame); // 0x00665FF8
@@ -1879,7 +1898,7 @@ public:
     bool StartSwimSleep(f32 frame); // 0x00678F74
     bool StartPostOpen(const ssys::ma::Vec3* position, math::Angle16 angle); // 0x0065A9A4
     // (name is ours) ROD_FISH_SHOW at the structure on the unit (x, z), facing angle
-    bool StartRodFishShow(const math::Angle16* angle, s32 x, s32 z); // 0x00686854
+    bool StartRodFishShow(const math::Angle16& angle, s32 x, s32 z); // 0x00686854
     // (name is ours) a second copy of StartPostOpen with POST_OPEN_2
     bool StartPostOpen2(const ssys::ma::Vec3* position, math::Angle16 angle); // 0x00686898
     // FORTUNE_SEIZA_2 with the byte of its data (name is ours)
@@ -1916,7 +1935,7 @@ public:
     // the actions FTR_BED_STANDUP and DOOR_ENTER with their data (names are ours)
     bool StartFtrBedStandup(const ssys::ma::Vec3* position, math::Angle16 angle, u8 unknown5, u8 unknown6,
                             u8 unknown7); // 0x0065539C
-    bool StartDoorEnter(u8 unknown0, const nn::math::VEC3_* position, const math::Angle16* angle, u8 unknown1,
+    bool StartDoorEnter(u8 unknown0, const nn::math::VEC3_* position, const math::Angle16& angle, u8 unknown1,
                         u8 unknown8); // 0x006553FC
     // the effects of a dive (PARTICLE_CG_PLY_DIVEBUBBLE at the head, PARTICLE_CG_PLY_DIVEFOOT at the feet) that do
     // not run yet (name is ours)
@@ -2026,8 +2045,8 @@ public:
     void ProcessAxeBounce(); // 0x00682790
     // the own player with a tool to retrieve (ACTION_FLAG_NEED_RETRIEVE_TOOL, a kept tool in its save, a tool on the
     // model): an umbrella opens again (UMBRELLA_OPEN, not with Func5C2244), another tool comes back with
-    // PUTAWAY_HELD_ITEM_TALK (isToolLight, emoticon; not with FLAG0_UNKNOWN_6 of g_PlayerWork.flags, Func5C2834 or
-    // Func5C2244); FLAG0_UNKNOWN_6 is cleared; else StartIdle(frame); always true (name is ours)
+    // PUTAWAY_HELD_ITEM_TALK (isToolLight, emoticon; not with FLAG_UNKNOWN_6 of g_PlayerWork.flags, Func5C2834 or
+    // Func5C2244); FLAG_UNKNOWN_6 is cleared; else StartIdle(frame); always true (name is ours)
     bool StartIdleOrRetrieveTool(f32 frame, bool emoticon); // 0x0067D14C
     // (EndInitialize, EndFinalize) the own player on an outdoor stage sets PlayerWork::UNK_FLAG_2 (not on a stage of
     // KIND_SCREEN; in the village not during DOOR_EXIT_WAIT; name is ours)
@@ -2035,7 +2054,7 @@ public:
     // (inline functions of the original with copies in the shared code)
     bool Func7665AC(const ssys::ma::Vec3* position); // 0x007665AC
     // the player is outside of the box around the target of the camera (only on an outdoor stage; true without a
-    // camera or with UnknownAAEAD4::FLAG1_UNKNOWN_0); stationRatio (m_Unknown1524) moves the near limit in z from
+    // camera or with UnknownAAEAD4::FLAG_UNKNOWN_8); stationRatio (m_Unknown1524) moves the near limit in z from
     // PLAYER_CONST_887C3C to -16 units (name is ours)
     bool IsOutsideCameraView(f32 stationRatio); // 0x00763090
     // the walking animation for the speed: NML_DASH_1(_G) above PLAYER_CONST_887880 * 4, NML_RUN_1 above
@@ -2060,9 +2079,9 @@ public:
     void RelocateFromBlockedUnit(); // 0x006708A8
     // (StartInitialize) the own player: the start actions UNKNOWN_7..UNKNOWN_11 become IDLE (with
     // ACTION_FLAG_UNKNOWN_12; UNKNOWN_7 also gives the players a party popper, PlayerReplaceHeldItemsEntry, 8 sets
-    // ACTION_FLAG_UNKNOWN_55, 9 ACTION_FLAG_UNKNOWN_57, 11 UnknownAAEAD4::FLAG0_UNKNOWN_3) and BOAT_GET_UP_PREPARE becomes
-    // BOAT_SITTING (also with FLAG0_UNKNOWN_3); then m_State gets the stage, the position, the rotation, the start action,
-    // FLAG_MOVING and the flags2 of PlayerOwnWork::unk_0x1A (name is ours)
+    // ACTION_FLAG_UNKNOWN_55, 9 ACTION_FLAG_UNKNOWN_57, 11 UnknownAAEAD4::FLAG_UNKNOWN_3) and BOAT_GET_UP_PREPARE
+    // becomes BOAT_SITTING (also with FLAG_UNKNOWN_3); then m_State gets the stage, the position, the rotation, the
+    // start action, FLAG_MOVING and the flags2 of PlayerOwnWork::unk_0x1A (name is ours)
     void InitializeOwnState(); // 0x00688264
     // (DoAction, before the begin function; name is ours) the flags 0..3 of the action; the own player starts or ends
     // the demo order 5 when the action needs it (interrupted, TALK_POSE_UNKNOWN_6, or no talk pose while a demo order
@@ -2861,6 +2880,7 @@ public:
     void BeginMenuShowOff(const PlayerState* state); // 0x00659B20
     void UpdateMenuShowOff(); // 0x00652F10
     void EndMenuShowOff(PlayerAction::Name next, PlayerState* state); // 0x00662064
+    void ReleaseInsectZoomEffect(); // 0x00662068
     static void ApplySvMenuShowOff(netgame::PlayerNo player, const PlayerState* state); // 0x006866E0
     // EAT_ITEM (147)
     void BeginEatItem(const PlayerState* state); // 0x00657784
@@ -3016,6 +3036,7 @@ public:
     void BeginRodFail(const PlayerState* state); // 0x0068774C
     void UpdateRodFail(); // 0x006814C0
     void EndRodFail(PlayerAction::Name next, PlayerState* state); // 0x0065E224
+    void HoldFloatInHand(); // 0x0065E228
     static void ApplySvRodFail(netgame::PlayerNo player, const PlayerState* state); // 0x0068CD70
     // ROD_WAIT (178)
     void BeginRodWait(const PlayerState* state); // 0x00673A28
@@ -3548,9 +3569,9 @@ public:
 
         ssys::ma::Vec3 position; // 0x0
         math::Angle16 unknownC;  // 0xC (passed by value as a word)
-        BitFlag7 unknownE;       // 0xE Input pressed in the frame (bits 1..4: CheckStartActions starts
+        BitFlag<7> unknownE;     // 0xE Input pressed in the frame (bits 1..4: CheckStartActions starts
                                  //     PlayerAction::UNKNOWN_228)
-        BitFlag7 unknownF;       // 0xF Input held
+        BitFlag<7> unknownF;     // 0xF Input held
     };
     // (0x8E4: three of them, the constructor shifts them like a history; names are ours)
     struct StampEntry
@@ -3626,8 +3647,8 @@ public:
 
     // (the layout from the constructor 0x0068EC58 and the destructor 0x0068F210; ARMCC puts the first member into the
     // tail padding of PlayerSimpleMessage, so it starts at 0x171; unknown members are named after their offsets)
-    BitFlag96 m_ActionFlags;                           // 0x171 ActionFlag (name after libgarden)
-    BitFlag50 m_AddedMixes;                            // 0x17D the BGM mixes AddMixOnce switched on (name is ours)
+    BitFlag<96> m_ActionFlags;                         // 0x171 ActionFlag (name after libgarden)
+    BitFlag<50> m_AddedMixes;                          // 0x17D the BGM mixes AddMixOnce switched on (name is ours)
     // (UpdateStruggle; names are ours)
     FrameTimer m_StruggleLeft;                         // 0x184 the struggle left until the player is free (300)
     FrameTimer m_StruggleCooldown;                     // 0x186 the frames until the input counts again
@@ -3834,7 +3855,7 @@ public:
     u8 m_Unknown1109[3];                               // 0x1109
     SeadParticleHandle m_Particle110C;                 // 0x110C
     SlingshotShot m_SlingshotShots[SLINGSHOT_SHOT_MAX]; // 0x1124
-    BitFlag3 m_SlingshotShotFlags;                     // 0x12C8 the shots that fly
+    BitFlag<3> m_SlingshotShotFlags;                   // 0x12C8 the shots that fly
     u8 m_Unknown12C9[3];                               // 0x12C9
     ssys::ma::Vec3 m_SlingshotPosition;                // 0x12CC where the shots start
     u8 m_IsSlingshotSoundOn;                           // 0x12D8 the flying sound of the shots plays (ShootSlingshot)
@@ -3979,12 +4000,12 @@ inline math::Angle16 AcPlayer::GetSlingshotAim(ssys::ma::Vec3* start) const
             continue;
         }
         const s16 angle = static_cast<s16>(
-            0x10000 - math::Angle16::Atan2(target->z - start->z, target->y - start->y).value);
+            0x10000 - math::Angle16::Atan2(target->z - start->z, target->y - start->y));
         if (best > angle) {
             best = angle;
         }
     }
-    math::Angle16 aim = {0};
+    math::Angle16 aim(0);
     if (best >= static_cast<s16>(SLINGSHOT_AIM_MIN_DEGREES * 0x10000 / 360) &&
         static_cast<s16>(SLINGSHOT_AIM_MAX_DEGREES * 0x10000 / 360) >= best) {
         aim.value = best;
@@ -4011,10 +4032,7 @@ inline void AcPlayer::SwingTreeAt(s32 x, s32 z)
 
 inline bool AcPlayer::IsRemoteActionDone() const
 {
-    if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-        return false;
-    }
-    return m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_3);
+    return !m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_3);
 }
 
 inline f32 AcPlayer::FrameLerp::GetValue() const

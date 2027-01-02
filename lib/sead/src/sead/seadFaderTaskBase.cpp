@@ -13,7 +13,11 @@ void sead::FaderTaskBase::onPhase_(const s32&)
 // 0x00542254 slot 0x18
 void sead::FaderTaskBase::pauseCalcRec(bool pause)
 {
-    mCalcNode.setPauseFlag(pause ? MethodTreeNode::PAUSE_FLAG_ALL : MethodTreeNode::PAUSE_FLAG_NONE);
+    if (pause) {
+        mCalcNode.setPauseFlag(MethodTreeNode::PAUSE_FLAG_ALL);
+    } else {
+        mCalcNode.setPauseFlag(MethodTreeNode::PAUSE_FLAG_NONE);
+    }
 }
 
 // 0x005422BC (name is ours)
@@ -44,7 +48,11 @@ void sead::FaderTaskBase::detachCalcImpl()
 // 0x00542358 slot 0x20
 void sead::FaderTaskBase::pauseCalcChild(bool pause)
 {
-    mCalcNode.setPauseFlag(pause ? MethodTreeNode::PAUSE_FLAG_CHILDREN : MethodTreeNode::PAUSE_FLAG_NONE);
+    if (pause) {
+        mCalcNode.setPauseFlag(MethodTreeNode::PAUSE_FLAG_CHILDREN);
+    } else {
+        mCalcNode.setPauseFlag(MethodTreeNode::PAUSE_FLAG_NONE);
+    }
 }
 
 // 0x005423C0 (name is ours)
@@ -228,7 +236,11 @@ void sead::FaderTaskBase::calcCore_()
 // 0x005429B4 slot 0x10
 void sead::FaderTaskBase::pauseCalc(bool pause)
 {
-    mCalcNode.setPauseFlag(pause ? MethodTreeNode::PAUSE_FLAG_SELF : MethodTreeNode::PAUSE_FLAG_NONE);
+    if (pause) {
+        mCalcNode.setPauseFlag(MethodTreeNode::PAUSE_FLAG_SELF);
+    } else {
+        mCalcNode.setPauseFlag(MethodTreeNode::PAUSE_FLAG_NONE);
+    }
 }
 
 // (out of line: the derived constructors call it)
@@ -255,4 +267,5 @@ sead::FaderTaskBase::~FaderTaskBase()
 {
     // (only the members are destroyed)
 }
+
 } // namespace sead

@@ -494,7 +494,7 @@ void BsSkb::Enter_Write()
     SetInputEnabled(false);
     if (IsLetterWithFrame()) {
         BsMenuLetterEditer* letterMenu = GetLetterMenu();
-        letterMenu->m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+        letterMenu->m_Control.SetFlags(ButtonActionControl::DISABLED, false);
         letterMenu->m_Control.ResetSelectAll();
     }
     m_IsWriting = static_cast<lyt::TextAreaEx*>(m_pTextArea)->m_IsScrolling;
@@ -598,7 +598,7 @@ void BsSkb::State_Wait()
             }
             if (IsLetterWithFrame()) {
                 BsMenuLetterEditer* letterMenu = GetLetterMenu();
-                letterMenu->m_Control.m_Flags |= ButtonActionControl::DISABLED;
+                letterMenu->m_Control.SetFlags(ButtonActionControl::DISABLED, true);
                 letterMenu->m_Control.ResetSelectAll();
             }
             isDecided = true;
@@ -709,7 +709,7 @@ void BsSkb::Enter_ButtonIn()
         isDisabled = false;
         if (IsLetterWithFrame()) {
             BsMenuLetterEditer* letterMenu = GetLetterMenu();
-            letterMenu->m_Control.m_Flags |= ButtonActionControl::DISABLED;
+            letterMenu->m_Control.SetFlags(ButtonActionControl::DISABLED, true);
             letterMenu->m_Control.ResetSelectAll();
             letterMenu->StartMelodyButtonIn();
         }
@@ -969,7 +969,7 @@ void BsSkb::State_Write()
         static_cast<lyt::TextAreaEx*>(m_pTextArea)->m_Unknown0x73A = true;
         if (IsLetterWithFrame()) {
             BsMenuLetterEditer* letterMenu = GetLetterMenu();
-            letterMenu->m_Control.m_Flags |= ButtonActionControl::DISABLED;
+            letterMenu->m_Control.SetFlags(ButtonActionControl::DISABLED, true);
             letterMenu->m_Control.ResetSelectAll();
         }
         Change(&BsSkb::State_ButtonWait);

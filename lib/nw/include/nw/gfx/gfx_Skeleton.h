@@ -31,7 +31,12 @@ public:
     {
         CreateCallbacks(pAllocator, maxCallbacks, isFixedSizeMemory);
     }
-    virtual ~Skeleton();
+    // 0x004B0938 (deleting dtor)
+    virtual ~Skeleton() // 0x004B0944 slot 0x00 | nintendogs:bytes
+    {
+        SafeDestroy(m_pPreCalculateCallbacks);
+        SafeDestroy(m_pPostCalculateCallbacks);
+    }
 
     virtual const TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x0073C960 slot 0x08
     virtual TransformArray* GetLocalTransforms() = 0; // slot 0x0C

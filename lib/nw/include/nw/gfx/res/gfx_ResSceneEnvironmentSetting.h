@@ -41,7 +41,7 @@ struct ResSceneEnvironmentSettingData
     u32 m_Unknown0x8;        // 0x08
     ut::Offset name;         // 0x0C
     s32 userDataCount;       // 0x10
-    ut::Offset userDataDic;  // 0x14
+    ut::DicOffset userDataDic; // 0x14
     ResArrayInfo cameras;    // 0x18
     ResArrayInfo lightSets;  // 0x20 ResLightSetData
     ResArrayInfo fogs;       // 0x28

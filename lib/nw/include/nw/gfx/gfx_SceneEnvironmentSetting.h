@@ -42,7 +42,8 @@ public:
 
     // (inline)
     SceneEnvironmentSetting(os::IAllocator* pAllocator, res::ResSceneObject resObject) : SceneObject(pAllocator, resObject) {}
-    virtual ~SceneEnvironmentSetting();
+    // 0x004A2928 (deleting dtor)
+    virtual ~SceneEnvironmentSetting() {} // 0x004A2934 slot 0x00 (name is ours)
 
     virtual const TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x0073C498 slot 0x08
 

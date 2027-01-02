@@ -286,8 +286,7 @@ const SvPlayerId* SvNpcSickness::PickOtherGiver(const SvPersonalId* player) cons
     s32 num = 0;
     s32 picked = -1;
     for (s32 i = 0; i < 3; i++) {
-        const SvPlayerId* giver = &medicineGivers[i];
-        if (giver->IsValid() && !IsSamePlayer(giver, &player->playerData)) {
+        if (medicineGivers[i].IsValid() && !IsSamePlayer(&medicineGivers[i], &player->playerData)) {
             num++;
             if (Func2FF638(num) == 0) {
                 picked = i;
@@ -302,8 +301,7 @@ const SvPlayerId* SvNpcSickness::PickOtherGiver(const SvPersonalId* player) cons
 bool SvNpcSickness::HasOtherGiver(const SvPersonalId* player) const
 {
     for (s32 i = 0; i < 3; i++) {
-        const SvPlayerId* giver = &medicineGivers[i];
-        if (giver->IsValid() && !IsSamePlayer(giver, &player->playerData)) {
+        if (medicineGivers[i].IsValid() && !IsSamePlayer(&medicineGivers[i], &player->playerData)) {
             return true;
         }
     }

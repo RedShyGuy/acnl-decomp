@@ -132,7 +132,7 @@ void AcInsectFieldSwim::SetSwimTarget(s16 angle, f32 distance)
     if (TraceUnitLine(&target, static_cast<const ssys::ma::Vec3*>(&m_Position), IsInsectSwimUnit) & UNIT_LINE_BLOCKED) {
         target = static_cast<const ssys::ma::Vec3&>(m_Position);
     } else {
-        const s16 direction = math::GetAngleY(&m_Position, &target).value;
+        const s16 direction = math::GetAngleY(&m_Position, &target);
         for (s32 i = 0; i < TARGET_TRIES; i++) {
             if (CanSwim(&target, direction, TARGET_CLEARANCE, TARGET_CLEARANCE)) {
                 break;

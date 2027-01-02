@@ -110,8 +110,8 @@ void BsMenuFriendChatLog::SetupScrollBar()
 // 0x002F1D80 Neutral
 void BsMenuFriendChatLog::Trans_Neutral()
 {
-    const s32 scroll = m_ScrollBar.m_Scroll;
     const s32 prev = m_PrevHistoryNum;
+    const s32 scroll = m_ScrollBar.m_Scroll;
     const s32 num = netgame::NetGameMgr::s_pInstance->m_BestFriendMgr.GetHistoryCount();
     m_HistoryNum = num;
     m_PrevHistoryNum = num;

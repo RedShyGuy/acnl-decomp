@@ -117,9 +117,7 @@ void nw::gfx::TransformNode::ClearUnknown0x12C()
 void nw::gfx::TransformNode::Accept(ISceneVisitor* pVisitor)
 {
     pVisitor->VisitTransformNode(this);
-    for (SceneNode** ppChild = m_Children.begin(); ppChild != m_Children.end(); ++ppChild) {
-        (*ppChild)->Accept(pVisitor);
-    }
+    AcceptChildren(pVisitor);
 }
 
 // 0x0049909C (name is ours)
@@ -145,16 +143,6 @@ nw::gfx::TransformNode::TransformNode(os::IAllocator* pAllocator, res::ResTransf
         m_WorldMatrix = resNode.GetWorldMatrix();
     } else {
         nn::math::ARMv6::MTX34CopyAsm(&m_WorldMatrix, &nn::math::MTX34::Identity());
-    }
-}
-
-// 0x004995F8 slot 0x00 | nintendogs:bytes
-// 0x004995EC (deleting dtor)
-nw::gfx::TransformNode::~TransformNode()
-{
-    if (m_pCalculatedCallbacks != NULL) {
-        m_pCalculatedCallbacks->Destroy();
-        m_pCalculatedCallbacks = NULL;
     }
 }
 

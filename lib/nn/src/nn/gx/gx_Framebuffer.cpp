@@ -56,14 +56,15 @@ FramebufferManager* s_pFramebufferManager;
 Framebuffer* CreateFramebuffer()
 {
     GxAllocateFunction pAllocate = s_pAllocate;
-    if (pAllocate == NULL) {
-        return NULL;
+    if (pAllocate != NULL) {
+        Framebuffer* p =
+            static_cast<Framebuffer*>(pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, sizeof(Framebuffer)));
+        if (p != NULL) {
+            memset(p, 0, sizeof(Framebuffer));
+        }
+        return p;
     }
-    Framebuffer* p = static_cast<Framebuffer*>(pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, sizeof(Framebuffer)));
-    if (p != NULL) {
-        memset(p, 0, sizeof(Framebuffer));
-    }
-    return p;
+    return NULL;
 }
 } // namespace detail
 } // namespace gx

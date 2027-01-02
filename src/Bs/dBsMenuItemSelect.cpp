@@ -58,9 +58,8 @@ void BsMenuItemSelect::Trans_Idle()
 // 0x002B0168 (name from the table)
 void BsMenuItemSelect::Trans_ButtonIn()
 {
-    ControlButtonBase& buttons = m_Button.m_Control;
-    buttons.StartIn();
-    buttons.SetButtonDisabled(Control2Button::BUTTON_RIGHT, true);
+    m_Button.m_Control.StartIn();
+    m_Button.m_Control.SetButtonDisabled(Control2Button::BUTTON_RIGHT, true);
 }
 
 // 0x002B01C4 (name from the table)
@@ -84,8 +83,8 @@ void BsMenuItemSelect::Trans_ErrorIn()
     g_CommonDialogArg.isCentered = true;
     g_CommonDialogArg.isLast = true;
     g_CommonDialogArg.isIconShown = false;
-    g_CommonDialogArg.wordKind = CommonDialogArg::WORD_KIND_NONE;
     g_CommonDialogArg.okSe = SE_SYS_CANCEL;
+    g_CommonDialogArg.wordKind = CommonDialogArg::WORD_KIND_NONE;
     g_CommonDialogArg.openSound = CommonDialogArg::OPEN_SOUND_ERROR;
     BsMenuMgr::Func6D406C(true);
 }
@@ -382,17 +381,17 @@ oml::framework::Result BsMenuItemSelect::Calc()
     const bool isBusy = buttons->IsSelectOkDone() || buttons->IsSelectOkOngoing() || m_IsDecided;
     DragIconControl* control = &m_Window.m_Control;
     if (isBusy) {
-        control->m_Flags |= ButtonActionControl::DISABLED;
+        control->SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        control->m_Flags &= ~ButtonActionControl::DISABLED;
+        control->SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_Window.Update();
     const bool isDisabled =
         control->IsSelectOkDone() || control->IsSelectOkOngoing() || control->m_IsDragging || m_IsDecided;
     if (isDisabled) {
-        buttons->m_Flags |= ButtonActionControl::DISABLED;
+        buttons->SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        buttons->m_Flags &= ~ButtonActionControl::DISABLED;
+        buttons->SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_Button.Update();
     Call();

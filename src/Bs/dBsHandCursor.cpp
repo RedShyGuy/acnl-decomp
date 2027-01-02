@@ -253,7 +253,8 @@ void BsHandCursor::State_GripWait()
 void BsHandCursor::Enter_GripWait()
 {
     m_IsMovable = true;
-    if (m_PointAnim.m_IsBound) {
+    ssys::ma::lyt::Animation& pointAnim = m_PointAnim;
+    if (pointAnim.m_IsBound) {
         m_Layout.UnbindAnimation(&m_PointAnim);
     }
     m_Layout.BindAnimation(&m_GripWaitAnim);

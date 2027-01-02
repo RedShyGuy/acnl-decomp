@@ -92,16 +92,16 @@ u32 GetBellsPocketsCanTake(const SvPlayerInventory* inventory, u32 extraBags)
 bool SvPlayerInventory::AddItem(const SvFgName& item, ItemAppearance appearance, SvFgName* pNewItem)
 {
     s32 slot = -1;
-    for (s32 i = 0; i < static_cast<s32>(SIZE); i++) {
+    for (u32 i = 0; i < SIZE; i++) {
         if (GetItem(i)->IsEmpty()) {
             slot = i;
             break;
         }
     }
-    if (slot < 0) {
-        return false;
+    if (slot >= 0) {
+        return SetItem(slot, item, appearance, pNewItem);
     }
-    return SetItem(slot, item, appearance, pNewItem);
+    return false;
 }
 
 // 0x00323444 (name is ours)

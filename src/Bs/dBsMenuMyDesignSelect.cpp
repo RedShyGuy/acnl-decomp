@@ -261,8 +261,8 @@ void BsMenuMyDesignSelect::State_Main()
 // 0x00319C30 処理待ち
 void BsMenuMyDesignSelect::Trans_Main()
 {
-    m_PendingNameIndex = -1;
     m_NameIndex = -1;
+    m_PendingNameIndex = -1;
 }
 
 // 0x00319C50 マイデザインを脱ぐ
@@ -364,18 +364,18 @@ oml::framework::Result BsMenuMyDesignSelect::Calc()
     ButtonActionControl* buttons = &m_Buttons.m_Control;
     const bool isBusy = m_IsBusy || buttons->IsSelectOkDone() || buttons->IsSelectOkOngoing();
     if (isBusy) {
-        m_Control.m_Flags |= ButtonActionControl::DISABLED;
+        m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_Control.SetFlags(ButtonActionControl::DISABLED, false);
     }
     DragIconControl* control = &m_Control;
     control->DragIconControl::Update();
     const bool isDisabled = m_IsBusy || control->IsSelectOkDone() || control->IsSelectOkOngoing() ||
                             m_Control.m_IsDragging;
     if (isDisabled) {
-        buttons->m_Flags |= ButtonActionControl::DISABLED;
+        buttons->SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        buttons->m_Flags &= ~ButtonActionControl::DISABLED;
+        buttons->SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_Buttons.Update();
     Call();

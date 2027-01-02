@@ -9,11 +9,6 @@
 #include "font/dMgr.h"
 #include "nw/lyt/lyt_Pane.h"
 
-namespace {
-// the flag of ButtonActionControl::m_Flags the scroll bar sets while it has the input
-const u32 CONTROL_FLAG_BLOCKED = 1 << 3;
-} // namespace
-
 // 0x0031D470 slot 0x18
 void CommonScrollBarWidth::UpdateContents()
 {
@@ -124,7 +119,7 @@ void CommonScrollBarWidth::InitializeButtons()
         m_Control.AddNode(&arrow, true);
     }
     m_Control.SetCursor(false);
-    m_Control.m_Flags &= ~CONTROL_FLAG_BLOCKED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, false);
     m_Control.m_Flags2 = 35;
 }
 
@@ -133,7 +128,8 @@ void CommonScrollBarWidth::OnTouchTrack(const nn::math::VEC2& pos)
 {
     m_IsTrackTouched = true;
     SoundMgr::PlaySound(SE_SYS_SCROLL_BAR_COME, m_ThumbPan);
-    const ssys::ma::Vec3 thumb = GetGlobalPosition(m_pThumb);
+    ssys::ma::Vec3 thumb;
+    thumb = GetGlobalPosition(m_pThumb);
     MoveThumb(pos.x - thumb.x);
     StartDrag();
     m_GrabOffset = 0.0f;

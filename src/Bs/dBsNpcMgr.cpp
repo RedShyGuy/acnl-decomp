@@ -205,7 +205,7 @@ BsNpcMgr::BsNpcMgr()
     m_Npcs.first = m_NpcBuffer;
     m_Npcs.last = m_NpcBuffer;
     m_Npcs.capacity = num;
-    m_LoadFlags.m_Bits = 0;
+    m_LoadFlags.Fill(false);
     g_Unknown994484.SetBounds(16, 16, 83, 83);
 }
 
@@ -385,9 +385,9 @@ bool BsNpcMgr::QueueNpc(u16 name, const stage::NpcInfo* info, u16 angleY, s32 x,
     stage::NpcEntry entry;
     entry.name = name;
     entry.position = position;
-    entry.rotation.x.value = 0;
-    entry.rotation.y.value = angleY;
-    entry.rotation.z.value = 0;
+    entry.rotation.x = 0;
+    entry.rotation.y = angleY;
+    entry.rotation.z = 0;
     entry.info = *info;
     m_QueuedNpcs.PushBackFast(entry);
     return true;
@@ -524,10 +524,7 @@ bool IsStandableUnit(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u32 /* arg */
     FdInfo::ToUnit(x, z, blockX, blockZ, unitX, unitZ);
     const f32 limit = Func6FA0C4() - 2.0f;
     const bool isHigh = FdInfo::GetUnitHeight(x, z, FIELD_NAME_CURRENT) >= limit;
-    if (!Func51FDB8(x, z, true, true)) {
-        return false;
-    }
-    return HasAttributeFlag02At(x, z, FIELD_NAME_CURRENT) && isHigh;
+    return Func51FDB8(x, z, true, true) && HasAttributeFlag02At(x, z, FIELD_NAME_CURRENT) && isHigh;
 }
 } // namespace
 
@@ -1224,7 +1221,7 @@ bool BsNpcMgr::CreateMaiko()
         return true;
     }
     stage::NpcInfo info(stage::NpcInfo::KIND_MODEL, 0, "lom");
-    math::Angle16Vec3 rotation = {0, 0x8000, 0};
+    math::Angle16Vec3 rotation(0, 0x8000, 0);
     oml::framework::Process* npc =
         Actor::Create(PROC_AC_NPC_SP_MAIKO, this, reinterpret_cast<u32>(&info), &stage::detail::s_NpcPosition7, &rotation);
     if (npc != NULL) {
@@ -1481,7 +1478,7 @@ bool BsNpcMgr::CreateWalkingVillagers()
         if (npc == NULL) {
             continue;
         }
-        math::Angle16Vec3 rotation = {0, 0, 0};
+        math::Angle16Vec3 rotation(0, 0, 0);
         ssys::ma::Vec3 position;
         bool isPlaced = false;
         // the position of the last time on this stage
@@ -1752,7 +1749,7 @@ void BsNpcMgr::BuildWalkMap()
     for (u32 z = 0; z < WALK_MAP_HEIGHT; z++) {
         for (u32 x = 0; x < WALK_MAP_WIDTH; x++) {
             WalkMapEntry& entry = g_WalkMap[z * WALK_MAP_WIDTH + x];
-            entry.dirs.m_Bits = 0;
+            entry.dirs.Fill(false);
             entry.state = RoadSearchNode::STATE_NONE;
         }
     }
@@ -1961,7 +1958,7 @@ bool BsNpcMgr::CreateEventNpc()
         if (m_SpBanks.m_Model.m_Size == m_SpBanks.m_Model.m_UsedNum) {
             continue;
         }
-        math::Angle16Vec3 rotation = {0, 0, 0};
+        math::Angle16Vec3 rotation(0, 0, 0);
         stage::NpcInfo info(stage::NpcInfo::KIND_MODEL, 0, entry.model);
         PlaceFunc place = s_PlaceFuncs[entry.place];
         ssys::ma::Vec3 position;
@@ -2333,7 +2330,7 @@ void BsNpcMgr::CreatePrologueNpcs()
         s32 x;
         s32 z;
         Func6FB2BC(&x, &z);
-        math::Angle16Vec3 rotation = {0, 0xC000, 0};
+        math::Angle16Vec3 rotation(0, 0xC000, 0);
         ssys::ma::Vec3 center;
         FdInfo::ToCenterWorld(&center, x, z);
         nn::math::VEC3_ position;
@@ -2352,7 +2349,7 @@ void BsNpcMgr::CreatePrologueNpcs()
         // Tom Nook shows the places for the house
         ssys::ma::Vec3 position;
         FdInfo::ToCenterWorldWithUnitHeight(&position, 59, 6);
-        math::Angle16Vec3 rotation = {0, 0, 0};
+        math::Angle16Vec3 rotation(0, 0, 0);
         stage::NpcInfo info(stage::NpcInfo::KIND_MODEL, 0, "rco");
         oml::framework::Process* npc = Actor::Create(PROC_AC_NPC_SP_PROLOGUE_TANUKICHI, this,
                                                      reinterpret_cast<u32>(&info), &position, &rotation);
@@ -2370,7 +2367,7 @@ void BsNpcMgr::CreatePrologueNpcs()
     const f32 unit = FdInfo::UNIT_WORLD_SIZE_XF;
     position.z += unit * 2.5f;
     position.x += unit * 2.0f;
-    math::Angle16Vec3 rotation = {0, 0x8000, 0};
+    math::Angle16Vec3 rotation(0, 0x8000, 0);
     stage::NpcInfo info(stage::NpcInfo::KIND_MODEL, 0, "sza");
     oml::framework::Process* npc =
         Actor::Create(PROC_AC_NPC_SP_SECRETARY_OUT, this, reinterpret_cast<u32>(&info), &position, &rotation);
@@ -2391,7 +2388,7 @@ void BsNpcMgr::CreateResetsan()
     GetStructurePosition(&position, Func106314());
     position.x += 64.0f;
     position.z += 48.0f;
-    math::Angle16Vec3 rotation = {0, 0x4000, 0};
+    math::Angle16Vec3 rotation(0, 0x4000, 0);
     const char* model = player->playerFlags.unk_0x0_0 == 3 ? "mob" : "mol";
     stage::NpcInfo info(stage::NpcInfo::KIND_MODEL, 0, model);
     oml::framework::Process* npc =
@@ -2456,7 +2453,7 @@ bool BsNpcMgr::CreateRequestedNpc()
     }
     position.x += 48.0f;
     position.z += 48.0f;
-    math::Angle16Vec3 rotation = {0, 0xC000, 0};
+    math::Angle16Vec3 rotation(0, 0xC000, 0);
     oml::framework::Process* npc = NULL;
     bool isCreated = false;
     if (s_Unknown951143) {
@@ -2543,7 +2540,7 @@ bool BsNpcMgr::CreateVisitorNpc()
         if (m_SpBanks.m_Model.m_Size == m_SpBanks.m_Model.m_UsedNum) {
             continue;
         }
-        math::Angle16Vec3 rotation = {0, 0, 0};
+        math::Angle16Vec3 rotation(0, 0, 0);
         stage::NpcInfo info(stage::NpcInfo::KIND_MODEL, 0, entry.model);
         PlaceFunc place = s_PlaceFuncs[entry.place];
         // Gracie does not come once the flag 1.5 of the town is set
@@ -2571,7 +2568,7 @@ inline bool CreatePlacedNpc(BsNpcMgr* mgr, ProcName name, const char* model, u32
     if (mgr->m_SpBanks.m_Model.m_Size == mgr->m_SpBanks.m_Model.m_UsedNum) {
         return false;
     }
-    math::Angle16Vec3 rotation = {0, 0, 0};
+    math::Angle16Vec3 rotation(0, 0, 0);
     stage::NpcInfo info(stage::NpcInfo::KIND_MODEL, 0, model);
     BsNpcMgr::PlaceFunc func = BsNpcMgr::s_PlaceFuncs[place];
     ssys::ma::Vec3 position;
@@ -2634,7 +2631,7 @@ bool BsNpcMgr::CreateSpecialDayNpc()
     }
     // AcNpcSpCleaningVisit (a flag of the town that the Weeding Day sets)
     if (HasCleaningVisit() && m_SpBanks.m_Model.m_Size != m_SpBanks.m_Model.m_UsedNum) {
-        math::Angle16Vec3 rotation = {0, 0, 0};
+        math::Angle16Vec3 rotation(0, 0, 0);
         ssys::ma::Vec3 position;
         GetStructurePosition(&position, Func106314());
         stage::NpcInfo info(stage::NpcInfo::KIND_MODEL, 0, "slo");
@@ -2725,7 +2722,9 @@ bool BsNpcMgr::QueueNpc(u16 name, const stage::NpcInfo* info, const nn::math::VE
     stage::NpcEntry entry;
     entry.name = name;
     entry.position = *position;
-    entry.rotation = *rotation;
+    entry.rotation.x = rotation->x.value;
+    entry.rotation.y = rotation->y.value;
+    entry.rotation.z = rotation->z.value;
     entry.info = *info;
     m_QueuedNpcs.PushBackFast(entry);
     return true;

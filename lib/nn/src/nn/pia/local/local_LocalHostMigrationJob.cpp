@@ -384,9 +384,7 @@ nn::pia::local::LocalHostMigrationJob::LocalHostMigrationJob()
 // 0x0041C2E0 (deleting dtor)
 nn::pia::local::LocalHostMigrationJob::~LocalHostMigrationJob()
 {
-    if (m_pNetworkCallContext != NULL) {
-        common::DeleteObject(m_pNetworkCallContext);
-    }
+    common::DeleteObject(m_pNetworkCallContext);
 }
 
 } // namespace local

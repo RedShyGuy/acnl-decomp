@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Other/dFlags.h"
 #include "decomp.h"
 #include "math/dAngle16.h"
 #include "nn/math/math_MTX34.h"
@@ -123,7 +124,7 @@ public:
 
     sead::ptcl::EmitterSet* m_pEmitterSet; // 0x0C
     u32 m_CreateId;                        // 0x10 the create id of the emitter set when the effect started
-    u8 m_Flags;                            // 0x14 Flag
+    Flags<u8> m_Flags;                            // 0x14 Flag
 
 private:
     // (inline) into s_List / out of it
@@ -149,7 +150,7 @@ inline void MakeEffectMatrix(nn::math::MTX34* matrix, const nn::math::VEC3* posi
     }
     *matrix = nn::math::MTX34(1.0f, 0.0f, 0.0f, curved.x, 0.0f, 1.0f, 0.0f, curved.y, 0.0f, 0.0f, 1.0f, curved.z);
     if (tilt != 0) {
-        ssys::ma::RotateX(matrix, math::Angle16::Make(static_cast<u16>(tilt)));
+        ssys::ma::RotateX(matrix, math::Angle16(static_cast<u16>(tilt)));
     }
     ssys::ma::RotateYXZ(matrix, angle.x.value, angle.y.value, angle.z.value);
 }

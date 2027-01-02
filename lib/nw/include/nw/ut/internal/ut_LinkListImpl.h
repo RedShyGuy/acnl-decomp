@@ -40,8 +40,9 @@ public:
     };
 
     // (inline)
-    LinkListImpl() : m_Count(0)
+    LinkListImpl()
     {
+        m_Count = 0;
         m_Node.m_pNext = &m_Node;
         m_Node.m_pPrev = &m_Node;
     }

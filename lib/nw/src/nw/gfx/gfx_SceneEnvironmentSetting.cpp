@@ -72,12 +72,5 @@ nw::gfx::SceneEnvironmentSetting* nw::gfx::SceneEnvironmentSetting::Create(res::
     return pSetting;
 }
 
-// 0x004A2934 slot 0x00 (name is ours)
-// 0x004A2928 (deleting dtor)
-nw::gfx::SceneEnvironmentSetting::~SceneEnvironmentSetting()
-{
-    // empty (in the original too: only the arrays)
-}
-
 } // namespace gfx
 } // namespace nw

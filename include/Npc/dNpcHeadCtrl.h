@@ -70,13 +70,9 @@ public:
     bool LookAtPlayerNo(u8 priority, u8 player, s16 divisor, s16 returnDivisor); // 0x001CDC74
     // a copy of the top target on the stack (the new top one changes, the old one waits below)
     void Push(); // 0x001CDD00
-    // the top target is removed (the last one stays; inline)
-    void Pop()
-    {
-        if (static_cast<u32>(m_pEnd - m_pBegin) > 1) {
-            m_pEnd--;
-        }
-    }
+    // (inline) the number of targets / the top one is removed (the last one has to stay)
+    u32 GetNum() const { return m_pEnd - m_pBegin; }
+    void Pop() { m_pEnd--; }
     bool Initialize(AcNpc* npc); // 0x001CDDCC
     // the head follows the top target in this frame
     void Update(); // 0x001CDDD8

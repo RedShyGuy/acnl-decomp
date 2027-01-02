@@ -53,12 +53,13 @@ bool NpcResetModel::StartLoad(const stage::NpcInfo* info, u16 modelIndex)
     if (!result || m_IsObjLoaded) {
         return result;
     }
-    ssys::ma::Allocator* allocator = GetModelAllocator(&m_ModelHandle);
-    if (!m_ObjModel.Create(nw::gfx::res::ResSceneObject(m_ResourceLoader.GetGraphicsFile().GetModels(OBJ_MODEL_INDEX)),
-                           allocator, allocator, 0, true, 1)) {
+    ssys::ma::Allocator* allocator = GetModelAllocator(&m_Resources.model);
+    if (!m_ObjModel.Create(
+            nw::gfx::res::ResSceneObject(m_Resources.loader.GetGraphicsFile().GetModels(OBJ_MODEL_INDEX)), allocator,
+            allocator, 0, true, 1)) {
         return false;
     }
-    const nw::gfx::res::ResGraphicsFile file = m_ResourceLoader.GetGraphicsFile();
+    const nw::gfx::res::ResGraphicsFile file = m_Resources.loader.GetGraphicsFile();
     if (file.GetSkeletalAnimsCount() != 0 && file.ptr()->models.count != 0) {
         void* anim = file.GetSkeletalAnims(0);
         if (anim != NULL) {
@@ -85,12 +86,12 @@ bool NpcResetModel::Unload()
 // 0x00230274 (name is ours)
 void NpcResetModel::PlayObjAnim(const char* name)
 {
-    const nw::gfx::res::ResGraphicsFile file = m_ResourceLoader.GetGraphicsFile();
+    const nw::gfx::res::ResGraphicsFile file = m_Resources.loader.GetGraphicsFile();
     if (file.GetSkeletalAnimsCount() == 0 || file.ptr()->models.count == 0) {
         return;
     }
     // (the lookup of GetSkeletalAnims inlined)
-    void* anim = file.ptr()->skeletalAnims.GetData(name);
+    void* anim = file.ptr()->skeletalAnims.dic.GetData(name);
     if (anim != NULL) {
         m_ObjAnim.ChangeAnim(nw::anim::res::ResAnim(anim));
         m_IsObjAnimPlaying = true;

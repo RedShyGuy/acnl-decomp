@@ -7,7 +7,7 @@
 #include "ssys/ma/dVec3.h"
 #include "Npc/dNpcBankTables.h"
 #include "Other/dBase.h"
-#include "Other/dBitFlag8.h"
+#include "Other/dBitFlag.h"
 #include "Other/dHeapInit.h"
 #include "ssys/ma/dHeapAllocator.h"
 #include "stage/stage_Api.h"
@@ -403,7 +403,7 @@ public:
     u32 m_Frame;                                       // 0x0F120 counts 0..9 while the stage is controlled here
     u16 m_NextDemoIndex;                               // 0x0F124 the next index of DemoActor of a NPC with an
                                                        // stage::NpcInfo of KIND_VALUE (256 first; AcNpc::EndInitialize)
-    BitFlag8 m_LoadFlags;                              // 0x0F126 LoadFlag
+    BitFlag<8> m_LoadFlags;                            // 0x0F126 LoadFlag
     u8 m_DailyOrder[DAILY_ORDER_NUM];                  // 0x0F127
     u8 _F12B;
     u16 m_AccessoryKind;                               // 0x0F12C

@@ -37,7 +37,7 @@ public:
     void UpdateLieDown(); // 0x00631668
     // (the side of the bed at position + offset turned by angle, from 0x004E4614 / 0x004E4A94; checker is their object
     // and is not used) GetOutResult
-    s32 CheckGetOut(void* checker, const ssys::ma::Vec3* position, const math::Angle16* angle,
+    s32 CheckGetOut(void* checker, const ssys::ma::Vec3* position, const math::Angle16& angle,
                     const ssys::ma::Vec3* offset, bool checkNpcs); // 0x00631C7C
 
     // (inline copies) the units of the bed after the shape (local offsets, SHAPE_2X1: one, SHAPE_2X2: two; units has

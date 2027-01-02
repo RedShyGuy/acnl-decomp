@@ -8,7 +8,10 @@ namespace local {
 // 0x0041D55C
 nn::Result nn::pia::local::UdsJoinSessionSetting::SetPassphrase(const void* pPassphrase, u32 size)
 {
-    if (!common::IsValidPointer(pPassphrase) || size < PASSPHRASE_SIZE_MIN || size > PASSPHRASE_SIZE_MAX) {
+    if (!common::IsValidPointer(pPassphrase)) {
+        return common::RESULT_INVALID_ARGUMENT;
+    }
+    if (size < PASSPHRASE_SIZE_MIN || size > PASSPHRASE_SIZE_MAX) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     std::memcpy(m_Passphrase, pPassphrase, size);

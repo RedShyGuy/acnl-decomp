@@ -325,7 +325,7 @@ void Passport::ResetBadgeCursor()
         }
         m_Badges[m_ChosenBadge].m_Control.Reset();
         m_Badges[m_ChosenBadge].m_Control.UnselectActive();
-        m_Badges[m_ChosenBadge].m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_Badges[m_ChosenBadge].m_Control.SetFlags(ButtonActionControl::DISABLED, false);
         m_ChosenBadge = BADGE_NONE;
     }
     if (m_BadgeAnims[BADGE_ANIM_SELECT_OK].m_IsBound == true) {
@@ -510,9 +510,9 @@ void Passport::SetRegistration(u32 date)
 // 0x006AF2EC NeutralBadge
 void Passport::Trans_NeutralBadge()
 {
-    m_ProfileControl.m_Flags |= ButtonActionControl::DISABLED;
-    m_Comment.m_Control.m_Flags |= ButtonActionControl::DISABLED;
-    m_BadgeControl.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_ProfileControl.SetFlags(ButtonActionControl::DISABLED, true);
+    m_Comment.m_Control.SetFlags(ButtonActionControl::DISABLED, true);
+    m_BadgeControl.SetFlags(ButtonActionControl::DISABLED, false);
     BsMenuTab::s_Flags &= ~BsMenuTab::DO_NOT_UPDATE_BUTTONS;
     m_IsDecided = false;
 }
@@ -542,7 +542,7 @@ void Passport::SetupBadgeButton()
     desc.layout = &m_BadgeLayout;
     ButtonActionControl* control = &m_BadgeControl;
     control->Initialize(desc, NULL);
-    control->m_Flags |= ButtonActionControl::ENABLE_BUTTON_SHORTCUT;
+    control->SetFlags(ButtonActionControl::ENABLE_BUTTON_SHORTCUT, true);
     ButtonActionNode::Info info = {NULL, NULL, nn::math::VEC2(0.0f, CURSOR_OFFSET_Y), 0, 0, NULL};
     info.pane = m_BadgeLayout.FindPane("B_btn_00");
     info.group = m_BadgeLayout.FindGroup("G_btn_00");
@@ -552,7 +552,7 @@ void Passport::SetupBadgeButton()
     node->Initialize(info);
     control->AddNode(node, true);
     control->SetCursor(false);
-    control->m_Flags |= ButtonActionControl::DISABLED;
+    control->SetFlags(ButtonActionControl::DISABLED, true);
     m_BadgeNodes[0].m_Se = SE_SYS_BDG_TO_PRF_BTN_SELECTED;
     m_BadgeNodes[0].m_SoundEnabled = true;
     node->m_SeOk = SE_SYS_BTN_ACTIVE;
@@ -602,12 +602,12 @@ void Passport::UpdateBadges()
         parent->RemoveChild(m_Panes[PANE_BADGE_CURSOR]);
     }
     if (m_ChosenBadge != BADGE_NONE) {
-        m_Badges[m_ChosenBadge].m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_Badges[m_ChosenBadge].m_Control.SetFlags(ButtonActionControl::DISABLED, false);
         m_Badges[m_ChosenBadge].m_Layout.Animate();
     }
     m_ChosenBadge = m_BadgeCursor;
     m_BadgeCursor = BADGE_NONE;
-    m_Badges[m_ChosenBadge].m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_Badges[m_ChosenBadge].m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     SetFlagVisible(m_Panes[PANE_BADGE_CURSOR], true);
     m_Badges[m_ChosenBadge].m_pRoot->InsertChild(m_Badges[m_ChosenBadge].m_pRing, m_Panes[PANE_BADGE_CURSOR]);
     Change(&Passport::State_PlayBadgeSelectAmime);
@@ -832,9 +832,9 @@ void Passport::Trans_ExplainOut()
 // 0x006AFC70 NeutralProfile
 void Passport::Trans_NeutralProfile()
 {
-    m_ProfileControl.m_Flags &= ~ButtonActionControl::DISABLED;
-    m_Comment.m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
-    m_BadgeControl.m_Flags |= ButtonActionControl::DISABLED;
+    m_ProfileControl.SetFlags(ButtonActionControl::DISABLED, false);
+    m_Comment.m_Control.SetFlags(ButtonActionControl::DISABLED, false);
+    m_BadgeControl.SetFlags(ButtonActionControl::DISABLED, true);
     BsMenuTab::s_Flags &= ~BsMenuTab::DO_NOT_UPDATE_BUTTONS;
     m_IsDecided = false;
     if (g_SavedMoneyKind != BsTimeBelWindow::MONEY_KIND_NONE) {
@@ -853,7 +853,7 @@ void Passport::SetupProfileButton()
     desc.layout = &m_ProfileLayout;
     ButtonActionControl* control = &m_ProfileControl;
     control->Initialize(desc, NULL);
-    control->m_Flags |= ButtonActionControl::ENABLE_BUTTON_SHORTCUT;
+    control->SetFlags(ButtonActionControl::ENABLE_BUTTON_SHORTCUT, true);
     ButtonActionNode::Info info = {NULL, NULL, nn::math::VEC2(0.0f, CURSOR_OFFSET_Y), 0, 0, NULL};
     info.pane = m_ProfileLayout.FindPane("B_btn_00");
     info.group = m_ProfileLayout.FindGroup("G_btn_00");
@@ -868,7 +868,7 @@ void Passport::SetupProfileButton()
     node->m_OkSoundEnabled = true;
     node->m_SoundMode = true;
     control->SetCursor(false);
-    control->m_Flags |= ButtonActionControl::DISABLED;
+    control->SetFlags(ButtonActionControl::DISABLED, true);
     m_ProfileControl.m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_CURSOR;
 }
 
@@ -983,12 +983,10 @@ void Passport::State_ExplainFadeIn()
 // 0x006B0564 PlayBadgeSelectAmime
 void Passport::Trans_PlayBadgeSelectAmime()
 {
-    ssys::ma::lyt::Animation* anim = &m_BadgeAnims[BADGE_ANIM_SELECT_OK];
-    if (!anim->m_IsBound) {
-        ::Layout* badge = &m_BadgeLayout;
-        badge->BindAnimation(anim, badge->FindGroup("G_slct_00"), false);
+    if (!m_BadgeAnims[BADGE_ANIM_SELECT_OK].m_IsBound) {
+        m_BadgeLayout.BindAnimation(&m_BadgeAnims[BADGE_ANIM_SELECT_OK], m_BadgeLayout.FindGroup("G_slct_00"), false);
     }
-    anim->SetFrame(0.0f);
+    m_BadgeAnims[BADGE_ANIM_SELECT_OK].SetFrame(0.0f);
     m_Badges[m_ChosenBadge].m_Layout.Animate();
 }
 
@@ -1122,10 +1120,10 @@ bool Passport::Setup()
         desc.resAcc = &m_Reader;
         desc.layout = &icon->m_Layout;
         icon->m_Control.Initialize(desc, NULL);
-        icon->m_Control.m_Flags |= ButtonActionControl::ENABLE_BUTTON_SHORTCUT;
+        icon->m_Control.SetFlags(ButtonActionControl::ENABLE_BUTTON_SHORTCUT, true);
         icon->m_Control.AddNode(&icon->m_Node, true);
         icon->m_Control.SetCursor(false);
-        icon->m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+        icon->m_Control.SetFlags(ButtonActionControl::DISABLED, false);
         icon->m_Control.m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_CURSOR;
     }
     InOutAnimation::Description inOut;

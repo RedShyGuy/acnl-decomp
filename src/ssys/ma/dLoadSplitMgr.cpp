@@ -109,7 +109,7 @@ ssys::ma::LoadSplitMgr::Thread::~Thread()
     // empty (in the original too)
 }
 
-// 0x00567D0C (name is ours)
+// 0x00567D10 (name is ours)
 void ssys::ma::LoadSplitMgr::Wake()
 {
     if (s_SuspendCount > 0) {

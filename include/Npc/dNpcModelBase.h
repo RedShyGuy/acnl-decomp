@@ -162,10 +162,16 @@ public:
     // the default chair offset (none)
     static const f32 s_DefaultChairOffset[2];
 
-    BankHandle m_ModelHandle;                     // 0x144
-    BankHandle m_FaceHandleA;                     // 0x14C
-    BankHandle m_FaceHandleB;                     // 0x154
-    g3d::ResourceLoader m_ResourceLoader;         // 0x15C
+    // the banks handed out to the model and its face and the file of the model (name is ours)
+    struct Resources
+    {
+        BankHandle model; // 0x00
+        BankHandle faceA; // 0x08
+        BankHandle faceB; // 0x10
+        g3d::ResourceLoader loader; // 0x18
+    };
+
+    Resources m_Resources;                        // 0x144
     BankHandle m_TopsHandle;                      // 0x264 (the banks of NpcModel)
     BankHandle m_ToolHandle;                      // 0x26C
     BankHandle m_AccessoryHandle;                 // 0x274
@@ -198,7 +204,7 @@ private:
     inline bool SetupModelImpl(g3d::ResourceLoader* loader, u16 modelIndex, u32 bufferOption,
                                              ssys::ma::Allocator* allocator);
 };
-ASSERT_OFFSET(NpcModelBase, m_ResourceLoader, 0x15C);
+ASSERT_OFFSET(NpcModelBase, m_Resources, 0x144);
 ASSERT_OFFSET(NpcModelBase, m_LoadState, 0x27C);
 ASSERT_OFFSET(NpcModelBase, m_RootCtrl, 0x284);
 ASSERT_OFFSET(NpcModelBase, m_FaceCtrl, 0x2B0);

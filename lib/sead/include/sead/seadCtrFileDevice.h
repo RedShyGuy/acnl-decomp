@@ -19,10 +19,7 @@ public:
     // whether the class is the one of typeInfo or derives from it
     virtual bool isKindOf(const RuntimeTypeInfo::Interface* typeInfo) const // 0x0074B744 (name is ours)
     {
-        if (typeInfo == getTypeInfoStatic()) {
-            return true;
-        }
-        return CtrFileStreamFileDevice::isKindOf(typeInfo);
+        return typeInfo == getTypeInfoStatic() ? true : CtrFileStreamFileDevice::isKindOf(typeInfo);
     }
     virtual const RuntimeTypeInfo::Interface* getTypeInfo() const // 0x0074B6F8 (name is ours)
     {

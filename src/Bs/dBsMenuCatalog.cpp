@@ -417,7 +417,7 @@ void BsMenuCatalog::State_ButtonIn()
     if (control->IsBusy()) {
         return;
     }
-    control->m_Flags &= ~ButtonActionControl::DISABLED;
+    control->SetFlags(ButtonActionControl::DISABLED, false);
     if (m_Kind != KIND_CATALOG) {
         if (m_Kind != KIND_DONORS) {
             g3d::BeginRender();
@@ -470,11 +470,10 @@ void BsMenuCatalog::State_Main()
 // 0x0021B4D4 ボタン入場
 void BsMenuCatalog::Trans_ButtonIn()
 {
-    Control2Button* control = &m_Buttons.m_Control;
-    control->StartIn();
+    m_Buttons.m_Control.StartIn();
     if (m_Kind != KIND_CATALOG && m_Kind != KIND_DONORS) {
-        control->SetButtonDisabled(1, true);
-        control->AnimateButtons();
+        m_Buttons.m_Control.SetButtonDisabled(1, true);
+        m_Buttons.m_Control.AnimateButtons();
     }
 }
 
@@ -568,7 +567,7 @@ void BsMenuCatalog::Trans_ButtonOut()
 {
     Control2Button* control = &m_Buttons.m_Control;
     control->StartOut();
-    control->m_Flags |= ButtonActionControl::DISABLED;
+    control->SetFlags(ButtonActionControl::DISABLED, true);
     if (m_Kind != KIND_CATALOG) {
         m_pList->m_IsScrollBarStopped = true;
     }
@@ -707,7 +706,7 @@ void BsMenuCatalog::State_SelectIn()
 {
     if (m_BookInAnim.IsDone()) {
         m_BookLayout.UnbindAnimation(&m_BookInAnim);
-        m_BookControl.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_BookControl.SetFlags(ButtonActionControl::DISABLED, false);
         Change(&BsMenuCatalog::State_SelectWait);
         return;
     }
@@ -727,9 +726,9 @@ void BsMenuCatalog::Trans_NoHit()
 {
     CommonDialogArg& arg = g_CommonDialogArg;
     arg.kind = ComDialogA::KIND_ONE_BUTTON;
-    arg.labels[3] = SYS_2D_UI_BUTTON_OK;
     arg.pFile = "SYS_2D_UI";
     arg.labels[0] = SYS_2D_UI_CATALOG_SEARCH_NOT_FOUND;
+    arg.labels[3] = SYS_2D_UI_BUTTON_OK;
     arg.isCentered = true;
     arg.isLast = true;
     arg.isIconShown = false;
@@ -880,7 +879,7 @@ void BsMenuCatalog::Trans_SelectOut()
     m_BookLayout.BindAnimation(&m_BookOutAnim);
     m_BookOutAnim.SetFrame(0.0f);
     m_BookLayout.Animate();
-    m_BookControl.m_Flags |= ButtonActionControl::DISABLED;
+    m_BookControl.SetFlags(ButtonActionControl::DISABLED, true);
     if (!m_IsSearch && m_Kind != KIND_CATALOG) {
         BsTimeBelWindow::HideMoney();
     }
@@ -1050,9 +1049,9 @@ oml::framework::Result BsMenuCatalog::Calc()
         // the list and the buttons do not take input at the same time
         const bool isBusy = list->IsDeciding() || list->m_IsListFading || m_IsDecided;
         if (isBusy) {
-            control->m_Flags |= ButtonActionControl::DISABLED;
+            control->SetFlags(ButtonActionControl::DISABLED, true);
         } else {
-            control->m_Flags &= ~ButtonActionControl::DISABLED;
+            control->SetFlags(ButtonActionControl::DISABLED, false);
         }
         m_Buttons.Update();
         m_pList->m_IsScrollBarStopped = control->IsSelectOkDone() || control->IsSelectOkOngoing() || m_IsDecided;
@@ -1065,16 +1064,16 @@ oml::framework::Result BsMenuCatalog::Calc()
         ButtonActionControl* book = &m_BookControl;
         const bool isBusy = book->IsSelectOkDone() || book->IsSelectOkOngoing() || m_IsDecided;
         if (isBusy) {
-            control->m_Flags |= ButtonActionControl::DISABLED;
+            control->SetFlags(ButtonActionControl::DISABLED, true);
         } else {
-            control->m_Flags &= ~ButtonActionControl::DISABLED;
+            control->SetFlags(ButtonActionControl::DISABLED, false);
         }
         m_Buttons.Update();
         const bool isBookBusy = control->IsSelectOkDone() || control->IsSelectOkOngoing() || m_IsDecided;
         if (isBookBusy) {
-            book->m_Flags |= ButtonActionControl::DISABLED;
+            book->SetFlags(ButtonActionControl::DISABLED, true);
         } else {
-            book->m_Flags &= ~ButtonActionControl::DISABLED;
+            book->SetFlags(ButtonActionControl::DISABLED, false);
         }
         book->ButtonActionControl::Update();
     }

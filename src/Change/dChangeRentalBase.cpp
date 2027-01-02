@@ -25,7 +25,7 @@ void ChangeRentalBase::State_In()
 {
     if (m_InAnim.IsDone()) {
         m_Layout.UnbindAnimation(&m_InAnim);
-        m_Button.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_Button.SetFlags(ButtonActionControl::DISABLED, false);
         Change(&ChangeRentalBase::State_Idle);
         return;
     }
@@ -39,7 +39,7 @@ void ChangeRentalBase::Trans_In()
     m_Layout.BindAnimation(&m_InAnim);
     m_InAnim.SetFrame(0.0f);
     m_Layout.m_IsAnimationChanged = true;
-    m_Button.m_Flags |= ButtonActionControl::DISABLED;
+    m_Button.SetFlags(ButtonActionControl::DISABLED, true);
 }
 
 // 0x002B7AD0 退場
@@ -60,7 +60,7 @@ void ChangeRentalBase::Trans_Out()
     m_Layout.BindAnimation(&m_OutAnim);
     m_OutAnim.SetFrame(0.0f);
     m_Layout.m_IsAnimationChanged = true;
-    m_Button.m_Flags |= ButtonActionControl::DISABLED;
+    m_Button.SetFlags(ButtonActionControl::DISABLED, true);
 }
 
 // 0x002B7B5C 何もしない
@@ -123,7 +123,7 @@ bool ChangeRentalBase::Initialize()
         m_Button.SetPane(m_Layout.FindPane("N_cmn_btn_pos_00"));
         m_Button.SetDecide(false);
         m_Button.SetText(SYS_2D_UI_BUTTON_CLOSE, "SYS_2D_UI");
-        m_Button.m_Flags |= ButtonActionControl::DISABLED;
+        m_Button.SetFlags(ButtonActionControl::DISABLED, true);
         m_Button.SetIn();
         Start("ChangeRentalBase", s_StateInfos, 3);
         break;

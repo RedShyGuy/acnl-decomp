@@ -210,7 +210,7 @@ s64 SvTime::Func75A580(u32 a) const
 // 0x0075A6C8
 bool SvTime::Func75A6C8(s32 a) const
 {
-    const nn::fnd::DateTimeParameters date = time::SvTimeToParameters(this);
+    nn::fnd::DateTimeParameters date = time::SvTimeToParameters(this);
     return Func751014(&date, a);
 }
 

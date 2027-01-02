@@ -1,3 +1,4 @@
+#include "nn/pia/common/common_NewArray.h"
 #include "nn/pia/transport/transport_TransportThreadStream.h"
 #include "nn/pia/common/common_HeapManager.h"
 #include "nn/pia/common/common_Result.h"
@@ -94,8 +95,7 @@ void nn::pia::transport::TransportThreadStream::FinalizeCore()
         ChangeState(THREAD_STATE_FINISHED);
         m_pThread->waitDone();
         if (m_pThread != NULL) {
-            m_pThread->~DelegateThread();
-            pead::FreeMemory(m_pThread);
+            common::DeleteObject(m_pThread);
         }
         m_pThread = NULL;
     }

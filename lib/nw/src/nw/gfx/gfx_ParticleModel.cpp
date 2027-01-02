@@ -101,9 +101,7 @@ void nw::gfx::ParticleModel::GetDeviceMemorySizeInternal(os::MemorySizeCalculato
 void nw::gfx::ParticleModel::Accept(ISceneVisitor* pVisitor)
 {
     pVisitor->VisitParticleModel(this);
-    for (SceneNode** ppChild = m_Children.begin(); ppChild != m_Children.end(); ++ppChild) {
-        (*ppChild)->Accept(pVisitor);
-    }
+    AcceptChildren(pVisitor);
 }
 
 // 0x0049419C | nintendogs:callseq [tier A]
@@ -159,15 +157,6 @@ nw::gfx::ParticleModel* nw::gfx::ParticleModel::Create(SceneNode* pParent, res::
         pParent->AttachChild(pModel);
     }
     return pModel;
-}
-
-// 0x004947E4 slot 0x00 | nintendogs:bytes
-// 0x004947D8 (deleting dtor)
-nw::gfx::ParticleModel::~ParticleModel()
-{
-    for (int i = 0; i < m_ParticleShapes.size(); ++i) {
-        SafeDestroy(m_ParticleShapes[i]);
-    }
 }
 
 } // namespace gfx

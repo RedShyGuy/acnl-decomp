@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <new>
 
 #include "decomp.h"
@@ -56,21 +57,27 @@ public:
         return new (pMemory) NodeCallbackList(pAllocator, pBuffer, maxCallbacks);
     }
 
-    // (inline) the callbacks, then the list
-    void Destroy()
+    // (the callbacks with an allocator; name is ours)
+    struct DestroyCallback
     {
-        for (NodeCallback<TNode, TArg>** ppCallback = m_Callbacks.begin(); ppCallback != m_Callbacks.end(); ++ppCallback) {
-            NodeCallback<TNode, TArg>* pCallback = *ppCallback;
-            os::IAllocator* pCallbackAllocator = pCallback->m_pAllocator;
-            if (pCallbackAllocator != NULL) {
+        void operator()(NodeCallback<TNode, TArg>* pCallback) const
+        {
+            os::IAllocator* pAllocator = pCallback->m_pAllocator;
+            if (pAllocator != NULL) {
                 pCallback->~NodeCallback();
-                pCallbackAllocator->Free(pCallback);
+                pAllocator->Free(pCallback);
             }
         }
-        os::IAllocator* pAllocator = m_pAllocator;
-        this->~NodeCallbackList();
-        pAllocator->Free(this);
+    };
+
+    ~NodeCallbackList()
+    {
+        std::for_each(m_Callbacks.begin(), m_Callbacks.end(), DestroyCallback());
+        m_Callbacks.clear();
     }
+
+    // (name is ours)
+    os::IAllocator* GetAllocator() const { return m_pAllocator; }
 
     // (inline)
     void Invoke(TNode* pNode, TArg arg)

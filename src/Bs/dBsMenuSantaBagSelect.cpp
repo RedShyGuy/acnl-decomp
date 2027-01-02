@@ -55,9 +55,9 @@ void BsMenuSantaBagSelect::State_Neutral()
         m_Buttons.m_Control.SetButtonDisabled(Control2Button::BUTTON_RIGHT, isNoneChosen);
     }
     if (m_Window.IsSelecting()) {
-        m_Buttons.m_Control.m_Flags |= ButtonActionControl::DISABLED;
+        m_Buttons.m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        m_Buttons.m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_Buttons.m_Control.SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_Buttons.Update();
     if (m_Buttons.m_Control.IsSelectingOk()) {

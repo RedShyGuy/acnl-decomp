@@ -460,7 +460,7 @@ void AcInsectFieldBase::HoldAt(const ssys::ma::Vec3* position)
     m_BasePosition = *position;
     m_Position = *position;
     m_BackupPosition = *position;
-    const math::Angle16Vec3 zero = {0, 0, 0};
+    const math::Angle16Vec3 zero(0, 0, 0);
     m_PrevRotation = zero;
     m_Rotation = zero;
     GoAway();
@@ -501,8 +501,8 @@ void AcInsectFieldBase::UpdateVelocity()
     m_Velocity.y = 0.0f;
     m_Velocity.z = 0.0f;
     m_Speed += m_Acceleration;
-    m_Sin = nn::math::SinIdx(m_PrevRotation.y.value);
-    m_Cos = nn::math::CosIdx(m_PrevRotation.y.value);
+    m_Sin = math::SinIdx(m_PrevRotation.y.value);
+    m_Cos = math::CosIdx(m_PrevRotation.y.value);
     if (m_Speed == 0.0f) {
         return;
     }

@@ -724,7 +724,7 @@ oml::framework::Result BsMenuMyDesignDreamPresent::Initialize()
             SetFlagVisible(m_ChangeLayout.FindPane("N_allo_T"), false);
         }
         m_PresentControl.AddGroup(&m_ArrowGroup);
-        m_PresentControl.m_Flags |= ButtonActionControl::ENABLE_BUTTON_SHORTCUT;
+        m_PresentControl.SetFlags(ButtonActionControl::ENABLE_BUTTON_SHORTCUT, true);
         m_PageNumText.SetTextBoxes(m_ChangeLayout.FindTextBox("T_page_B"), NULL);
         m_PageText.SetTextBoxes(m_ChangeLayout.FindTextBox("T_page_T"), NULL);
         Start("BsMenuMyDesignDreamPresent", s_StateInfos, 10);
@@ -745,17 +745,17 @@ oml::framework::Result BsMenuMyDesignDreamPresent::Calc()
     ButtonActionControl* buttons = &m_Buttons.m_Control;
     const bool isBusy = m_IsBusy || buttons->IsSelectOkDone() || buttons->IsSelectOkOngoing();
     if (isBusy) {
-        control->m_Flags |= ButtonActionControl::DISABLED;
+        control->SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        control->m_Flags &= ~ButtonActionControl::DISABLED;
+        control->SetFlags(ButtonActionControl::DISABLED, false);
     }
     control->Update();
     const bool isDisabled = m_IsBusy || control->IsSelectOkDone() || control->IsSelectOkOngoing() ||
                             control->m_IsDragging;
     if (isDisabled) {
-        buttons->m_Flags |= ButtonActionControl::DISABLED;
+        buttons->SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        buttons->m_Flags &= ~ButtonActionControl::DISABLED;
+        buttons->SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_Buttons.Update();
     Call();

@@ -1077,10 +1077,7 @@ u8 BsStrcMgr::Func6DE370()
 // 0x006E0938
 Actor* BsStrcMgr::GetBoat()
 {
-    if (m_Boats.size() == 1) {
-        return m_Boats.at(0);
-    }
-    return NULL;
+    return m_Boats.size() == 1 ? m_Boats.at(0) : NULL;
 }
 
 // 0x006E0958

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "decomp.h"
-#include "Other/dBitFlag4.h"
+#include "Other/dBitFlag.h"
 #include "script/dIFlowRecept.h"
 #include "script/dITalkRecept.h"
 
@@ -99,7 +99,7 @@ public:
     TextCallback m_pTextCallback; // 0xF4 (NULL: none; reset after a pick)
     DemoActor* m_pActor;          // 0xF8 the actor of the talk (its demo ends with the talk)
     u32 m_Voice;                  // 0xFC the voice of the speech sounds
-    BitFlag4 m_Flags;             // 0x100 FlagBit
+    BitFlag<4> m_Flags;           // 0x100 FlagBit
 
 private:
     script::TalkPhrase* GetPhrase() const;

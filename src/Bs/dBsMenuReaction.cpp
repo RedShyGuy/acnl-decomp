@@ -65,9 +65,9 @@ inline bool IsDeciding(const ButtonActionControl& control)
 inline void SetControlDisabled(ButtonActionControl& control, bool isDisabled)
 {
     if (isDisabled) {
-        control.m_Flags |= ButtonActionControl::DISABLED;
+        control.SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        control.m_Flags &= ~ButtonActionControl::DISABLED;
+        control.SetFlags(ButtonActionControl::DISABLED, false);
     }
 }
 } // namespace
@@ -655,7 +655,7 @@ oml::framework::Result BsMenuReaction::Initialize()
             m_pCameraControl->SetPane(m_pCameraButtons->GetButtonPane());
             m_pCameraControl->SetInput(CAMERA_CLOSE_INPUT);
             m_pCameraControl->m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_NODE_SHORTCUT;
-            m_pCameraControl->m_Flags |= ButtonActionControl::DISABLED;
+            m_pCameraControl->SetFlags(ButtonActionControl::DISABLED, true);
             m_pCameraControl->SetIn();
             if (BsMenuMgr::s_Unknown950D22 == 0) {
                 m_pCameraControl->SetDisabled(true);

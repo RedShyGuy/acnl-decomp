@@ -567,7 +567,8 @@ u32 GetByteBySample(u32 samples, SampleFormat format)
 f32 CalcSurroundPanRatio(f32 pan, const PanInfo& panInfo)
 {
     pan = Clamp(pan, 0.0f, 2.0f);
-    const f32 ratio = GetPanTableValue(s_PanTables[panInfo.curve], pan * 0.5f);
+    const f32 position = pan * 0.5f;
+    const f32 ratio = GetPanTableValue(s_PanTables[panInfo.curve], position);
     return Clamp(ratio, 0.0f, 2.0f);
 }
 

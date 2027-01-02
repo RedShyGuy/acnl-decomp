@@ -58,25 +58,29 @@ void Insert::ClearTag4_20(u32 index)
 // 0x005ED5B4 slot 0x030
 void Insert::ClearTag5_0()
 {
-    m_Tag5_0.Clear();
+    WordFix<9>& word = m_Tag5_0;
+    word.Clear();
 }
 
 // 0x005ED5C8 slot 0x034
 void Insert::ClearTag5_6()
 {
-    m_Tag5_6.Clear();
+    WordFix<9>& word = m_Tag5_6;
+    word.Clear();
 }
 
 // 0x005ED5A0 slot 0x038
 void Insert::ClearTag5_7()
 {
-    m_Tag5_7.Clear();
+    WordFix<11>& word = m_Tag5_7;
+    word.Clear();
 }
 
 // 0x005EEC84 slot 0x03C
 void Insert::ClearWord238()
 {
-    m_Word238.Clear();
+    WordFix<9>& word = m_Word238;
+    word.Clear();
 }
 
 // 0x005EFDC4 slot 0x040
@@ -94,38 +98,44 @@ void Insert::ClearTag5_12()
 // 0x005ED51C slot 0x06C
 void Insert::SetTag5_0(const IWord& word)
 {
-    m_Tag5_0.Copy(word);
+    IWord& dst = m_Tag5_0;
+    dst.Copy(word);
 }
 
 // 0x005ED508 slot 0x070
 void Insert::SetTag5_5(const IWord& word)
 {
-    m_Tag5_5.Copy(word);
+    IWord& dst = m_Tag5_5;
+    dst.Copy(word);
 }
 
 // 0x005ED530 slot 0x074
 void Insert::SetTag5_6(const IWord& word)
 {
-    m_Tag5_6.Copy(word);
+    IWord& dst = m_Tag5_6;
+    dst.Copy(word);
 }
 
 // 0x005EF460 slot 0x078
 void Insert::SetTag5_35(const IWord& word)
 {
-    m_Tag5_35.Copy(word);
+    IWord& dst = m_Tag5_35;
+    dst.Copy(word);
 }
 
 // 0x005EF024 slot 0x07C
 void Insert::SetTag5_37(const IWord& word)
 {
-    m_Tag5_37.Copy(word);
+    IWord& dst = m_Tag5_37;
+    dst.Copy(word);
 }
 
 // 0x005ED69C slot 0x080
 void Insert::SetTag5_32(const IWord& word, u32 index)
 {
     if (index < 23) {
-        m_Tag5_32[index].Copy(word);
+        IWord& dst = m_Tag5_32[index];
+        dst.Copy(word);
     }
 }
 
@@ -133,7 +143,8 @@ void Insert::SetTag5_32(const IWord& word, u32 index)
 void Insert::SetWord2B4(const IWord& word, u32 index)
 {
     if (index < 10) {
-        m_Word2B4[index].Copy(word);
+        IWord& dst = m_Word2B4[index];
+        dst.Copy(word);
     }
 }
 
@@ -141,7 +152,8 @@ void Insert::SetWord2B4(const IWord& word, u32 index)
 void Insert::SetWord2B8(const IWord& word, u32 index)
 {
     if (index < 10) {
-        m_Word2B8[index].Copy(word);
+        IWord& dst = m_Word2B8[index];
+        dst.Copy(word);
     }
 }
 
@@ -149,7 +161,8 @@ void Insert::SetWord2B8(const IWord& word, u32 index)
 void Insert::SetWord2BC(const IWord& word, u32 index)
 {
     if (index < 10) {
-        m_Word2BC[index].Copy(word);
+        IWord& dst = m_Word2BC[index];
+        dst.Copy(word);
     }
 }
 
@@ -157,7 +170,8 @@ void Insert::SetWord2BC(const IWord& word, u32 index)
 void Insert::SetWord2C0(const IWord& word, u32 index)
 {
     if (index < 10) {
-        m_Word2C0[index].Copy(word);
+        IWord& dst = m_Word2C0[index];
+        dst.Copy(word);
     }
 }
 
@@ -165,35 +179,40 @@ void Insert::SetWord2C0(const IWord& word, u32 index)
 void Insert::SetTag17_4(const IWord& word, u32 index)
 {
     if (index < 10) {
-        m_Tag17_4[index].Copy(word);
+        IWord& dst = m_Tag17_4[index];
+        dst.Copy(word);
     }
 }
 
 // 0x005F04EC slot 0x09C
 void Insert::SetTag17_5(const IWord& word)
 {
-    m_Tag17_5.Copy(word);
+    IWord& dst = m_Tag17_5;
+    dst.Copy(word);
 }
 
 // 0x005EF8F4 slot 0x0A0
 void Insert::SetWord2CC(const IWord& word, u32 index)
 {
     if (index < 10) {
-        m_Word2CC[index].Copy(word);
+        IWord& dst = m_Word2CC[index];
+        dst.Copy(word);
     }
 }
 
 // 0x005EF8E0 slot 0x0A8
 void Insert::SetTag17_8(const IWord& word)
 {
-    m_Tag17_8.Copy(word);
+    IWord& dst = m_Tag17_8;
+    dst.Copy(word);
 }
 
 // 0x005F04C0 slot 0x0AC
 void Insert::SetWord2D8(const IWord& word, u32 index)
 {
     if (index < 10) {
-        m_Word2D8[index].Copy(word);
+        IWord& dst = m_Word2D8[index];
+        dst.Copy(word);
     }
 }
 
@@ -201,7 +220,8 @@ void Insert::SetWord2D8(const IWord& word, u32 index)
 void Insert::SetWord2DC(const IWord& word, u32 index)
 {
     if (index < 10) {
-        m_Word2DC[index].Copy(word);
+        IWord& dst = m_Word2DC[index];
+        dst.Copy(word);
     }
 }
 
@@ -209,7 +229,8 @@ void Insert::SetWord2DC(const IWord& word, u32 index)
 void Insert::SetTag20_0(const IWord& word, u32 index)
 {
     if (index < 10) {
-        m_Tag20_0[index].Copy(word);
+        IWord& dst = m_Tag20_0[index];
+        dst.Copy(word);
     }
 }
 
@@ -217,7 +238,8 @@ void Insert::SetTag20_0(const IWord& word, u32 index)
 void Insert::SetTag20_1(const IWord& word, u32 index)
 {
     if (index < 10) {
-        m_Tag20_1[index].Copy(word);
+        IWord& dst = m_Tag20_1[index];
+        dst.Copy(word);
     }
 }
 
@@ -225,14 +247,16 @@ void Insert::SetTag20_1(const IWord& word, u32 index)
 void Insert::SetTag20_2(const IWord& word, u32 index)
 {
     if (index < 10) {
-        m_Tag20_2[index].Copy(word);
+        IWord& dst = m_Tag20_2[index];
+        dst.Copy(word);
     }
 }
 
 // 0x005F05FC slot 0x0C0
 void Insert::SetTag20_3(const IWord& word)
 {
-    m_Tag20_3.Copy(word);
+    IWord& dst = m_Tag20_3;
+    dst.Copy(word);
 }
 
 // 0x0075C99C slot 0x1F4

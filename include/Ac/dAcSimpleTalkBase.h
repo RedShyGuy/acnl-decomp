@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Other/dFlags.h"
 #include "decomp.h"
 #include "netgame/netgame_Api.h"
 #include "Other/dDemoActor.h"
@@ -51,7 +52,7 @@ public:
     virtual u16 GetActorIndex(); // 0x0071D5E8 slot 0x90
 
     ObjTalkRecept* m_pRecept; // 0x68 the talk (the member of AcSimpleTalk<T>)
-    u8 m_Flags;               // 0x6C Flag
+    Flags<u8> m_Flags;               // 0x6C Flag
     union
     {
         // FLAG_FACING

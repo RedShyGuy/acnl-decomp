@@ -298,7 +298,7 @@ bool DemoActor::IsTurnedTo(DemoActor* actor, s16 min, s16 max)
     if (other == NULL || self == NULL) {
         return false;
     }
-    const s16 angle = CalcAngleY(other, self).value - actor->m_Rotation.y.value;
+    const s16 angle = CalcAngleY(other, self) - actor->m_Rotation.y.value;
     return angle >= min && max >= angle;
 }
 

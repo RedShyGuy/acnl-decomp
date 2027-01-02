@@ -1,4 +1,5 @@
 #include "Bs/dBsMyDesignEditModel.h"
+#include "math/dAngle16.h"
 #include "ssys/ma/dVec3.h"
 #include "Player/dPlayerApi.h"
 
@@ -455,9 +456,9 @@ oml::framework::Result BsMyDesignEditModel::Draw()
     sead::Matrix34CalcCtr<f32>::scaleBases(*matrix, scale, scale, scale);
     // the bounce after a new design: the model is squashed and stretched less with each half wave
     if (m_IsBouncing && m_BounceScale >= BOUNCE_SCALE_MIN) {
-        const f32 last = nn::math::SinIdx(m_BounceAngle);
+        const f32 last = math::SinIdx(m_BounceAngle);
         m_BounceAngle += m_BounceSpeed;
-        const f32 sin = nn::math::SinIdx(m_BounceAngle);
+        const f32 sin = math::SinIdx(m_BounceAngle);
         if (last * sin < 0.0f) {
             m_BounceScale *= BOUNCE_DAMPING;
             m_BounceSpeed += BOUNCE_SPEED_STEP;
@@ -466,8 +467,8 @@ oml::framework::Result BsMyDesignEditModel::Draw()
         sead::Matrix34CalcCtr<f32>::scaleBases(*matrix, 1.0f - delta, 1.0f + delta, 1.0f - delta);
     }
     if (m_Mode != MODE_SIGNBOARD && m_Mode != MODE_EASEL) {
-        ssys::ma::RotateX(matrix, math::Angle16::Make(static_cast<u16>(s_Tilt * 182)));
-        ssys::ma::RotateY(matrix, math::Angle16::Make(static_cast<u16>(m_Angle)));
+        ssys::ma::RotateX(matrix, math::Angle16(static_cast<u16>(s_Tilt * 182)));
+        ssys::ma::RotateY(matrix, math::Angle16(static_cast<u16>(m_Angle)));
         // the caps sit on the stand
         if (m_Mode == MODE_CAP_CONE || m_Mode == MODE_CAP_HORN || m_Mode == MODE_CAP_SPHERE) {
             m_StandModel.SetMatrix(*matrix);

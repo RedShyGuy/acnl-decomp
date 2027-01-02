@@ -340,7 +340,8 @@ void UserSoundThreadFunc(uptr)
         }
         nn::dsp::CTR::UnlockComponent();
         nn::os::detail::DataSynchronizationBarrier();
-        threadManager->m_DoneEvent.Signal();
+        nn::os::LightEvent& doneEvent = threadManager->m_DoneEvent;
+        doneEvent.Signal();
     } while (threadManager->m_IsUserThreadRunning);
 }
 

@@ -193,7 +193,7 @@ inline s32 ClampValue(s32 value, s32 min, s32 max)
 // 0x006F9090 (name is ours)
 u16 Func6F9090(const u32* direction)
 {
-    math::Angle16 angle = {static_cast<u16>(*direction << 14)};
+    math::Angle16 angle(static_cast<u16>(*direction << 14));
     return angle.value;
 }
 
@@ -426,7 +426,7 @@ void Func6F9A68(Field* field, g3d::ResourceLoader* loader)
             continue;
         }
         const char* textureName = GetBgNameString(name);
-        const void* texture = loader->GetGraphicsFile().ptr()->textures.GetData(textureName);
+        const void* texture = loader->GetGraphicsFile().ptr()->textures.dic.GetData(textureName);
         if (texture == NULL) {
             continue;
         }

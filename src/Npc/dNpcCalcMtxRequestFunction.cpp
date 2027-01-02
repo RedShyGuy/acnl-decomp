@@ -5,6 +5,6 @@
 void NpcCalcMtxRequestFunction::Invoke(AcNpc* npc)
 {
     if (npc != NULL) {
-        npc->m_Flags.m_Bits[0] |= 0x80;
+        npc->m_Flags.m_Bits[0].m_Value |= 0x80;
     }
 }

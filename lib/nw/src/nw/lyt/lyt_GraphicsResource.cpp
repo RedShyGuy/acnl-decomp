@@ -336,28 +336,32 @@ void nw::lyt::GraphicsResource::FinalizeGraphics()
 void nw::lyt::GraphicsResource::SetTexEnvSrcRgb(int stage, u32 src0, u32 src1, u32 src2)
 {
     const GLint srcs[3] = {s_TexEnvSources[src0], s_TexEnvSources[src1], s_TexEnvSources[src2]};
-    glUniform3iv(m_UniformLocations[UNIFORM_TEXENV0_SRCRGB + stage], 1, srcs);
+    const s32 location = m_UniformLocations[UNIFORM_TEXENV0_SRCRGB + stage];
+    glUniform3iv(location, 1, srcs);
 }
 
 // 0x004BF098 (name is ours)
 void nw::lyt::GraphicsResource::SetTexEnvSrcAlpha(int stage, u32 src0, u32 src1, u32 src2)
 {
     const GLint srcs[3] = {s_TexEnvSources[src0], s_TexEnvSources[src1], s_TexEnvSources[src2]};
-    glUniform3iv(m_UniformLocations[UNIFORM_TEXENV0_SRCALPHA + stage], 1, srcs);
+    const s32 location = m_UniformLocations[UNIFORM_TEXENV0_SRCALPHA + stage];
+    glUniform3iv(location, 1, srcs);
 }
 
 // 0x004BF240 (name is ours)
 void nw::lyt::GraphicsResource::SetTexEnvOperandRgb(int stage, u32 op0, u32 op1, u32 op2)
 {
     const GLint ops[3] = {s_TexEnvOperandsRgb[op0], s_TexEnvOperandsRgb[op1], s_TexEnvOperandsRgb[op2]};
-    glUniform3iv(m_UniformLocations[UNIFORM_TEXENV0_OPERANDRGB + stage], 1, ops);
+    const s32 location = m_UniformLocations[UNIFORM_TEXENV0_OPERANDRGB + stage];
+    glUniform3iv(location, 1, ops);
 }
 
 // 0x004BF33C (name is ours)
 void nw::lyt::GraphicsResource::SetTexEnvOperandAlpha(int stage, u32 op0, u32 op1, u32 op2)
 {
     const GLint ops[3] = {s_TexEnvOperandsAlpha[op0], s_TexEnvOperandsAlpha[op1], s_TexEnvOperandsAlpha[op2]};
-    glUniform3iv(m_UniformLocations[UNIFORM_TEXENV0_OPERANDALPHA + stage], 1, ops);
+    const s32 location = m_UniformLocations[UNIFORM_TEXENV0_OPERANDALPHA + stage];
+    glUniform3iv(location, 1, ops);
 }
 
 // 0x004BF228 (name is ours)

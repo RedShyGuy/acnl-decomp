@@ -9,7 +9,7 @@
 // 0x00274CE0 (name is ours)
 RoadSearchNode::RoadSearchNode() : cost(0.0f), score(0.0f), parent(NULL), next(NULL)
 {
-    dirs.m_Bits = 0;
+    dirs.Fill(false);
     state = STATE_NONE;
 }
 
@@ -144,8 +144,8 @@ void RoadSearch<TRoot>::Block(s32 x, s32 z)
 template <typename TRoot>
 RoadSearchNode* RoadSearch<TRoot>::GetNeighbor(RoadSearchNode* node, u8 dir)
 {
-    // (BitFlag8::Test, inline here)
-    if (dir >= ROAD_SEARCH_DIR_NUM || ((node->dirs.m_Bits >> (dir & 7)) & 1) == 0) {
+    // (BitFlag<8>::Test, inline here)
+    if (!node->dirs.Test(dir)) {
         return NULL;
     }
     RoadSearchPos pos = node->pos;

@@ -1,4 +1,5 @@
 #include "Ac/dAcObjectBase.h"
+#include "math/dAngle16.h"
 #include "ssys/ma/dVec3.h"
 #include "Bs/dBsCamera.h"
 #include "Bs/dBsFishFieldMgr.h"
@@ -616,8 +617,8 @@ void AcObjectBase::UpdateVelocity()
     m_Velocity.y = 0.0f;
     m_Velocity.z = 0.0f;
     m_Speed += m_Acceleration;
-    m_Sin = nn::math::SinIdx(m_PrevRotation.y.value);
-    m_Cos = nn::math::CosIdx(m_PrevRotation.y.value);
+    m_Sin = math::SinIdx(m_PrevRotation.y.value);
+    m_Cos = math::CosIdx(m_PrevRotation.y.value);
     if (m_Speed != 0.0f) {
         m_Velocity.x = m_Sin * m_Speed;
         m_Velocity.z = m_Cos * m_Speed;
@@ -672,8 +673,8 @@ oml::framework::Result AcObjectBase::Initialize()
     if (m_InitState == INIT_STATE_NONE) {
         m_InitState = INIT_STATE_STARTED;
         m_PrevRotation = m_Rotation;
-        m_Sin = nn::math::SinIdx(m_PrevRotation.y.value);
-        m_Cos = nn::math::CosIdx(m_PrevRotation.y.value);
+        m_Sin = math::SinIdx(m_PrevRotation.y.value);
+        m_Cos = math::CosIdx(m_PrevRotation.y.value);
         Setup();
         m_BackupPosition = m_BasePosition;
         CreateHeap();
@@ -694,9 +695,10 @@ oml::framework::Result AcObjectBase::Initialize()
 oml::framework::Result AcObjectBase::Calc()
 {
     if (m_IsResetOffsets) {
-        m_PositionOffset.x = 0.0f;
-        m_PositionOffset.y = 0.0f;
-        m_PositionOffset.z = 0.0f;
+        ssys::ma::Vec3& positionOffset = m_PositionOffset;
+        positionOffset.x = 0.0f;
+        positionOffset.y = 0.0f;
+        positionOffset.z = 0.0f;
         m_RotationOffset.x.value = 0;
         m_RotationOffset.y.value = 0;
         m_RotationOffset.z.value = 0;
@@ -735,7 +737,7 @@ void AcObjectBase::GetModelMatrix(nn::math::MTX34* matrix)
     *matrix = nn::math::MTX34(1.0f, 0.0f, 0.0f, m_CurvedPosition.x, 0.0f, 1.0f, 0.0f, m_CurvedPosition.y, 0.0f, 0.0f,
                               1.0f, m_CurvedPosition.z);
     if (m_CurveAngle != 0) {
-        ssys::ma::RotateX(matrix, math::Angle16::Make(static_cast<u16>(m_CurveAngle)));
+        ssys::ma::RotateX(matrix, math::Angle16(static_cast<u16>(m_CurveAngle)));
     }
     if (m_Rotation.y.value != 0) {
         ssys::ma::RotateY(matrix, m_Rotation.y);

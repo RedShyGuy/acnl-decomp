@@ -1,4 +1,5 @@
 #include "Other/dFlagFunctor.h"
+#include "math/dAngle16.h"
 #include "ssys/ma/dVec3.h"
 #include "nn/nstd/nstd_String.h"
 #include "Bs/dBsCamera.h"
@@ -321,8 +322,8 @@ void FlagFunctor::UpdateWave(const nn::math::MTX34& matrix)
                 position.z = point.z;
                 const s32 angle =
                     waveAngle + static_cast<s32>(g_FlagWaveDistances[index] * WAVE_DISTANCE_FACTOR * WAVE_DISTANCE_ANGLE);
-                position.z += amplitude * WAVE_AMPLITUDE_Z * nn::math::SinIdx(static_cast<u16>(angle));
-                position.y += amplitude * WAVE_AMPLITUDE_Y * nn::math::CosIdx(static_cast<u16>(angle));
+                position.z += amplitude * WAVE_AMPLITUDE_Z * math::SinIdx(static_cast<u16>(angle));
+                position.y += amplitude * WAVE_AMPLITUDE_Y * math::CosIdx(static_cast<u16>(angle));
             }
             CalcNormal(&normals[index], &backNormals[index], oldPositions, index, column == 0 ? 0 : -1,
                        column == SIDE_NUM - 1 ? 0 : 1, row == 0 ? 0 : -1, row == SIDE_NUM - 1 ? 0 : 1);
@@ -442,7 +443,7 @@ void FlagFunctor::Initialize(ssys::ma::Allocator* allocator, const nn::math::MTX
     sead::Matrix34CalcCtr<f32>::copy(m_Matrix, matrix);
     m_Buffer = 0;
     m_WindAngle.value = 0;
-    const f32 rate = nn::math::SinIdx(m_WindAngle.value);
+    const f32 rate = math::SinIdx(m_WindAngle.value);
     m_Wind.x = g_FlagWindMax.x * rate + g_FlagWindMin.x * (1.0f - rate);
     m_Wind.y = g_FlagWindMax.y * rate + g_FlagWindMin.y * (1.0f - rate);
     m_Wind.z = g_FlagWindMax.z * rate + g_FlagWindMin.z * (1.0f - rate);

@@ -568,9 +568,9 @@ void BsMenuBestFriendRegister::State_Neutral()
     // the passport buttons
     bool isBusy = IsControlBusy(*buttons) | IsControlBusy(m_NameControl) | IsControlBusy(m_ChatControl);
     if (isBusy) {
-        m_PassportControl.m_Flags |= ButtonActionControl::DISABLED;
+        m_PassportControl.SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        m_PassportControl.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_PassportControl.SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_PassportControl.ButtonActionControl::Update();
     if (m_PassportControl.IsSelectOkDone()) {
@@ -589,9 +589,9 @@ void BsMenuBestFriendRegister::State_Neutral()
     // the names
     isBusy = IsControlBusy(*buttons) | IsControlBusy(m_PassportControl) | IsControlBusy(m_ChatControl);
     if (isBusy) {
-        m_NameControl.m_Flags |= ButtonActionControl::DISABLED;
+        m_NameControl.SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        m_NameControl.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_NameControl.SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_NameControl.ButtonActionControl::Update();
     if (m_NameControl.IsSelectOkDone()) {
@@ -609,9 +609,9 @@ void BsMenuBestFriendRegister::State_Neutral()
     // the chat buttons
     isBusy = IsControlBusy(*buttons) | IsControlBusy(m_NameControl) | IsControlBusy(m_PassportControl);
     if (isBusy) {
-        m_ChatControl.m_Flags |= ButtonActionControl::DISABLED;
+        m_ChatControl.SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        m_ChatControl.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_ChatControl.SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_ChatControl.ButtonActionControl::Update();
     if (m_ChatControl.IsSelectOkDone()) {
@@ -674,9 +674,9 @@ void BsMenuBestFriendRegister::State_Neutral()
     // the Close button
     isBusy = IsControlBusy(m_NameControl) | IsControlBusy(m_PassportControl) | IsControlBusy(m_ChatControl);
     if (isBusy) {
-        buttons->m_Flags |= ButtonActionControl::DISABLED;
+        buttons->SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        buttons->m_Flags &= ~ButtonActionControl::DISABLED;
+        buttons->SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_Buttons.Update();
     if (buttons->IsSelectOkDone()) {
@@ -725,13 +725,13 @@ void BsMenuBestFriendRegister::Trans_Neutral()
 {
     m_SelectedPlayer = -1;
     m_Buttons.m_Control.Reset();
-    m_PassportControl.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_PassportControl.SetFlags(ButtonActionControl::DISABLED, false);
     m_PassportControl.UnselectActive();
     m_PassportControl.ButtonActionControl::Reset();
-    m_NameControl.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_NameControl.SetFlags(ButtonActionControl::DISABLED, false);
     m_NameControl.UnselectActive();
     m_NameControl.ButtonActionControl::Reset();
-    m_ChatControl.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_ChatControl.SetFlags(ButtonActionControl::DISABLED, false);
     m_ChatControl.UnselectActive();
     m_ChatControl.ButtonActionControl::Reset();
 }
@@ -773,9 +773,9 @@ void BsMenuBestFriendRegister::Trans_In()
     SetupRows();
     m_Layout.BindAnimation(&m_InAnim, m_Layout.FindGroup("G_inout"), false);
     m_InAnim.SetFrame(0.0f);
-    m_PassportControl.m_Flags |= ButtonActionControl::DISABLED;
-    m_NameControl.m_Flags |= ButtonActionControl::DISABLED;
-    m_ChatControl.m_Flags |= ButtonActionControl::DISABLED;
+    m_PassportControl.SetFlags(ButtonActionControl::DISABLED, true);
+    m_NameControl.SetFlags(ButtonActionControl::DISABLED, true);
+    m_ChatControl.SetFlags(ButtonActionControl::DISABLED, true);
 }
 
 // (inline) the marks of a row
@@ -890,9 +890,9 @@ void BsMenuBestFriendRegister::State_Out()
 // 0x0033926C Out
 void BsMenuBestFriendRegister::Trans_Out()
 {
-    m_PassportControl.m_Flags |= ButtonActionControl::DISABLED;
-    m_NameControl.m_Flags |= ButtonActionControl::DISABLED;
-    m_ChatControl.m_Flags |= ButtonActionControl::DISABLED;
+    m_PassportControl.SetFlags(ButtonActionControl::DISABLED, true);
+    m_NameControl.SetFlags(ButtonActionControl::DISABLED, true);
+    m_ChatControl.SetFlags(ButtonActionControl::DISABLED, true);
     m_Layout.BindAnimation(&m_OutAnim, m_Layout.FindGroup("G_inout"), false);
     m_OutAnim.SetFrame(0.0f);
     BsMenuTab::s_Flags &= ~BsMenuTab::MENU_OUT;
@@ -967,7 +967,7 @@ inline static void SetupRowControl(ButtonActionControl* control, ButtonActionNod
     desc.resAcc = reader;
     desc.layout = layout;
     control->Initialize(desc, NULL);
-    control->m_Flags |= ButtonActionControl::ENABLE_BUTTON_SHORTCUT;
+    control->SetFlags(ButtonActionControl::ENABLE_BUTTON_SHORTCUT, true);
     ButtonActionNode::Info info = {NULL, NULL, nn::math::VEC2(0.0f, CURSOR_OFFSET_Y), 0, 0, NULL};
     for (u32 i = 0; i < BsMenuBestFriendRegister::ROW_NUM; i++) {
         g_FormatBuffer.format("%s_%02d", pane, i);

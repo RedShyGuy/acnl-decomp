@@ -574,10 +574,11 @@ StrcPlacer::~StrcPlacer()
 bool LoadStrcData()
 {
     sead::Heap* heap = HeapInit::s_pRealEstateHeap;
-    if (heap == NULL) {
-        return true;
+    bool result = true;
+    if (heap != NULL) {
+        result = g_StrcData.Read(sead::SafeStringBase<char>("StrcData/strc.bin"), heap, 0);
     }
-    return g_StrcData.Read(sead::SafeStringBase<char>("StrcData/strc.bin"), heap, 0);
+    return result;
 }
 
 // 0x001DE9BC (name is ours)

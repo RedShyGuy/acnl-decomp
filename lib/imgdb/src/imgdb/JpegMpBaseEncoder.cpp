@@ -48,8 +48,9 @@ void imgdb::JpegMpBaseEncoder::SetUserMakerNoteData(const void* data, u32 size)
 // 0x005AB120 | nintendogs:bytes [tier B]
 void imgdb::JpegMpBaseEncoder::SetSysMakerNoteBodyId(BodyIdType type, u32 id)
 {
-    m_SysMakerNote.m_BodyIds[type] = id;
-    m_SysMakerNote.m_BodyIdValidBits |= 1 << type;
+    SysMakerNote& sysMakerNote = m_SysMakerNote;
+    sysMakerNote.m_BodyIds[type] = id;
+    sysMakerNote.m_BodyIdValidBits |= 1 << type;
 }
 
 // (the size is not checked: 6 characters with the terminator)

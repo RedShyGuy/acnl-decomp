@@ -1031,11 +1031,10 @@ bool nn::pia::session::Session::SetupStationIdsAsClient()
 // 0x0044C478 (name is ours)
 bool nn::pia::session::Session::CheckJoinApproval(const transport::Station::IdentificationInfo* pInfo)
 {
-    JoinApprovalCallback callback = s_pInstance->m_JoinApprovalCallback;
-    if (!common::IsValidPointer(reinterpret_cast<void*>(callback))) {
+    if (!common::IsValidPointer(reinterpret_cast<void*>(s_pInstance->m_JoinApprovalCallback))) {
         return true;
     }
-    return callback(pInfo);
+    return s_pInstance->m_JoinApprovalCallback(pInfo);
 }
 
 // 0x0044C4A8 (name is ours)
@@ -1355,9 +1354,7 @@ nn::pia::session::Session::~Session()
         delete m_pClearMatchmakeSystemPasswordJob;
         m_pClearMatchmakeSystemPasswordJob = NULL;
     }
-    if (m_pString != NULL) {
-        common::DeleteArray(m_pString);
-    }
+    common::DeleteArray(m_pString);
     m_pString = NULL;
     if (m_pMatchmakeSessions[0] != NULL) {
         delete m_pMatchmakeSessions[0];
@@ -1444,9 +1441,8 @@ bool nn::pia::session::Session::IsJoinable(u32 sessionId) const
     if (m_State == 3) {
         return true;
     }
-    u32 otherSessionId = m_SessionIds[m_CurrentIndex == 0 ? 1 : 0];
-    if (otherSessionId != 0) {
-        return IsJoinable(otherSessionId);
+    if (m_SessionIds[m_CurrentIndex == 0 ? 1 : 0] != 0) {
+        return IsJoinable(m_SessionIds[m_CurrentIndex == 0 ? 1 : 0]);
     }
     u32 currentSessionId = m_SessionIds[m_CurrentIndex];
     if (currentSessionId != 0) {
@@ -1489,10 +1485,7 @@ bool nn::pia::session::Session::IsHostOfBothSessions() const
     if (!m_pMatchmakeSessions[m_CurrentIndex]->vf_0x88()) {
         return false;
     }
-    if (m_LocalStationId != m_JointHostStationId) {
-        return false;
-    }
-    return m_pMatchmakeSessions[m_CurrentIndex == 0 ? 1 : 0]->vf_0x88();
+    return m_LocalStationId == m_JointHostStationId && m_pMatchmakeSessions[m_CurrentIndex == 0 ? 1 : 0]->vf_0x88();
 }
 
 // 0x00734684 (name is ours)

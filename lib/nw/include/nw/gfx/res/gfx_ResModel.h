@@ -55,7 +55,7 @@ public:
     void* GetShape(int index) const { return ptr()->shapes.GetData(index); }
     ResMeshNodeVisibilityData* GetMeshNodeVisibility(int index) const
     {
-        return static_cast<ResMeshNodeVisibilityData*>(ptr()->meshNodeVisibilities.GetData(index));
+        return static_cast<ResMeshNodeVisibilityData*>(ptr()->meshNodeVisibilities.dic.GetData(index));
     }
 
     void Cleanup(); // 0x00137780 | nintendogs:bytes [tier A]

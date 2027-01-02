@@ -189,7 +189,8 @@ bool CatalogList::SetupItems()
 // 0x001C6208 slot 0x38
 void CatalogList::InitializeScroll()
 {
-    m_ScrollBar.Scroll(m_Tab.m_Scroll[m_Tab.m_Current]);
+    Tab<TAB_NUM>& tab = m_Tab;
+    m_ScrollBar.Scroll(tab.m_Scroll[tab.m_Current]);
 }
 
 // 0x001C6040 slot 0x3C
@@ -228,7 +229,8 @@ void CatalogList::UpdateItemNum()
 // 0x001C64E4 slot 0x4C
 void CatalogList::OnEnterIn()
 {
-    m_Tab.Change(&Tab<TAB_NUM>::State_In);
+    Tab<TAB_NUM>& tab = m_Tab;
+    tab.Change(&Tab<TAB_NUM>::State_In);
     Reset();
 }
 

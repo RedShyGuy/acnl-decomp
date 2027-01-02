@@ -41,8 +41,8 @@ public:
         ssys::ma::Vec3 target;   // 0x0C
         f32 morphFrames;         // 0x18
         f32 frame;               // 0x1C the start frame of the animation
-        s16 angle;               // 0x20 the angle to turn to
-        s16 turnStep;            // 0x22 the turn per frame
+        math::Angle16 angle;     // 0x20 the angle to turn to
+        math::Angle16 turnStep;  // 0x22 the turn per frame
         u8 turnDirection;        // 0x24
         u8 unknown25;            // 0x25 (state 12)
         u16 animId;              // 0x26 HumanAnimName
@@ -74,21 +74,26 @@ public:
     void ChangeState(u8 state, u8 priority); // 0x006E7C88
     // a request of a state (0: a request of a higher priority is waiting; an int, not a bool: RequestState11/22/23/24
     // normalize it, RequestState0-6/8/9 pass it on)
-    s32 SetRequest(u8 state, u8 priority, const nn::math::VEC3* target, f32 arriveDistance, f32 morphFrames,
-                   const s16* angle, const s16* turnStep, u8 turnDirection, const Param* moveParam); // 0x006E7D54
+    s32 SetRequest(u8 state, u8 priority, const nn::math::VEC3& target, f32 arriveDistance, f32 morphFrames,
+                   const math::Angle16& angle, const math::Angle16& turnStep, u8 turnDirection,
+                       const Param& moveParam); // 0x006E7D54
     // the requests of the states 0 to 4 (states 1 to 3 move with the speed m_MoveSpeeds[0..2])
     s32 RequestState0(u8 priority, f32 morphFrames); // 0x006EA77C
     // a request waits / the request of state waits (inline functions of the original; copies in the shared code)
     bool HasRequest() const; // 0x00770C0C
     bool IsRequested(u8 state) const; // 0x00770BF8
-    s32 RequestState1(u8 priority, const nn::math::VEC3* target, const s16* turnStep, u8 turnDirection, f32 arriveDistance); // 0x006EA7D4
-    s32 RequestState2(u8 priority, const nn::math::VEC3* target, const s16* turnStep, u8 turnDirection, f32 arriveDistance); // 0x006EA198
-    s32 RequestState3(u8 priority, const nn::math::VEC3* target, const s16* turnStep, u8 turnDirection, f32 arriveDistance); // 0x006EA6CC
-    s32 RequestState4(u8 priority, const s16* angle, const s16* turnStep, u8 turnDirection, f32 morphFrames); // 0x006EA738
+    s32 RequestState1(u8 priority, const nn::math::VEC3* target, const math::Angle16& turnStep, u8 turnDirection,
+                      f32 arriveDistance); // 0x006EA7D4
+    s32 RequestState2(u8 priority, const nn::math::VEC3* target, const math::Angle16& turnStep, u8 turnDirection,
+                      f32 arriveDistance); // 0x006EA198
+    s32 RequestState3(u8 priority, const nn::math::VEC3* target, const math::Angle16& turnStep, u8 turnDirection,
+                      f32 arriveDistance); // 0x006EA6CC
+    s32 RequestState4(u8 priority, const math::Angle16& angle, const math::Angle16& turnStep, u8 turnDirection,
+                      f32 morphFrames); // 0x006EA738
     // a request of the state 27 (the NPC waits)
     s32 RequestState27(u8 priority); // 0x003042C8
     // the angle of the running state (and of a waiting request)
-    void SetAngle(const s16* angle); // 0x006EA840
+    void SetAngle(const math::Angle16& angle); // 0x006EA840
     // the states (begin: true when it started)
     bool BeginState15(); // 0x006E7F74
     void UpdateState15(); // 0x006E800C
@@ -106,7 +111,13 @@ public:
     bool BeginState14(); // 0x006EC5BC
     void UpdateState14(); // 0x006EC6F0
     // the angle of the state when it started (and of a waiting request)
-    void SetStartAngle(const s16* angle); // 0x006E87DC
+    void SetStartAngle(const math::Angle16& angle) // 0x006E87DC
+    {
+        m_StartArgs.angle = angle;
+        if (m_RequestState < STATE_NUM) {
+            m_RequestArgs.angle = angle;
+        }
+    }
     // the NPC puts its accessory on or off (m_StartArgs.hasAccessory)
     bool BeginState21(); // 0x006E8C3C
     void UpdateState21(); // 0x006E8DE4
@@ -194,7 +205,8 @@ public:
     bool BeginState23(); // 0x006EBA64
     void UpdateState23(); // 0x006EBC30
     // a request of the state 6 (with the middle speed)
-    s32 RequestState6(u8 priority, const nn::math::VEC3* target, const s16* angle, const s16* turnStep, u8 turnDirection,
+    s32 RequestState6(u8 priority, const nn::math::VEC3* target, const math::Angle16& angle,
+                      const math::Angle16& turnStep, u8 turnDirection,
                        f32 arriveDistance); // 0x006EBCB4
     // like UpdateMoveAnim with the speeds of the object of NpcMove::m_pUnknown2C
     void UpdateMoveAnim2(); // 0x006EBD1C
@@ -210,7 +222,8 @@ public:
     bool RequestState21(u8 priority, s8 hasAccessory); // 0x006EC3E8
     bool RequestState26(u8 priority, u16 animId); // 0x006EC460
     bool RequestState12(u8 priority, u8 emoticon, f32 morphFrames); // 0x006EC4E0
-    s32 RequestState5(u8 priority, const nn::math::VEC3* target, const s16* angle, const s16* turnStep, u8 turnDirection,
+    s32 RequestState5(u8 priority, const nn::math::VEC3* target, const math::Angle16& angle,
+                      const math::Angle16& turnStep, u8 turnDirection,
                        f32 arriveDistance); // 0x006EC554
     // the NPC changes its tool to m_StartArgs.item (m_SubState: 0 the old tool is put away, 1 the new one is taken
     // out, 2 an umbrella is closed, 4 an umbrella is taken without animation, 5 set at first)
@@ -234,10 +247,10 @@ public:
     void EndState20(); // 0x006EDD08
     // more requests: 9 (the middle speed), 23 (beans), 8 (the slow speed), 28 (a dance into the guest model), 14 (an
     // animation backwards), 18 (a tool), 19 (into the model pkn), 20 (a dance into the model mka)
-    s32 RequestState9(u8 priority, const nn::math::VEC3* target, const s16* turnStep, u8 turnDirection,
+    s32 RequestState9(u8 priority, const nn::math::VEC3* target, const math::Angle16& turnStep, u8 turnDirection,
                        f32 arriveDistance); // 0x006EE4D8
     bool RequestState23(u8 priority); // 0x006EE544
-    s32 RequestState8(u8 priority, const nn::math::VEC3* target, const s16* turnStep, u8 turnDirection,
+    s32 RequestState8(u8 priority, const nn::math::VEC3* target, const math::Angle16& turnStep, u8 turnDirection,
                        f32 arriveDistance); // 0x006EE5A8
     bool RequestState28(u8 priority, s8 isGuest); // 0x006EE614
     bool RequestState14(u8 priority, u16 animId, u8 unknown2C, f32 frame, f32 morphFrames, u8 unknown2D); // 0x006EE68C
@@ -265,7 +278,7 @@ public:
     // requests of the states 24 (the NPC eats), 11 (with the speeds of an object) and 22 (a party popper)
     bool RequestState24(u8 priority); // 0x006EDE14
     bool RequestState11(u8 priority, const u8* speedObject, const nn::math::VEC3* target, f32 arriveDistance,
-                        const s16* turnStep, const Param* moveParam); // 0x006EDE78
+                        const math::Angle16& turnStep, const Param* moveParam); // 0x006EDE78
     bool RequestState22(u8 priority); // 0x006EDED8
     // the tool of the model changes at once (no animation of the NPC)
     void SetTool(const SvFgName* tool); // 0x006EDF3C
@@ -328,12 +341,12 @@ ASSERT_SIZE(NpcAction::Args, 0x30);
 ASSERT_SIZE(NpcAction, 0x558);
 
 // (an angle of 0 in the data of the file of NpcAction; meaning unknown)
-extern s16 g_Unknown9547DC;
+extern math::Angle16 g_Unknown9547DC;
 // (the angle within which a NPC is turned to a target; a global of another file, meaning unknown)
-extern s16 g_Unknown94E7AC;
+extern math::Angle16 g_Unknown94E7AC;
 // (angles of 0 in the data of the file of NpcAction for the requests of the states 2 and 3; meaning unknown)
-extern s16 g_Unknown9547DE;
-extern s16 g_Unknown9547E0;
+extern math::Angle16 g_Unknown9547DE;
+extern math::Angle16 g_Unknown9547E0;
 // the morph frames of the animations of the NPCs (rodata of this file, read by many files; defined in dSeaDemoCamera.cpp)
 extern const f32 g_Unknown8816A4;
 // the speeds of the movement kinds of the NPCs (AcNpc::LoadUserData; names are ours)

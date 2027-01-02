@@ -545,7 +545,8 @@ void audio::bgm::RequestMgr::Clear()
 }
 
 // 0x0058C100
-bool audio::bgm::RequestMgr::RequestEvent(u8 kind, u32 id, u8 eventIndex, EventParam param, u8 startFlag)
+bool audio::bgm::RequestMgr::RequestEvent(u8 kind, u32 id, u8 eventIndex, u32 fade, s32 delay, s32 time, s32 stopWait,
+                                         u8 startFlag)
 {
     ::audio::bgm::Request* request = FindFree();
     if (request == NULL) {
@@ -557,10 +558,10 @@ bool audio::bgm::RequestMgr::RequestEvent(u8 kind, u32 id, u8 eventIndex, EventP
     request->m_IsPrepared = 0;
     request->m_Kind = kind;
     request->m_Id = id;
-    request->m_Fade = param.fade;
-    request->m_StopWait = param.stopWait;
-    request->m_Delay = param.delay;
-    request->m_Time = param.time;
+    request->m_Fade = fade;
+    request->m_StopWait = stopWait;
+    request->m_Delay = delay;
+    request->m_Time = time;
     request->m_EventIndex = eventIndex;
     request->m_StartFlag = startFlag;
     request->m_IsEvent = 1;
@@ -592,7 +593,7 @@ void audio::bgm::RequestMgr::SetDelay(u8 kind, u32 id, s32 delay)
 }
 
 // 0x0058C764
-bool audio::bgm::RequestMgr::Request(u8 kind, u32 id, u32 fade, Times times)
+bool audio::bgm::RequestMgr::Request(u8 kind, u32 id, u32 fade, s32 delay, s32 time, s32 stopWait)
 {
     ::audio::bgm::Request* request = FindFree();
     if (request == NULL) {
@@ -607,9 +608,9 @@ bool audio::bgm::RequestMgr::Request(u8 kind, u32 id, u32 fade, Times times)
     request->m_Kind = kind;
     request->m_Id = id;
     request->m_Fade = fade;
-    request->m_StopWait = times.stopWait;
-    request->m_Delay = times.delay;
-    request->m_Time = times.time;
+    request->m_StopWait = stopWait;
+    request->m_Delay = delay;
+    request->m_Time = time;
     request->m_WaitsForStage = 0;
     request->m_EventIndex = 50;
     Insert(request);
@@ -628,7 +629,7 @@ bool audio::bgm::RequestMgr::Request(u8 kind, u32 id, u32 fade, Times times)
 }
 
 // 0x0058C838
-bool audio::bgm::RequestMgr::RequestStage(u8 kind, u32 id, s32 delay, StageTimes times)
+bool audio::bgm::RequestMgr::RequestStage(u8 kind, u32 id, s32 delay, s32 time, s32 stopWait)
 {
     ::audio::bgm::Request* request = FindFree();
     if (request == NULL) {
@@ -653,8 +654,8 @@ bool audio::bgm::RequestMgr::RequestStage(u8 kind, u32 id, s32 delay, StageTimes
     request->m_WaitsForStage = 1;
     request->m_Fade = fade;
     request->m_Delay = delay;
-    request->m_Time = times.time;
-    request->m_StopWait = times.stopWait;
+    request->m_Time = time;
+    request->m_StopWait = stopWait;
     Insert(request);
     return true;
 }

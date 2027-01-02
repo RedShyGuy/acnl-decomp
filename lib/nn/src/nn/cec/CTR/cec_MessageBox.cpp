@@ -801,9 +801,8 @@ u32 nn::cec::CTR::MessageBox::GetMessageBoxNum(u8 flags)
         return 0;
     }
     for (u32 i = 0; i < m_List.boxNum; i++) {
-        u32 programId = Base64Str2CecTitleId(m_List.boxNames[i]);
         MessageBoxInfo info;
-        if (ReadMessageBoxInfo(&info, programId).IsFailure()) {
+        if (ReadMessageBoxInfo(&info, Base64Str2CecTitleId(m_List.boxNames[i])).IsFailure()) {
             continue;
         }
         if ((info.flag0C & (flags & ~BOX_NUM_FLAG_IGNORED)) != 0 || flags == 0) {

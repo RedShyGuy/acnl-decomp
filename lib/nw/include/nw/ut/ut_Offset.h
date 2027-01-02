@@ -11,8 +11,22 @@ class RawOffset
 {
 public:
     // (inline)
-    const void* ToPtr() const { return m_Offset != 0 ? reinterpret_cast<const u8*>(this) + m_Offset : NULL; } // 0x0048BA6C
-    void* ToPtr() { return m_Offset != 0 ? reinterpret_cast<u8*>(this) + m_Offset : NULL; }
+    const void* ToPtr() const // 0x0048BA6C
+    {
+        const s32 offset = m_Offset;
+        if (offset != 0) {
+            return reinterpret_cast<const void*>(offset + reinterpret_cast<s32>(this));
+        }
+        return NULL;
+    }
+    void* ToPtr()
+    {
+        const s32 offset = m_Offset;
+        if (offset != 0) {
+            return reinterpret_cast<void*>(offset + reinterpret_cast<s32>(this));
+        }
+        return NULL;
+    }
     template <typename T>
     const T* To() const
     {

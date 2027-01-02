@@ -82,16 +82,12 @@ inline s32 Floor(f32 value)
 
 inline void WriteVariable(SoundHandleBindSeq& handle, s32 variable, s16 value)
 {
-    if (handle.m_SequenceHandle.m_pSound != NULL) {
-        handle.m_SequenceHandle.m_pSound->WriteVariable(variable, value);
-    }
+    handle.m_SequenceHandle.WriteVariable(variable, value);
 }
 
 inline void StopHandle(SoundHandleBindSeq& handle)
 {
-    if (handle.m_pSound != NULL) {
-        handle.m_pSound->Stop(0);
-    }
+    handle.Stop(0);
 }
 } // namespace
 
@@ -236,10 +232,10 @@ void SoundDJPlayer::SequenceCallback(u16 procId, nw::snd::SequenceUserprocCallba
 void SoundDJPlayer::StartSequence(SoundHandleBindSeq* handle, u32 soundId, const nw::snd::SoundStartable::StartInfo* info)
 {
     SoundMgr* mgr = SoundMgr::s_pInstance;
-    if (info != NULL) {
-        mgr->StartSoundChecked(handle, soundId, info);
-    } else {
+    if (info == NULL) {
         mgr->StartSoundChecked(handle, soundId);
+    } else {
+        mgr->StartSoundChecked(handle, soundId, info);
     }
     handle->BindSequence();
 }
@@ -397,7 +393,7 @@ inline u32 NextHandleTick(T* player)
         player->m_HandleIndex = 0;
     }
     SoundHandleBindSeq& handle = player->m_Handles[player->m_HandleIndex];
-    return handle.m_SequenceHandle.m_pSound != NULL ? handle.m_SequenceHandle.m_pSound->GetTick() : 0;
+    return handle.m_SequenceHandle.GetTick();
 }
 } // namespace
 
@@ -428,7 +424,7 @@ void SoundDJPlayer::OnSequenceCallback(u16 procId, nw::snd::SequenceUserprocCall
         if (m_State == STATE_SONG) {
             param->globalVariable[GLOBAL_VARIABLE_BREAK_COUNT]++;
             s_SequenceLock.lock();
-            u32 tick = m_BreakHandle.m_SequenceHandle.m_pSound != NULL ? m_BreakHandle.m_SequenceHandle.m_pSound->GetTick() : 0;
+            u32 tick = m_BreakHandle.m_SequenceHandle.GetTick();
             NextSong(this, param, tick);
             if (m_Queue.m_IsAlternate != 0) {
                 m_State = STATE_BREAK_ALTERNATE;
@@ -494,9 +490,7 @@ void SoundDJPlayer::ApplyTownMelodyKey()
             } else {
                 value = static_cast<s16>(SoundMelodyPlayerBase::GetPitch(0, note) + transpose);
             }
-            if (m_BreakHandle.m_SequenceHandle.m_pSound != NULL) {
-                m_BreakHandle.m_SequenceHandle.m_pSound->WriteTrackVariable(TRANSPOSE_TRACK, i, value);
-            }
+            m_BreakHandle.m_SequenceHandle.WriteTrackVariable(TRANSPOSE_TRACK, i, value);
         }
     }
     s_SequenceLock.unlock();
@@ -929,7 +923,10 @@ u32 SoundDJPlayer::GetPartBeats(u8 part, u8 song) const
         return BREAK_BEATS;
     }
     SoundKKInfo* info = SoundKKInfo::s_pInstance;
-    u32 songIndex = song != SoundSongQueueData::INVALID_SONG ? song & SoundSongQueue::SONG_MASK : 0;
+    u32 songIndex = 0;
+    if (song != SoundSongQueueData::INVALID_SONG) {
+        songIndex = song & SoundSongQueue::SONG_MASK;
+    }
     if (part == PART_INTRO) {
         return info->GetIntroBeats(songIndex);
     }

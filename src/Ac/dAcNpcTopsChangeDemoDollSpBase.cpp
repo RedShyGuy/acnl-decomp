@@ -41,7 +41,8 @@ NpcModelBase* AcNpcTopsChangeDemoDollSpBase::vf_0xF4()
 // 0x00726818
 bool AcNpcTopsChangeDemoDollSpBase::vf_0xA8(u16* index)
 {
-    *index = s_Sequence.nextDemoIndex++;
+    *index = s_Sequence.nextDemoIndex;
+    s_Sequence.nextDemoIndex = *index + 1;
     return true;
 }
 

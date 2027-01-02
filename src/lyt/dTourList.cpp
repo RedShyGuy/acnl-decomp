@@ -25,7 +25,7 @@ void lyt::TourList::InitializeContents(ssys::ma::lyt::ArcResAccReader* arcReader
     m_Control.Initialize(desc, NULL);
     m_Control.m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_CURSOR;
     m_Control.SetCursor(false);
-    m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, false);
     ButtonActionNode::Info info;
     info.pane = NULL;
     info.group = NULL;

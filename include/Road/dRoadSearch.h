@@ -3,7 +3,7 @@
 #include <string.h>
 
 #include "decomp.h"
-#include "Other/dBitFlag8.h"
+#include "Other/dBitFlag.h"
 
 class RoadSearchAgent;
 class RoadSearchAgentHasGoal;
@@ -64,7 +64,7 @@ struct RoadSearchNode
     void Clear();
 
     RoadSearchPos pos;      // 0x00
-    BitFlag8 dirs;          // 0x02 the directions to the neighbors (RoadSearchDirection)
+    BitFlag<8> dirs;        // 0x02 the directions to the neighbors (RoadSearchDirection)
     u8 state;               // 0x03 State
     f32 cost;               // 0x04 the cost from the start
     f32 score;              // 0x08 the cost plus the estimate of the agent (the open list is sorted by it)

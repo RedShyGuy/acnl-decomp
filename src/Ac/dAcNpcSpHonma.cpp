@@ -175,9 +175,7 @@ bool AcNpcSpHonma::StartInitialize()
     if (Func3007BC(&x, &z, AcNpcSpShop::UNIT_KIND_HOME_2, 0)) {
         ssys::ma::Vec3 position;
         FdInfo::ToCenterWorld(&position, x, z);
-        const Angle angle(0);
-        const math::Angle16 angle16 = {static_cast<u16>(angle.value)};
-        vf_0xB8(0, &position, angle16);
+        vf_0xB8(0, &position, 0);
     }
     return true;
 }
@@ -203,8 +201,7 @@ bool AcNpcSpHonma::EndInitialize()
         const SvFgName* items = GetGardenPlus()->data.townData.shops.nooksHomes.items;
         if (items != NULL && Func71F360(items)) {
             m_BodyUnknown = 4;
-            const Angle angle(0);
-            SetReturnAngle(&angle);
+            SetReturnAngle(0);
             ChangeState(STATE_DESK);
         } else {
             m_Flags.Set(2, false);

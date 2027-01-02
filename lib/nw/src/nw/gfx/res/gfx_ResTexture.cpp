@@ -276,7 +276,7 @@ u32 nw::gfx::res::ResTexture::Setup(os::IAllocator* /*pAllocator*/, ResGraphicsF
 ReferenceTarget<ResTexture> GetReferenceTextureTarget(ResReferenceTexture texture, ResGraphicsFile graphicsFile)
 {
     bool isFound = false;
-    const void* pFound = graphicsFile.ptr()->textures.GetData(texture.ptr()->path.To<char>());
+    const void* pFound = graphicsFile.ptr()->textures.dic.GetData(texture.ptr()->path.To<char>());
     if (pFound != NULL) {
         const void* pReference = DynamicCastData<ResTextureData>(pFound, ResTexture::TYPE_REFERENCE);
         if (pReference != NULL) {

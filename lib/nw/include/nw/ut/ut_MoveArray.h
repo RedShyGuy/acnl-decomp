@@ -90,7 +90,8 @@ public:
 
     void clear()
     {
-        for (T* p = m_pBegin; p != m_pEnd; ++p) {
+        T* pEnd = m_pEnd;
+        for (T* p = m_pBegin; p != pEnd; ++p) {
             p->~T();
         }
         m_pEnd = m_pBegin;

@@ -42,7 +42,7 @@ void BingoMassCenter::SetupButton(ssys::ma::lyt::ArcResAccReader* reader)
                                                                    CONTROL_CURSOR_TIMER,
                                                                    NULL};
     m_Control.Initialize(desc);
-    m_Control.m_Flags |= ButtonActionControl::ENABLE_BUTTON_SHORTCUT;
+    m_Control.SetFlags(ButtonActionControl::ENABLE_BUTTON_SHORTCUT, true);
     ButtonActionNode::Info info = {m_Layout.FindPane("B_flsh_00"), m_Layout.FindGroup("G_flshC_00"),
                                    nn::math::VEC2(0.0f, CURSOR_OFFSET_Y), 0, 0, NULL};
     m_Node.Initialize(info);
@@ -53,7 +53,7 @@ void BingoMassCenter::SetupButton(ssys::ma::lyt::ArcResAccReader* reader)
     m_Node.m_SoundMode = true;
     m_Control.AddNode(&m_Node, true);
     m_Control.SetCursor(false);
-    m_Control.m_Flags |= ButtonActionControl::FLAG_100;
+    m_Control.SetFlags(ButtonActionControl::FLAG_100, true);
     m_Control.m_Flags2 = ButtonActionControl::ENABLE_TOUCH;
 }
 

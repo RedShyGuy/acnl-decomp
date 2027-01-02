@@ -4,6 +4,7 @@
 #include "Double/dDoubleBank.h"
 #include "Exchange/dExchangeBankBase.h"
 #include "Exchange/dExchangeBankKeyword.h"
+#include "Other/dBitFlag.h"
 
 // A double bank whose slots are exchanged by keyword (class name from the RTTI; the slot names and m_Current/
 // m_ExchangeBit after libgarden, the other names are ours): the derived banks load the resources of a keyword into a
@@ -29,7 +30,6 @@ public:
 
     ExchangeBank()
     {
-        m_LoadedBits[0] = 0;
         Reset();
     }
     inline virtual ~ExchangeBank();
@@ -47,33 +47,11 @@ public:
     // the resources of the slot are released (false: not yet)
     virtual bool Finalize(const TKeyword& keyword, u32 slot); // slot 0x1C
 
-    bool IsLoaded(u32 slot) const { return slot < 2 && ((m_LoadedBits[slot >> 3] >> (slot & 7)) & 1) != 0; }
-    void ClearLoaded(u32 slot) { m_LoadedBits[slot >> 3] &= ~(1 << (slot & 7)); }
-
-    // (inline) the resources of the slot are released; the heap is cleared when they are (it is marked as disposing
-    // meanwhile)
-    bool ReleaseSlot(u32 slot)
-    {
-        sead::Heap* heap = this->GetAllocator(slot)->m_pHeap;
-        if (heap == NULL) {
-            return false;
-        }
-        heap->mFlag |= sead::Heap::FLAG_DISPOSING;
-        bool isReleased;
-        if (Release(slot)) {
-            heap->freeAll();
-            isReleased = true;
-        } else {
-            isReleased = false;
-        }
-        heap->mFlag &= ~sead::Heap::FLAG_DISPOSING;
-        return isReleased;
-    }
     // (inline) the slots are released, then the heaps destroyed
     inline void FinalizeBank()
     {
         for (u32 i = 0; i < 2; i++) {
-            ReleaseSlot(i);
+            this->ReleaseSlot(i);
         }
         ClearRequest();
         Base::FinalizeBank();
@@ -108,7 +86,7 @@ public:
         bool isLoaded = false;
         if (m_IsLoading) {
             m_LoadResult = LoadResourceSplit(m_Current, next);
-            SetLoaded(next);
+            m_LoadedBits.On(next);
             if (m_LoadResult == 0) {
                 return 0;
             }
@@ -133,12 +111,6 @@ public:
         m_IsLoading = false;
         return isSetUp ? 2 : 1;
     }
-    void SetLoaded(u32 slot)
-    {
-        if (slot < 2) {
-            m_LoadedBits[slot >> 3] |= 1 << (slot & 7);
-        }
-    }
 
     // (inline) no request
     void ClearRequest()
@@ -155,7 +127,7 @@ public:
         for (u32 i = 0; i < 2; i++) {
             m_Keywords[i] = TKeyword();
         }
-        m_LoadedBits[0] = 0;
+        m_LoadedBits.Fill(false);
     }
 
     TKeyword m_Current; // 0x26 (0x28 for the My Design keyword)
@@ -163,7 +135,7 @@ public:
     s8 m_IsSetupPending;   // loaded, the setup waits for Exchange with isApply
     u8 m_LoadResult;       // of LoadResourceSplit
     TKeyword m_Keywords[2];
-    u8 m_LoadedBits[1];
+    BitFlag<2> m_LoadedBits;
 };
 
 template <u32 HEAP_SIZE, typename TVramConfig, typename TKeyword, bool FLAG>
@@ -176,11 +148,11 @@ template <u32 HEAP_SIZE, typename TVramConfig, typename TKeyword, bool FLAG>
 inline bool ExchangeBank<HEAP_SIZE, TVramConfig, TKeyword, FLAG>::Release(u32 slot)
 {
     TKeyword& keyword = m_Keywords[slot];
-    if (IsLoaded(slot)) {
+    if (m_LoadedBits.Test(slot)) {
         if (!Finalize(keyword, slot)) {
             return false;
         }
-        ClearLoaded(slot);
+        m_LoadedBits.Clear(slot);
     }
     keyword = TKeyword();
     return true;

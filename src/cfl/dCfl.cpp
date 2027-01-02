@@ -306,8 +306,7 @@ void MiiModelBase::SetColor(nw::ut::FloatColor color)
 {
     const u32 r = static_cast<u32>(color.r * 255.0f) & 0xFF;
     const u32 g = static_cast<u32>(color.g * 255.0f) & 0xFF;
-    const u32 b = static_cast<u32>(color.b * 255.0f) & 0xFF;
-    m_Color = r | (g << 8) | (b << 16) | 0xFF000000;
+    m_Color = r | (g << 8) | ((static_cast<u32>(color.b * 255.0f) & 0xFF) << 16) | 0xFF000000;
 }
 
 // 0x004DF9A0 slot 0x00 (name is ours)
@@ -431,7 +430,8 @@ bool MiiModelSimple::AllocateBuffers()
     }
     std::memset(static_cast<void*>(model), 0, sizeof(CFLCharModel));
     m_pCharModel = model;
-    m_pBuffer = m_pAllocator->Alloc(CFL_GetModelBufferSize(m_ExpressionMask), 4);
+    const s32 bufferSize = CFL_GetModelBufferSize(m_ExpressionMask);
+    m_pBuffer = m_pAllocator->Alloc(bufferSize, 4);
     if (m_pBuffer != NULL) {
         return true;
     }

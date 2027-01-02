@@ -89,20 +89,7 @@ void nw::gfx::Light::DestroyOriginalValue()
 void nw::gfx::Light::Accept(ISceneVisitor* pVisitor)
 {
     pVisitor->VisitLight(this);
-    for (SceneNode** ppChild = m_Children.begin(); ppChild != m_Children.end(); ++ppChild) {
-        (*ppChild)->Accept(pVisitor);
-    }
-}
-
-// 0x004AAA38 slot 0x00 | nintendogs:bytes
-// 0x004AAA2C (deleting dtor)
-nw::gfx::Light::~Light()
-{
-    if (m_pAnimGroup != NULL) {
-        m_pAnimGroup->~AnimGroup();
-        m_pAnimGroup->GetAllocator()->Free(m_pAnimGroup);
-        m_pAnimGroup = NULL;
-    }
+    AcceptChildren(pVisitor);
 }
 
 } // namespace gfx

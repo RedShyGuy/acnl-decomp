@@ -893,7 +893,6 @@ void MoveTest::Test(ssys::ma::Vec3* to, const ssys::ma::Vec3* from, Actor* actor
                 }
             }
             math::Angle16 facing;
-            facing.value = 0;
             if (actor != NULL) {
                 facing = actor->m_Rotation.y;
             }

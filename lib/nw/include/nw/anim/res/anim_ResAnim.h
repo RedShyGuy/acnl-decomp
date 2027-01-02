@@ -27,9 +27,9 @@ struct ResAnimData
     u8 m_Unknown0x11[3];          // 0x11
     f32 frameSize;                // 0x14 the last frame
     s32 memberAnimCount;          // 0x18
-    ut::Offset memberAnimDic;     // 0x1C ResDicPatricia of the ResMemberAnimData
+    ut::DicOffset memberAnimDic;    // 0x1C ResDicPatricia of the ResMemberAnimData
     s32 userDataCount;            // 0x20
-    ut::Offset userDataDic;       // 0x24
+    ut::DicOffset userDataDic;      // 0x24
 };
 ASSERT_OFFSET(ResAnimData, loopMode, 0x10);
 ASSERT_SIZE(ResAnimData, 0x28);
@@ -49,8 +49,7 @@ public:
     // the member animation at index (the order of the dictionary)
     ResMemberAnim GetMemberAnim(int index) const
     {
-        ut::ResDicPatricia dic(m_pData->memberAnimDic.To<ut::ResDicPatricia::Data>());
-        return ResMemberAnim(dic.GetDataByIndex(index));
+        return ResMemberAnim(m_pData->memberAnimDic.GetData(index));
     }
 
     // the textures of the texture pattern animations forgotten

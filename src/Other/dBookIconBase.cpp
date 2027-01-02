@@ -134,7 +134,7 @@ void BookIconBase::SetupButton(ssys::ma::lyt::ArcResAccReader* reader)
     desc.resAcc = reader;
     desc.layout = &m_Layout;
     m_Control.Initialize(desc, NULL);
-    m_Control.m_Flags |= ButtonActionControl::ENABLE_BUTTON_SHORTCUT;
+    m_Control.SetFlags(ButtonActionControl::ENABLE_BUTTON_SHORTCUT, true);
     ButtonActionNode::Info info = {NULL, NULL, nn::math::VEC2(0.0f, CURSOR_OFFSET_Y), 0, 0, NULL};
     info.pane = m_pButtonPane;
     info.group = m_pGroup;

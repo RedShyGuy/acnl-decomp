@@ -72,7 +72,8 @@ public:
         RESET_VERTEX_ATTRIBUTE = 1 << 9,
     };
 
-    virtual ~RenderContext(); // 0x00497454 slot 0x00 | nintendogs:bytes
+    // 0x00497448 (deleting dtor)
+    virtual ~RenderContext() {} // 0x00497454 slot 0x00 | nintendogs:bytes
 
     // the parts in flags forgotten (the hashes in hashFlags), so that they are sent again
     void ResetState(int flags, int hashFlags); // 0x00495AFC | nintendogs:bytes [tier B]

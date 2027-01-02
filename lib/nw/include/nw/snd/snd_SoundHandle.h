@@ -50,7 +50,7 @@ public:
     void SetPitch(f32 pitch)
     {
         if (m_pSound != NULL) {
-            m_pSound->m_Pitch = pitch;
+            m_pSound->SetPitch(pitch);
         }
     }
     void SetPan(f32 pan)
@@ -62,7 +62,25 @@ public:
     void SetSurroundPan(f32 surroundPan)
     {
         if (m_pSound != NULL) {
-            m_pSound->m_SurroundPan = surroundPan;
+            m_pSound->SetSurroundPan(surroundPan);
+        }
+    }
+    void SetPlayerPriority(int priority)
+    {
+        if (m_pSound != NULL) {
+            m_pSound->SetPlayerPriority(priority);
+        }
+    }
+    void SetFxSend(AuxBus bus, f32 send)
+    {
+        if (m_pSound != NULL) {
+            m_pSound->SetFxSend(bus, send);
+        }
+    }
+    void StartPrepared()
+    {
+        if (m_pSound != NULL) {
+            m_pSound->StartPrepared();
         }
     }
     void SetBiquadFilter(int type, f32 value)

@@ -29,7 +29,11 @@ public:
             m_Skeleton->m_pOwner = this;
         }
     }
-    virtual ~SkeletalModel(); // 0x00498360 slot 0x00 | nintendogs:bytes
+    // 0x00498354 (deleting dtor)
+    virtual ~SkeletalModel() // 0x00498360 slot 0x00 | nintendogs:bytes
+    {
+        SafeDestroy(m_pSkeletalAnimGroup);
+    }
 
     virtual const TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x00738B74 slot 0x08
     virtual void Accept(ISceneVisitor* pVisitor); // 0x00497C08 slot 0x10 | nintendogs:bytes

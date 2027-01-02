@@ -24,10 +24,7 @@ bool event::EventDate::IsActive(const nn::fnd::DateTimeParameters& date) const
 // 0x00754C68 slot 0x04 (name is ours)
 bool event::EventDate::IsOnDate(s32 /* year */, s32 month, s32 day) const
 {
-    if ((GetRegionMask() & m_Info.regionMask) == 0) {
-        return false;
-    }
-    return m_Param.month == month && m_Param.day == day;
+    return (GetRegionMask() & m_Info.regionMask) != 0 && m_Param.month == month && m_Param.day == day;
 }
 
 // 0x00754CAC slot 0x08 (name is ours)

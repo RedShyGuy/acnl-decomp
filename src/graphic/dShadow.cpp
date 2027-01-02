@@ -2,6 +2,7 @@
 #include "Bs/dBsShadowViewMgr.h"
 #include "field/dFdInfo.h"
 #include "Human/human_Extern.h"
+#include "math/dAngle16.h"
 #include "nn/math/math_Api.h"
 #include "Other/dWorldCurve.h"
 #include "stage/stage_Api.h"
@@ -175,8 +176,8 @@ void Shadow::SetOnGround(const ssys::ma::Vec3* position, s16 rotateY, bool isTur
         }
         const f32 distance = radius + height;
         const u16 angle = Func52E760(position);
-        sin = nn::math::SinIdx(angle);
-        cos = nn::math::CosIdx(angle);
+        sin = math::SinIdx(angle);
+        cos = math::CosIdx(angle);
         z = distance * sin;
         y = distance * cos;
     } else {
@@ -193,8 +194,8 @@ void Shadow::SetOnGround(const ssys::ma::Vec3* position, s16 rotateY, bool isTur
         }
         z = position->z;
         y = height;
-        sin = nn::math::SinIdx(0);
-        cos = nn::math::CosIdx(0);
+        sin = math::SinIdx(0);
+        cos = math::CosIdx(0);
     }
     SetRotateX(&m_Matrix, x, y, z, sin, cos);
 }
@@ -237,8 +238,8 @@ void Shadow::SetTurned(const ssys::ma::Vec3* position, s16 curveAngle, bool isTu
     const f32 x = position->x;
     f32 y = position->y;
     f32 z = position->z;
-    const f32 sin = nn::math::SinIdx(static_cast<u16>(curveAngle));
-    const f32 cos = nn::math::CosIdx(static_cast<u16>(curveAngle));
+    const f32 sin = math::SinIdx(static_cast<u16>(curveAngle));
+    const f32 cos = math::CosIdx(static_cast<u16>(curveAngle));
     if (offset != 0.0f) {
         z += sin * offset;
         y += cos * offset;

@@ -746,7 +746,10 @@ void ButtonActionControl::DisableHandCursor()
 // 0x00724488
 bool ButtonActionControl::IsSelectingOk() const
 {
-    return (m_Flags & IS_SELECTING_OK) != 0;
+    if ((m_Flags & IS_SELECTING_OK) != 0) {
+        return true;
+    }
+    return false;
 }
 
 // 0x00724478

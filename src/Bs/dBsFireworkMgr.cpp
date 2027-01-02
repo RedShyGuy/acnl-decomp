@@ -143,7 +143,7 @@ bool BsFireworkMgr::StartEffect(SeadParticleHandle* handle, u32 particleId, cons
     ssys::ma::Vec3 curved;
     const s16 tilt = GetWorldCurvePosition(&curved, world).value;
     nn::math::MTX34 matrix(1.0f, 0.0f, 0.0f, curved.x, 0.0f, 1.0f, 0.0f, curved.y, 0.0f, 0.0f, 1.0f, curved.z);
-    ssys::ma::RotateX(&matrix, math::Angle16::Make(static_cast<u16>(tilt)));
+    ssys::ma::RotateX(&matrix, math::Angle16(static_cast<u16>(tilt)));
     return SeadParticle::StartMatrix(handle, particleId, &matrix, SeadParticle::GROUP_FIREWORKS);
 }
 
@@ -373,8 +373,10 @@ void BsFireworkMgr::FireDesign(s32 index)
     // the design is the texture of the model effect
     const nw::gfx::res::ResGraphicsFileData* file =
         g3d::modelEffect::GetResourceLoader(g3d::modelEffect::RESOURCE_MYDESIGN_FIREWORKS)->GetGraphicsFile().ptr();
-    const nw::gfx::res::ResModelData* model = static_cast<const nw::gfx::res::ResModelData*>(file->models.GetData(0));
-    nw::gfx::res::ResMaterialData* material = static_cast<nw::gfx::res::ResMaterialData*>(model->materials.GetData("m_fireworks"));
+    const nw::gfx::res::ResModelData* model =
+        static_cast<const nw::gfx::res::ResModelData*>(file->models.dic.GetData(0));
+    nw::gfx::res::ResMaterialData* material =
+        static_cast<nw::gfx::res::ResMaterialData*>(model->materials.dic.GetData("m_fireworks"));
     const void* texture = fgobj::GetMyDesignTexture(player & 0xFF, design);
     if (texture != NULL && material != NULL) {
         g3d::SetTexture(nw::gfx::res::ResMaterial(material), "dummy_mydesign",
@@ -675,7 +677,7 @@ oml::framework::Result BsFireworkMgr::Calc()
             ssys::ma::Vec3 curved;
             const s16 tilt = GetWorldCurvePosition(&curved, position).value;
             nn::math::MTX34 matrix(1.0f, 0.0f, 0.0f, curved.x, 0.0f, 1.0f, 0.0f, curved.y, 0.0f, 0.0f, 1.0f, curved.z);
-            ssys::ma::RotateX(&matrix, math::Angle16::Make(static_cast<u16>(tilt)));
+            ssys::ma::RotateX(&matrix, math::Angle16(static_cast<u16>(tilt)));
             m_Effects[i].SetMatrixRT(&matrix);
         }
         if (m_Timers[i] > 0) {

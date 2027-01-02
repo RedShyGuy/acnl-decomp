@@ -71,6 +71,11 @@ public:
     bool CanRetireRandomMatch(); // 0x0075F1C4 | libgarden
     s32 GetRetireLockResult(); // 0x0075F1FC
 
+    void SetUnk_0x13E(bool value) { unk_0x13E = value; }
+    void SetUnk_0x141(bool value) { unk_0x141 = value; }
+    void SetUnk_0x142(bool value) { unk_0x142 = value; }
+    void SetUnk_0x145(bool value) { unk_0x145 = value; }
+    void SetUnk_0x147(bool value) { unk_0x147 = value; }
     bool IsSelfDepartingForTour() const { return m_IsSelfDepartingForTour; }
 
 private:

@@ -20,11 +20,11 @@
 // (the rotations are set by the static initializer 0x0079BB4C in the original, the rest is constant)
 // 0x00950504
 BsIndoorPlateMgr::Sign BsIndoorPlateMgr::s_MuseumSigns[1] = {
-    {{304.0f, 0.0f, 208.0f}, {0xE000}, "SYS_Door", SYS_DOOR_MUSEUM_SECOND_FLOOR_SIGN},
+    {{304.0f, 0.0f, 208.0f}, math::Angle16(0xE000), "SYS_Door", SYS_DOOR_MUSEUM_SECOND_FLOOR_SIGN},
 };
 // 0x0095051C
 BsIndoorPlateMgr::Sign BsIndoorPlateMgr::s_StationSigns[1] = {
-    {{352.0f, 32.0f, 352.0f}, {0}, "OBJ_Station_Board", 0},
+    {{352.0f, 32.0f, 352.0f}, math::Angle16(0), "OBJ_Station_Board", 0},
 };
 
 namespace {

@@ -1,4 +1,5 @@
 #include "Camera/dCameraBase.h"
+#include "math/dAngle16.h"
 #include "nn/math/math_Api.h"
 
 // 0x001A164C (name is ours)
@@ -19,10 +20,10 @@ void CameraBase::UpdateEye()
     m_Target.z = m_Position.z + m_Offset.z;
     m_Target.x = m_Position.x + m_Offset.x;
     m_Target.y = m_Position.y + m_Offset.y;
-    f32 horizontal = nn::math::CosIdx(m_Rotation[0]) * m_Distance;
-    m_Eye.x = m_Target.x + horizontal * nn::math::SinIdx(m_Rotation[1]);
-    m_Eye.y = m_Target.y + m_Distance * nn::math::SinIdx(m_Rotation[0]);
-    m_Eye.z = m_Target.z + horizontal * nn::math::CosIdx(m_Rotation[1]);
+    f32 horizontal = math::CosIdx(m_Rotation[0]) * m_Distance;
+    m_Eye.x = m_Target.x + horizontal * math::SinIdx(m_Rotation[1]);
+    m_Eye.y = m_Target.y + m_Distance * math::SinIdx(m_Rotation[0]);
+    m_Eye.z = m_Target.z + horizontal * math::CosIdx(m_Rotation[1]);
 }
 
 // 0x001A16F4 (name is ours)

@@ -111,9 +111,9 @@ void BsMenuMapVillage::State_Proc()
 // 0x002B270C (name from the table)
 void BsMenuMapVillage::Trans_Proc()
 {
-    m_List.m_SlideControl.m_Flags &= ~ButtonActionControl::DISABLED;
-    m_List.m_RowControl.m_Flags |= ButtonActionControl::DISABLED;
-    m_List.m_PageControl.m_Flags |= ButtonActionControl::DISABLED;
+    m_List.m_SlideControl.SetFlags(ButtonActionControl::DISABLED, false);
+    m_List.m_RowControl.SetFlags(ButtonActionControl::DISABLED, true);
+    m_List.m_PageControl.SetFlags(ButtonActionControl::DISABLED, true);
     m_Map.m_IsUpdateEnabled = 1;
     BsMenuTab::s_Flags &= ~BsMenuTab::DO_NOT_UPDATE_BUTTONS;
 }
@@ -223,8 +223,8 @@ void BsMenuMapVillage::Trans_ListIn()
 // 0x002B2C28 (name from the table)
 void BsMenuMapVillage::Trans_Out()
 {
-    m_List.m_SlideControl.m_Flags |= ButtonActionControl::DISABLED;
-    m_List.m_PageControl.m_Flags |= ButtonActionControl::DISABLED;
+    m_List.m_SlideControl.SetFlags(ButtonActionControl::DISABLED, true);
+    m_List.m_PageControl.SetFlags(ButtonActionControl::DISABLED, true);
     if (m_IsIn == 1) {
         m_Map.SetInOutFrame(BsMenuMapBase::ANIM_OUT, 0.0f);
         m_List.SetAnimFrame(BsMenuMapList::ANIM_OUT, 0.0f);
@@ -352,12 +352,12 @@ void BsMenuMapVillage::Trans_ListProc()
     m_IsListOpen = 1;
     // the list of the amiibo camera cannot be closed
     if (stage::GetCurrent() == stage::NAME_AMIIBO_CAMERA) {
-        slide.m_Flags |= ButtonActionControl::DISABLED;
+        slide.SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        slide.m_Flags &= ~ButtonActionControl::DISABLED;
+        slide.SetFlags(ButtonActionControl::DISABLED, false);
     }
-    m_List.m_RowControl.m_Flags &= ~ButtonActionControl::DISABLED;
-    m_List.m_PageControl.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_List.m_RowControl.SetFlags(ButtonActionControl::DISABLED, false);
+    m_List.m_PageControl.SetFlags(ButtonActionControl::DISABLED, false);
     m_Map.m_IsUpdateEnabled = 1;
 }
 
@@ -484,7 +484,7 @@ chosen:
                 }
                 m_Map.m_pSelected->m_IsDecided = true;
                 m_SelectedRow = index;
-                rows->m_Flags &= ~ButtonActionControl::DISABLED;
+                rows->SetFlags(ButtonActionControl::DISABLED, false);
                 rows->Reset();
                 m_List.SetSelectedRow(m_SelectedRow, true);
                 if (stage::GetCurrent() != stage::NAME_AMIIBO_CAMERA) {

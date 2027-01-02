@@ -1608,9 +1608,10 @@ void BsMenuEdit::Enter_EditIn()
     if (!m_IsModelReady) {
         BsMenuBg::s_pInstance->ChangeBg(BsMenuTab::TAB_DESIGN);
     }
-    if (!m_ToolButton.m_IsAttached) {
-        m_ToolButton.m_pBasePane->AppendChild(m_ToolButton.m_Layout.GetRootPane());
-        m_ToolButton.m_IsAttached = true;
+    ToolButtonNode& toolButton = m_ToolButton;
+    if (!toolButton.m_IsAttached) {
+        toolButton.m_pBasePane->AppendChild(toolButton.m_Layout.GetRootPane());
+        toolButton.m_IsAttached = true;
     }
     m_EditLayout.BindAnimation(&m_InAnim);
     m_InAnim.SetFrame(0.0f);
@@ -1768,9 +1769,10 @@ void BsMenuEdit::State_EditOut()
 // 0x00195104
 void BsMenuEdit::Enter_EditOut()
 {
-    if (!m_ToolButton.m_IsAttached) {
-        m_ToolButton.m_pBasePane->AppendChild(m_ToolButton.m_Layout.GetRootPane());
-        m_ToolButton.m_IsAttached = true;
+    ToolButtonNode& toolButton = m_ToolButton;
+    if (!toolButton.m_IsAttached) {
+        toolButton.m_pBasePane->AppendChild(toolButton.m_Layout.GetRootPane());
+        toolButton.m_IsAttached = true;
     }
     m_EditLayout.BindAnimation(&m_OutAnim);
     m_OutAnim.SetFrame(0.0f);
@@ -1803,7 +1805,8 @@ void BsMenuEdit::State_ToolIn()
 // 0x00195E44
 void BsMenuEdit::Enter_ToolIn()
 {
-    m_ToolButton.Change(&ToolButtonNode::State_In);
+    ToolButtonNode& toolButton = m_ToolButton;
+    toolButton.Change(&ToolButtonNode::State_In);
     m_Control.Erase(&m_ToolButton);
     m_IsSubMenuOpen = true;
 }
@@ -1988,7 +1991,8 @@ void BsMenuEdit::State_ProOut()
 void BsMenuEdit::Enter_ProOut()
 {
     LoadCanvas();
-    m_ProButton.Change(&ProButtonNode::State_Out);
+    ProButtonNode& proButton = m_ProButton;
+    proButton.Change(&ProButtonNode::State_Out);
 }
 
 // 0x00196550

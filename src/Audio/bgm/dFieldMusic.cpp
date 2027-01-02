@@ -25,24 +25,21 @@ void audio::bgm::FieldMusic::FadeFanfareGet(u32 fade, s32 stopWait)
 void audio::bgm::FieldMusic::RequestObjSong(u32 song, u32 fade)
 {
     GetTrackMixer()->AddMix(TrackMixer::MIX_OBJ_SONG);
-    RequestMgr::Times times(0, -1, 0);
-    GetRequestMgr()->Request(KIND_OBJ_SONG, song, fade, times);
+    GetRequestMgr()->Request(KIND_OBJ_SONG, song, fade, 0);
     objSongId = song;
 }
 
 // 0x0058AA1C
 void audio::bgm::FieldMusic::RequestCoffee(u32 fade)
 {
-    RequestMgr::Times times(-1, -1, 0);
-    GetRequestMgr()->Request(KIND_JINGLE_B, STRM_BGM_FNFR_COFFEE, fade, times);
+    GetRequestMgr()->Request(KIND_JINGLE_B, STRM_BGM_FNFR_COFFEE, fade, -1);
 }
 
 // 0x0058AA5C
 void audio::bgm::FieldMusic::RequestFieldBgm(bool isRacket)
 {
     fieldBgmId = isRacket ? STRM_BGM_FLD_RACKET : STRM_BGM_FLD_RESET;
-    RequestMgr::Times times(-1, -1, 0);
-    GetRequestMgr()->Request(KIND_FIELD, fieldBgmId, 5, times);
+    GetRequestMgr()->Request(KIND_FIELD, fieldBgmId, 5, -1);
     GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_21);
 }
 
@@ -56,8 +53,7 @@ void audio::bgm::FieldMusic::FadeObjSong(u32 fade)
 // 0x0058AB00
 void audio::bgm::FieldMusic::RequestShobonLoop()
 {
-    RequestMgr::Times times(-1, -1, 0);
-    GetRequestMgr()->Request(KIND_JINGLE_B, STRM_BGM_FNFR_SHOBON_LOOP, 5, times);
+    GetRequestMgr()->Request(KIND_JINGLE_B, STRM_BGM_FNFR_SHOBON_LOOP, 5, -1);
 }
 
 // 0x0058AB3C
@@ -81,8 +77,7 @@ void audio::bgm::FieldMusic::FadeCoffee(s32 stopWait)
 // 0x0058ABD4
 void audio::bgm::FieldMusic::RequestHornetEvent()
 {
-    RequestMgr::EventParam param(5, -1, -1, 1);
-    GetRequestMgr()->RequestEvent(KIND_FIELD, STRM_BGM_FLD_HORNET, 20, param, 0);
+    GetRequestMgr()->RequestEvent(KIND_FIELD, STRM_BGM_FLD_HORNET, 20, 5, -1, -1, 1, 0);
 }
 
 // 0x0058AC20
@@ -102,8 +97,7 @@ void audio::bgm::FieldMusic::StopIslandGame()
 // 0x0058ACC0
 void audio::bgm::FieldMusic::RequestFanfareGet()
 {
-    RequestMgr::Times times(-1, -1, 0);
-    GetRequestMgr()->Request(KIND_JINGLE_B, SEQ_BGM_FNFR_GET, 5, times);
+    GetRequestMgr()->Request(KIND_JINGLE_B, SEQ_BGM_FNFR_GET, 5, -1);
     fanfareState = 0;
 }
 
@@ -129,8 +123,7 @@ void audio::bgm::FieldMusic::SetHornetWait(s32 wait)
 void audio::bgm::FieldMusic::RestartFieldBgm()
 {
     GetRequestMgr()->Remove(KIND_FIELD, fieldBgmId);
-    RequestMgr::Times times(0, -1, 0);
-    GetRequestMgr()->Request(KIND_FIELD, fieldBgmId, 5, times);
+    GetRequestMgr()->Request(KIND_FIELD, fieldBgmId, 5, 0);
 }
 
 // 0x0058ADC4
@@ -143,8 +136,7 @@ void audio::bgm::FieldMusic::FadeFieldBgm()
 void audio::bgm::FieldMusic::StartIslandGame()
 {
     SoundMgr::PlaySound(SE_SYS_TOUR_GAME_START, 0.0f);
-    RequestMgr::EventParam param(5, 0, -1, 0);
-    GetRequestMgr()->RequestEvent(19, s_IslandGameBgm[gameIndex][gameColumn], 18, param, 1);
+    GetRequestMgr()->RequestEvent(19, s_IslandGameBgm[gameIndex][gameColumn], 18, 5, 0, -1, 0, 1);
     GetTrackMixer()->m_IsSequenceAlt2 = 1;
 }
 
@@ -157,8 +149,7 @@ void audio::bgm::FieldMusic::FadeResetScramble(u32 fade)
 // 0x0058AEAC
 void audio::bgm::FieldMusic::RequestComplete()
 {
-    RequestMgr::Times times(-1, -1, 0);
-    GetRequestMgr()->Request(KIND_JINGLE_A, STRM_BGM_FNFR_COMPLETE, 5, times);
+    GetRequestMgr()->Request(KIND_JINGLE_A, STRM_BGM_FNFR_COMPLETE, 5, -1);
 }
 
 // 0x0058AEE8
@@ -170,8 +161,7 @@ void audio::bgm::FieldMusic::SetShobonLoopDelay(s32 delay)
 // 0x0058AF0C
 void audio::bgm::FieldMusic::RequestBingo()
 {
-    RequestMgr::Times times(-1, -1, 0);
-    GetRequestMgr()->Request(KIND_BINGO, 0, s_Kind5Fade, times);
+    GetRequestMgr()->Request(KIND_BINGO, 0, s_Kind5Fade, -1);
 }
 
 // 0x0058AF48
@@ -209,8 +199,7 @@ void audio::bgm::FieldMusic::FadeFieldBgm2()
 // 0x0058B01C
 void audio::bgm::FieldMusic::RequestKind10(u32 fade)
 {
-    RequestMgr::Times times(0, -1, 0);
-    GetRequestMgr()->Request(10, 0, fade, times);
+    GetRequestMgr()->Request(10, 0, fade, 0);
 }
 
 // 0x0058B054
@@ -287,16 +276,14 @@ void audio::bgm::FieldMusic::SetBoostOn()
 // 0x0058B240
 void audio::bgm::FieldMusic::RequestResetScramble()
 {
-    RequestMgr::Times times(-1, -1, 0);
-    GetRequestMgr()->Request(KIND_BGM_PREPARED, STRM_BGM_IND_RESET_SCRAMBLE, 5, times);
+    GetRequestMgr()->Request(KIND_BGM_PREPARED, STRM_BGM_IND_RESET_SCRAMBLE, 5, -1);
 }
 
 // 0x0058B27C
 void audio::bgm::FieldMusic::RequestFieldBgmNoMix(bool isRacket)
 {
     fieldBgmId = isRacket ? STRM_BGM_FLD_RACKET : STRM_BGM_FLD_RESET;
-    RequestMgr::Times times(-1, -1, 0);
-    GetRequestMgr()->Request(KIND_FIELD, fieldBgmId, 5, times);
+    GetRequestMgr()->Request(KIND_FIELD, fieldBgmId, 5, -1);
 }
 
 // 0x0058B2D0
@@ -318,8 +305,7 @@ void audio::bgm::FieldMusic::RequestKind17()
         GetRequestMgr()->SetTime(17, 0, -1);
         return;
     }
-    RequestMgr::Times times(0, -1, 0);
-    GetRequestMgr()->Request(17, 0, 5, times);
+    GetRequestMgr()->Request(17, 0, 5, 0);
 }
 
 // 0x0058B368
@@ -361,8 +347,7 @@ void audio::bgm::FieldMusic::FadeHornetNow(u32 fade)
 // 0x0058B400
 void audio::bgm::FieldMusic::RequestShobon(s32 delay)
 {
-    RequestMgr::Times times(delay, -1, 0);
-    GetRequestMgr()->Request(KIND_JINGLE_B, STRM_BGM_FNFR_SHOBON, 5, times);
+    GetRequestMgr()->Request(KIND_JINGLE_B, STRM_BGM_FNFR_SHOBON, 5, delay);
 }
 
 // 0x0058B440
@@ -378,8 +363,7 @@ void audio::bgm::FieldMusic::SpeedUpIslandGame()
     gameColumn += 2;
     BsTelop::ShowTelop(BsTelop::TELOP_GAME_30_SECONDS);
     SoundMgr::PlaySound(SE_SYS_TOUR_GAME_REMAINING, 0.0f);
-    RequestMgr::EventParam param(5, 0, -1, 0);
-    GetRequestMgr()->RequestEvent(20, s_IslandGameBgm[gameIndex][gameColumn], 18, param, 0);
+    GetRequestMgr()->RequestEvent(20, s_IslandGameBgm[gameIndex][gameColumn], 18, 5, 0, -1, 0, 0);
     isFast = 1;
 }
 
@@ -407,8 +391,7 @@ void audio::bgm::FieldMusic::RequestBingoWithParam(bool resetParam)
     if (resetParam) {
         SoundMgr::SetNextBgmParam(0);
     }
-    RequestMgr::Times times(0, -1, 0);
-    GetRequestMgr()->Request(KIND_BINGO, 0, s_Kind5Fade, times);
+    GetRequestMgr()->Request(KIND_BINGO, 0, s_Kind5Fade, 0);
 }
 
 // 0x0058B590

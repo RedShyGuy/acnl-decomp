@@ -109,7 +109,7 @@ void AcFtrChair::UpdateSitDown()
     case SHAPE_2X1: {
         position = entry->target;
         ssys::ma::Vec3 offset(0.0f, 0.0f, entry->radius + FdInfo::UNIT_WORLD_SIZE_HALF_ZF);
-        ssys::ma::RotateY(&offset, math::Angle16::Make(static_cast<u16>(entry->angle)));
+        ssys::ma::RotateY(&offset, math::Angle16(static_cast<u16>(entry->angle)));
         position.x += offset.x;
         position.y += offset.y;
         position.z += offset.z;
@@ -139,8 +139,7 @@ void AcFtrChair::UpdateSitDown()
         }
         FtrUnitList units;
         math::Angle16 angle;
-        angle.value = 0;
-        GetUnits(&units, NULL, &angle, NULL);
+        GetUnits(&units, NULL, angle, NULL);
         for (u32 i = 0; i < units.num; i++) {
             const s32 unitX = units.GetUnit(i)->x;
             fg = field->GetFg(unitX, units.GetUnit(i)->z, LAYER_ON_FTR);
@@ -171,8 +170,7 @@ void AcFtrChair::UpdateSitDown()
         if (isOccupied) {
             ssys::ma::Vec3 center(VEC3_ZERO);
             FdInfo::ToCenterWorld(&center, position);
-            const u16 quarterAngle = entry->angle;
-            switch (GetQuarterOfAngle(&quarterAngle)) {
+            switch (GetQuarterOfAngle(entry->angle)) {
             case 0:
             case 2:
                 seat.x = center.x;
@@ -183,7 +181,7 @@ void AcFtrChair::UpdateSitDown()
                 break;
             }
         }
-        PlayerStartFtrChairSitdownPrepare(&seat, math::Angle16::Make(static_cast<u16>(entry->angle)), side, isStrc);
+        PlayerStartFtrChairSitdownPrepare(&seat, math::Angle16(static_cast<u16>(entry->angle)), side, isStrc);
         m_SitDownWait = 0;
     }
     if (isWaiting) {

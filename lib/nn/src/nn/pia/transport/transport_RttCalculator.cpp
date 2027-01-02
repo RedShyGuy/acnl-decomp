@@ -35,9 +35,9 @@ void nn::pia::transport::RttCalculator::Cleanup()
 // 0x0044EE2C | fefates:bytes [tier B]
 void nn::pia::transport::RttCalculator::Startup()
 {
+    m_SendTime = common::Time();
     m_IsActive = true;
     m_LastRtt = -1;
-    m_SendTime = common::Time();
     m_Rtts.Clear();
 }
 

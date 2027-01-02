@@ -56,9 +56,7 @@ void nw::gfx::ParticleSet::GetMemorySizeInternal(os::MemorySizeCalculator* pSize
 void nw::gfx::ParticleSet::Accept(ISceneVisitor* pVisitor)
 {
     pVisitor->VisitParticleSet(this);
-    for (SceneNode** ppChild = m_Children.begin(); ppChild != m_Children.end(); ++ppChild) {
-        (*ppChild)->Accept(pVisitor);
-    }
+    AcceptChildren(pVisitor);
 }
 
 // 0x0048C968 | nintendogs:callseq [tier A]

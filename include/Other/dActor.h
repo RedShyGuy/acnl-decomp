@@ -49,7 +49,7 @@ public:
                                            const nn::math::VEC3_* position,
                                            const math::Angle16Vec3* rotation); // 0x0057C4C4
     // the angle around y from from to to
-    static math::Angle16 CalcAngleY(const nn::math::VEC3_* from, const nn::math::VEC3_* to); // 0x0057C4F0
+    static s16 CalcAngleY(const nn::math::VEC3_* from, const nn::math::VEC3_* to); // 0x0057C4F0
 
     static CreateArg s_CreateArg;
 

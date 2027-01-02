@@ -1,4 +1,5 @@
 #include "Npc/dNpcHeadCtrl.h"
+#include "math/dAngle16.h"
 #include "ssys/ma/dVec3.h"
 #include "Ac/dAcNpc.h"
 #include "field/dFdInfo.h"
@@ -72,7 +73,8 @@ void NpcHeadCtrl::UpdatePosition()
 {
     HumanModel::HeadCtrl* head = &m_pNpc->m_pModel->m_HeadCtrl;
     Target* top = GetTop();
-    head->SetTarget(&top->position, FRAMES_POSITION, top->divisor, top->returnDivisor);
+    const s16 returnDivisor = top->returnDivisor;
+    head->SetTarget(&top->position, FRAMES_POSITION, top->divisor, returnDivisor);
 }
 
 // 0x001CD3B4 (name is ours)
@@ -133,7 +135,7 @@ void NpcHeadCtrl::UpdateSwing()
         return;
     }
     const s16 phase = top->phase;
-    const s16 next = static_cast<s16>(phase + static_cast<s32>(top->speed * (std::fabs(nn::math::CosIdx(phase)) + 0.5f)));
+    const s16 next = static_cast<s16>(phase + static_cast<s32>(top->speed * (std::fabs(math::CosIdx(phase)) + 0.5f)));
     if (next >= 0 && phase < 0) {
         // a swing is over
         if (top->count <= 0) {
@@ -150,7 +152,7 @@ void NpcHeadCtrl::UpdateSwing()
     AcNpc* npc = m_pNpc;
     math::Angle16 angle;
     angle.value = static_cast<u16>(npc->m_Rotation.y.value +
-                                   static_cast<s16>(nn::math::SinIdx(static_cast<u16>(next)) * SWING_ANGLE));
+                                   static_cast<s16>(math::SinIdx(static_cast<u16>(next)) * SWING_ANGLE));
     HumanModel::HeadCtrl* head = &m_pNpc->m_pModel->m_HeadCtrl;
     ssys::ma::Vec3 target(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF);
     RotateY(&target, angle);

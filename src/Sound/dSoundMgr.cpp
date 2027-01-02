@@ -615,11 +615,10 @@ inline u32 GetStageGroup(stage::Name stage)
 bool SoundMgr::IsLoadingStageGroup()
 {
     bool isLoading = false;
-    SoundDataLoadMgr* loadMgr = SoundDataLoadMgr::s_pInstance;
-    if (loadMgr->IsBusy(5)) {
+    if (SoundDataLoadMgr::s_pInstance->IsBusy(5)) {
         isLoading = true;
     }
-    if (loadMgr->IsBusy(4)) {
+    if (SoundDataLoadMgr::s_pInstance->IsBusy(4)) {
         isLoading = true;
     }
     return isLoading;
@@ -707,12 +706,8 @@ void SoundMgr::PlaySystemSound(u32 soundId, f32 pan)
     if (m_SystemSoundFrames > 6) {
         m_SystemSoundRepeat = 0;
     } else {
-        if (handle->m_pSound != NULL) {
-            handle->m_pSound->SetVolume(s_SystemSoundVolumes[m_SystemSoundRepeat % 12], 0);
-        }
-        if (handle->m_pSound != NULL) {
-            handle->m_pSound->SetPitch(s_SystemSoundPitches[m_SystemSoundRepeat % 12]);
-        }
+        handle->SetVolume(s_SystemSoundVolumes[m_SystemSoundRepeat % 12], 0);
+        handle->SetPitch(s_SystemSoundPitches[m_SystemSoundRepeat % 12]);
     }
     m_SystemSoundFrames = 0;
     OnSystemSoundStarted(soundId);
@@ -776,8 +771,8 @@ void SoundMgr::OnSystemSoundStarted(u32 soundId)
         }
         if (handle != NULL) {
             nw::snd::SequenceSoundHandle sequence(handle);
-            if (sequence.m_pSound != NULL) {
-                sequence.m_pSound->WriteVariable(0, 1);
+            if (sequence.IsAttached()) {
+                sequence.WriteVariable(0, 1);
             }
         }
     }
@@ -895,9 +890,7 @@ void SoundMgr::StartHeldSound(u32 soundId, f32 pan)
     for (s32 i = 0; i < 8; i++) {
         if (m_HandleSet.m_Handles[i].GetId() == soundId) {
             sead::SoundHandle* handle = &m_HandleSet.m_Handles[i];
-            if (handle->m_pSound != NULL) {
-                handle->m_pSound->StartPrepared();
-            }
+            handle->StartPrepared();
             handle->setPan(GetSystemSoundPan(soundId, pan));
             return;
         }
@@ -1018,12 +1011,8 @@ void SoundMgr::PlayMuffledSound(u32 soundId)
     if (GetStageSoundKind(stage::GetCurrent()) == 1) {
         return;
     }
-    if (handle->m_pSound != NULL) {
-        handle->m_pSound->SetBiquadFilter(1, 0.7f);
-    }
-    if (handle->m_pSound != NULL) {
-        handle->m_pSound->SetVolume(0.5f, 0);
-    }
+    handle->SetBiquadFilter(1, 0.7f);
+    handle->SetVolume(0.5f, 0);
 }
 
 // 0x006B3858
@@ -1133,9 +1122,7 @@ void SoundMgr::UpdateTrainFaraway(const nn::math::VEC3* pos)
     } else if (volume > 1.0f) {
         volume = 1.0f;
     }
-    if (handle->m_pSound != NULL) {
-        handle->m_pSound->SetVolume(volume, 0);
-    }
+    handle->SetVolume(volume, 0);
 }
 
 // 0x00767F38
@@ -1275,9 +1262,7 @@ void SoundMgr::PlayCandyBreak(s16 chain, s16 value, f32 pan)
     nw::snd::SequenceSoundHandle sequence(handle);
     if (sequence.m_pSound != NULL) {
         sequence.m_pSound->WriteVariable(15, chain);
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->WriteVariable(14, value);
-        }
+        sequence.WriteVariable(14, value);
     }
     SoundHistoryMgr::s_pInstance->Add(SE_PNP_CANDY_BREAK, 1);
     OnSystemSoundStarted(SE_PNP_CANDY_BREAK);
@@ -1314,9 +1299,7 @@ void SoundMgr::PlayPanelBreak(u32 size, s16 chain, s16 value, f32 pan)
     nw::snd::SequenceSoundHandle sequence(handle);
     if (sequence.m_pSound != NULL) {
         sequence.m_pSound->WriteVariable(15, chain);
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->WriteVariable(14, value);
-        }
+        sequence.WriteVariable(14, value);
     }
     SoundHistoryMgr::s_pInstance->Add(soundId, 1);
     OnSystemSoundStarted(soundId);
@@ -1370,8 +1353,8 @@ void SoundMgr::PlayPanelGarbage(s16 chain, f32 pan)
         return;
     }
     nw::snd::SequenceSoundHandle sequence(handle);
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->WriteVariable(15, chain);
+    if (sequence.IsAttached()) {
+        sequence.WriteVariable(15, chain);
     }
     SoundHistoryMgr::s_pInstance->Add(SE_PNP_PANEL_GARBAGE, 1);
     OnSystemSoundStarted(SE_PNP_PANEL_GARBAGE);
@@ -1392,9 +1375,7 @@ void SoundMgr::PlayFurnitureMove(f32 speed)
     if (value > 127.0f) {
         value = 127.0f;
     }
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->WriteVariable(15, static_cast<s16>(static_cast<s32>(value)));
-    }
+    sequence.WriteVariable(15, static_cast<s16>(static_cast<s32>(value)));
 }
 
 // 0x006B4C9C
@@ -1444,12 +1425,10 @@ bool SoundMgr::PlayAmiiboCameraTrans(f32 speed)
     if (handle == NULL) {
         return false;
     }
-    if (handle->m_pSound != NULL) {
-        handle->m_pSound->SetVolume(volume, 0);
-    }
+    handle->SetVolume(volume, 0);
     nw::snd::SequenceSoundHandle sequence(handle);
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->SetTempoRatio(tempo);
+    if (sequence.IsAttached()) {
+        sequence.SetTempoRatio(tempo);
     }
     return true;
 }
@@ -1467,13 +1446,9 @@ void SoundMgr::PlayAmiiboCameraSlider(f32 position, f32 filter)
     } else if (pitch > 16.0f) {
         pitch = 16.0f;
     }
-    if (handle->m_pSound != NULL) {
-        handle->m_pSound->SetPitch(pitch);
-    }
+    handle->SetPitch(pitch);
     f32 value = Func4DC39C(0, filter, 1.0f, 0.0f, 0.0f, 1.0f, 0.705f);
-    if (handle->m_pSound != NULL) {
-        handle->m_pSound->SetBiquadFilter(3, value);
-    }
+    handle->SetBiquadFilter(3, value);
 }
 
 // 0x006B4F54
@@ -1601,12 +1576,8 @@ void SoundMgr::Calc()
                 if (isPlay) {
                     sead::SoundHandle* handle = HoldSound(reaction->soundId);
                     if (handle != NULL) {
-                        if (handle->m_pSound != NULL) {
-                            handle->m_pSound->SetVolume(reaction->maxVolume * m_VolumeMgr.m_MasterFader.GetValue(), 0);
-                        }
-                        if (handle->m_pSound != NULL) {
-                            handle->m_pSound->SetPan(reaction->panSum / reaction->count);
-                        }
+                        handle->SetVolume(reaction->maxVolume * m_VolumeMgr.m_MasterFader.GetValue(), 0);
+                        handle->SetPan(reaction->panSum / reaction->count);
                     }
                 }
                 reaction->frames++;
@@ -1660,9 +1631,7 @@ void SoundMgr::SetHeldSoundPan(u32 soundId, f32 pan)
     } else if (pan > 1.0f) {
         pan = 1.0f;
     }
-    if (handle->m_pSound != NULL) {
-        handle->m_pSound->SetPan(pan * 0.8f);
-    }
+    handle->SetPan(pan * 0.8f);
 }
 
 // 0x006B5574
@@ -1712,8 +1681,8 @@ void SoundMgr::PlaySystemSoundChecked(u32 soundId, s16 value, f32 pan)
         return;
     }
     nw::snd::SequenceSoundHandle sequence(handle);
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->WriteVariable(15, value);
+    if (sequence.IsAttached()) {
+        sequence.WriteVariable(15, value);
     }
     SoundHistoryMgr::s_pInstance->Add(soundId, 1);
     OnSystemSoundStarted(soundId);

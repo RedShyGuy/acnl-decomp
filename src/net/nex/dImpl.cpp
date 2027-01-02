@@ -2015,10 +2015,10 @@ void net::nex::Impl::GetFriendCode(nn::pia::StationId stationId, u64* friendCode
 // 0x005134EC (name is ours)
 bool net::nex::Impl::SendNotification102(const wchar_t* text)
 {
-    if (text == NULL) {
-        return false;
+    if (text != NULL) {
+        return SendNotification(NOTIFICATION_TYPE_102, 0, 0, nn::nex::String(text));
     }
-    return SendNotification(NOTIFICATION_TYPE_102, 0, 0, nn::nex::String(text));
+    return false;
 }
 
 // 0x0051353C (name is ours)

@@ -1,3 +1,4 @@
+#include "nn/pia/common/common_NewArray.h"
 #include "nn/pia/inet/inet_NexProcessHostMigrationJob.h"
 #include <new>
 #include <string.h>
@@ -788,23 +789,20 @@ nn::pia::inet::NexProcessHostMigrationJob::NexProcessHostMigrationJob()
 nn::pia::inet::NexProcessHostMigrationJob::~NexProcessHostMigrationJob()
 {
     if (m_pNexCallContext != NULL) {
-        m_pNexCallContext->~ProtocolCallContext();
-        pead::FreeMemory(m_pNexCallContext);
+        common::DeleteObject(m_pNexCallContext);
         m_pNexCallContext = NULL;
     }
     if (m_pHostUrls != NULL) {
         m_pHostUrls->clear();
         if (m_pHostUrls != NULL) {
-            m_pHostUrls->~qList();
-            pead::FreeMemory(m_pHostUrls);
+            common::DeleteObject(m_pHostUrls);
         }
         m_pHostUrls = NULL;
     }
     if (m_pNotificationEventHandler != NULL) {
         NexFacade::s_pInstance->UnregisterNexNotificationEventHandler4Pia(m_pNotificationEventHandler);
         if (m_pNotificationEventHandler != NULL) {
-            m_pNotificationEventHandler->~NotificationEventHandler();
-            pead::FreeMemory(m_pNotificationEventHandler);
+            common::DeleteObject(m_pNotificationEventHandler);
         }
         m_pNotificationEventHandler = NULL;
     }

@@ -258,8 +258,8 @@ public:
     // (the tests of the initiatives MoleCricket/TigerBeetle/OrchidMantis: the mole cricket / tiger beetle can appear, the
     // orchid mantis without rain and Func114C98; townSlot is not used)
     static u32 CanMoleCricketAppear(const nn::fnd::DateTimeParameters* date, u32 townSlot); // 0x002ACD28
-    static u32 CanTigerBeetleAppear(const nn::fnd::DateTimeParameters* date, u32 townSlot); // 0x002ACE14
-    static u32 CanOrchidMantisAppear(const nn::fnd::DateTimeParameters* date, u32 townSlot); // 0x002ACE28
+    static u32 CanTigerBeetleAppear(const nn::fnd::DateTimeParameters* date); // 0x002ACE18
+    static u32 CanOrchidMantisAppear(const nn::fnd::DateTimeParameters* date); // 0x002ACE2C
     // the insect appears at one of six hours of the date (mode: AppearMode)
     static bool CanAppear(u8 id, u32 mode, const nn::fnd::DateTimeParameters* date); // 0x002ACD38
     static bool IsRainy(); // 0x002AD104

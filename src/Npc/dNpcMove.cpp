@@ -53,7 +53,7 @@ void NpcMove::UpdateTargetAngle(AcNpc* npc)
     const f32 dx = m_Target.x - npc->m_Position.x;
     const f32 dz = m_Target.z - npc->m_Position.z;
     if (!IsNearZero(dx) || !IsNearZero(dz)) {
-        m_TargetAngle = static_cast<s16>(math::Angle16::Atan2(dx, dz).value);
+        m_TargetAngle = math::Angle16::Atan2(dx, dz);
     }
 }
 
@@ -98,11 +98,11 @@ void NpcMove::Move(AcNpc* npc, bool isFalling)
             velocity->y = fall;
             velocity->z = 0.0f;
         } else {
-            const u16 angle = math::Angle16::Atan2(dx, dz).value;
+            const u16 angle = math::Angle16::Atan2(dx, dz);
             f32 speed = m_Param.speed;
             if (!m_IsKeepSpeed) {
                 // slower while the NPC looks away from the target
-                speed *= 0.5f + nn::math::CosIdx(static_cast<u16>(angle - npc->m_Rotation.y.value)) * 0.5f;
+                speed *= 0.5f + math::CosIdx(static_cast<u16>(angle - npc->m_Rotation.y.value)) * 0.5f;
             }
             f32 accel = m_Param.accel;
             if (speed < 0.0f) {
@@ -120,9 +120,9 @@ void NpcMove::Move(AcNpc* npc, bool isFalling)
             m_IsNoSlowDown = false;
             ssys::ma::Chase(&npc->m_Speed, speed, accel);
             const f32 current = npc->m_Speed;
-            velocity->x = nn::math::SinIdx(angle) * current;
+            velocity->x = math::SinIdx(angle) * current;
             velocity->y = fall;
-            velocity->z = nn::math::CosIdx(angle) * current;
+            velocity->z = math::CosIdx(angle) * current;
             if (distance < current) {
                 // at the target
                 npc->m_Position.x = m_Target.x;

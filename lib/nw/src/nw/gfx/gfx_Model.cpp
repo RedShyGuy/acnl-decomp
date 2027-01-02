@@ -227,7 +227,7 @@ void nw::gfx::Model::BindMaterialAnim(AnimGroup* pAnimGroup)
         case anim::res::ResAnimGroupMemberData::MEMBER_TYPE_TEXTURE_MAPPER:
         case anim::res::ResAnimGroupMemberData::MEMBER_TYPE_BLEND_OPERATION:
         case anim::res::ResAnimGroupMemberData::MEMBER_TYPE_TEXTURE_COORDINATOR:
-            materialIndex = GetResModel().ptr()->materials.GetDic().GetIndex(pMember->materialName.To<char>());
+            materialIndex = GetResModel().ptr()->materials.dic.GetIndex(pMember->materialName.To<char>());
             break;
         default:
             break;
@@ -356,7 +356,8 @@ void nw::gfx::Model::BindVisibilityAnim(AnimGroup* pAnimGroup)
         case anim::res::ResAnimGroupMemberData::MEMBER_TYPE_MESH_NODE_VISIBILITY: {
             const anim::res::ResMeshNodeVisibilityMemberData* pNodeMember =
                 res::DynamicCastData<anim::res::ResMeshNodeVisibilityMemberData>(pMember, anim::res::ResMeshNodeVisibilityMemberData::TYPE);
-            const int nodeIndex = GetResModel().ptr()->meshNodeVisibilities.GetDic().GetIndex(pNodeMember->nodeName.To<char>());
+            const int nodeIndex =
+                GetResModel().ptr()->meshNodeVisibilities.dic.GetIndex(pNodeMember->nodeName.To<char>());
             u8* pVisibility = reinterpret_cast<u8*>(GetMeshNodeVisibility(nodeIndex));
             pAnimGroup->m_TargetObjects[i] = reinterpret_cast<void*>(nodeIndex);
             pAnimGroup->m_TargetValues[i] = pVisibility + pMember->valueOffset;
@@ -381,7 +382,7 @@ void* nw::gfx::Model::GetAnimTargetObject(const anim::res::ResAnimGroupMember& m
         return GetResMesh(static_cast<const anim::res::ResMeshMemberData*>(pMember)->meshIndex).ptr();
     case anim::res::ResAnimGroupMemberData::MEMBER_TYPE_MESH_NODE_VISIBILITY: {
         const char* name = static_cast<const anim::res::ResMeshNodeVisibilityMemberData*>(pMember)->nodeName.To<char>();
-        return GetMeshNodeVisibility(GetResModel().ptr()->meshNodeVisibilities.GetDic().GetIndex(name));
+        return GetMeshNodeVisibility(GetResModel().ptr()->meshNodeVisibilities.dic.GetIndex(name));
     }
     default:
         return NULL;
@@ -507,9 +508,7 @@ u32 nw::gfx::Model::CreateResMeshNodeVisibilities(os::IAllocator* pAllocator)
 void nw::gfx::Model::Accept(ISceneVisitor* pVisitor)
 {
     pVisitor->VisitModel(this);
-    for (SceneNode** ppChild = m_Children.begin(); ppChild != m_Children.end(); ++ppChild) {
-        (*ppChild)->Accept(pVisitor);
-    }
+    AcceptChildren(pVisitor);
 }
 
 // 0x004AC590 | nintendogs:callseq [tier A]
@@ -527,47 +526,6 @@ nw::gfx::Model* nw::gfx::Model::Create(SceneNode* pParent, res::ResSceneObject r
         pParent->AttachChild(pModel);
     }
     return pModel;
-}
-
-// 0x004AC958 slot 0x00 | nintendogs:bytes
-// 0x004AC94C (deleting dtor)
-nw::gfx::Model::~Model()
-{
-    if (m_SharingFlags & SHARING_MESH_NODE_VISIBILITIES) {
-        // the visibilities belong to the other model
-        m_MeshNodeVisibilities.m_pBegin = NULL;
-        m_MeshNodeVisibilities.m_pEnd = NULL;
-        m_MeshNodeVisibilities.m_Capacity &= ut::MoveArray<res::ResMeshNodeVisibilityData>::KIND_MASK;
-    }
-    DestroyResMeshes(GetAllocator(), m_ResMeshes);
-    if (m_pPreRenderCallbacks != NULL) {
-        m_pPreRenderCallbacks->Destroy();
-        m_pPreRenderCallbacks = NULL;
-    }
-    if (m_pPostRenderCallbacks != NULL) {
-        m_pPostRenderCallbacks->Destroy();
-        m_pPostRenderCallbacks = NULL;
-    }
-    if (!(m_SharingFlags & SHARING_MATERIALS)) {
-        for (Material** ppMaterial = m_Materials.begin(); ppMaterial != m_Materials.end(); ++ppMaterial) {
-            if (*ppMaterial != NULL) {
-                (*ppMaterial)->~Material();
-                (*ppMaterial)->GetAllocator()->Free(*ppMaterial);
-                *ppMaterial = NULL;
-            }
-        }
-        m_Materials.clear();
-    }
-    if (m_pMaterialAnimGroup != NULL) {
-        m_pMaterialAnimGroup->~AnimGroup();
-        m_pMaterialAnimGroup->GetAllocator()->Free(m_pMaterialAnimGroup);
-        m_pMaterialAnimGroup = NULL;
-    }
-    if (m_pVisibilityAnimGroup != NULL) {
-        m_pVisibilityAnimGroup->~AnimGroup();
-        m_pVisibilityAnimGroup->GetAllocator()->Free(m_pVisibilityAnimGroup);
-        m_pVisibilityAnimGroup = NULL;
-    }
 }
 
 // 0x004AAEAC (name is ours)

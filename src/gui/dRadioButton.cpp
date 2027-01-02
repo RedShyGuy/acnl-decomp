@@ -173,8 +173,10 @@ RadioButton::Description::Description()
     for (s32 i = 0; i < ANIM_NUM; i++) {
         anims[i] = NULL;
     }
-    for (s32 i = 0; i < SOUND_NUM; i++) {
+    s32 i = 0;
+    while (i < SOUND_NUM) {
         sounds[i] = SOUND_DEFAULT;
+        i++;
     }
     m_Unknown0x30 = -1;
     keys = 0;

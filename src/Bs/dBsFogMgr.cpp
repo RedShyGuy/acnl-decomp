@@ -108,9 +108,10 @@ oml::framework::Result BsFogMgr::Initialize()
 // 0x006905AC (name is ours)
 oml::framework::Result BsFogMgr::Calc()
 {
-    if (stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent())) {
-        UpdateFog();
+    if (!stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent())) {
+        return oml::framework::RESULT_SUCCESS;
     }
+    UpdateFog();
     return oml::framework::RESULT_SUCCESS;
 }
 

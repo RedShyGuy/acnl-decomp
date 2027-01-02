@@ -64,10 +64,36 @@ public:
     // (inline) the resources of the slot are released (false: the slot has no heap or they are not released yet)
     bool ReleaseSlot(u32 slot)
     {
-        if (GetAllocator(slot)->m_pHeap == NULL) {
+        if (slot < NUM) {
+            sead::Heap* heap = m_Allocators[slot].m_pHeap;
+            if (heap != NULL) {
+                // (a frame heap is cleared as a whole; it is marked as disposing meanwhile)
+                if (FLAG) {
+                    heap->mFlag |= sead::Heap::FLAG_DISPOSING;
+                }
+                if (Release(slot)) {
+                    if (FLAG) {
+                        heap->freeAll();
+                        heap->mFlag &= ~sead::Heap::FLAG_DISPOSING;
+                    }
+                    return true;
+                }
+                if (FLAG) {
+                    heap->mFlag &= ~sead::Heap::FLAG_DISPOSING;
+                }
+            }
             return false;
         }
-        return Release(slot);
+        return true;
+    }
+    // (inline) the resources of all slots are released (false: see ReleaseSlot; name is ours)
+    bool ReleaseSlots()
+    {
+        bool isReleased = true;
+        for (u32 slot = 0; slot < NUM; slot++) {
+            isReleased &= ReleaseSlot(slot);
+        }
+        return isReleased;
     }
     // (inline; BsPlayerMgr::BankTables::Initialize) the heaps of all slots in parent: a heap of HEAP_SIZE bytes (a
     // frame heap for FLAG, else an exp heap; named name) and the two VRAM heaps of TVramConfig (named name + "VramA" /

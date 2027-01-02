@@ -1,3 +1,4 @@
+#include "nn/pia/common/common_NewArray.h"
 #include "nn/pia/inet/inet_NexMatchMeshLayerController.h"
 #include <new>
 #include "nn/nex/nex_Credentials.h"
@@ -193,8 +194,7 @@ nn::pia::inet::NexMatchMeshLayerController::NexMatchMeshLayerController() : m_pN
 nn::pia::inet::NexMatchMeshLayerController::~NexMatchMeshLayerController()
 {
     if (m_pNotificationEventHandler != NULL) {
-        m_pNotificationEventHandler->~NexNotificationEventHandler();
-        pead::FreeMemory(m_pNotificationEventHandler);
+        common::DeleteObject(m_pNotificationEventHandler);
         m_pNotificationEventHandler = NULL;
     }
 }

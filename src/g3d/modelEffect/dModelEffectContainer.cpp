@@ -159,7 +159,7 @@ bool g3d::modelEffect::ModelEffectContainer::Build(ResourceLoader* loader, u32 /
         return false;
     }
     const nw::gfx::res::ResGraphicsFileData* file = loader->GetGraphicsFile().ptr();
-    void* resModel = (modelName != NULL) ? file->models.GetData(modelName) : file->models.GetData(0);
+    void* resModel = (modelName != NULL) ? file->models.dic.GetData(modelName) : file->models.dic.GetData(0);
     if (resModel == NULL) {
         return false;
     }
@@ -173,13 +173,14 @@ bool g3d::modelEffect::ModelEffectContainer::Build(ResourceLoader* loader, u32 /
         if (m_pSkeletalAnim == NULL) {
             return false;
         }
-        void* anim = (animName != NULL) ? file->skeletalAnims.GetData(animName) : file->skeletalAnims.GetData(0);
+        void* anim = (animName != NULL) ? file->skeletalAnims.dic.GetData(animName)
+            : file->skeletalAnims.dic.GetData(0);
         m_pSkeletalAnim->Build(m_pModel, nw::anim::res::ResAnim(anim), &m_HeapAllocator, 0);
         m_pModel->SetSkeletalAnim(m_pSkeletalAnim);
     }
     if (animName != NULL) {
         if (file->textureAnims.count != 0) {
-            void* anim = file->textureAnims.GetData(animName);
+            void* anim = file->textureAnims.dic.GetData(animName);
             if (anim != NULL) {
                 m_pMaterialAnims[0] = new (m_HeapAllocator.m_pHeap, 4) MaterialAnim;
                 if (m_pMaterialAnims[0] == NULL) {
@@ -195,12 +196,14 @@ bool g3d::modelEffect::ModelEffectContainer::Build(ResourceLoader* loader, u32 /
             if (m_pMaterialAnims[i] == NULL) {
                 return false;
             }
-            m_pMaterialAnims[i]->Build(m_pModel, nw::anim::res::ResAnim(file->textureAnims.GetData(i)), &m_HeapAllocator, false);
+            m_pMaterialAnims[i]->Build(m_pModel, nw::anim::res::ResAnim(file->textureAnims.dic.GetData(i)),
+                                       &m_HeapAllocator, false);
             m_pModel->SetMaterialAnim(m_pMaterialAnims[i], i);
         }
     }
     if (file->visibilityAnims.count != 0) {
-        void* anim = (animName != NULL) ? file->visibilityAnims.GetData(animName) : file->visibilityAnims.GetData(0);
+        void* anim = (animName != NULL) ? file->visibilityAnims.dic.GetData(animName)
+            : file->visibilityAnims.dic.GetData(0);
         if (anim != NULL) {
             m_pVisibilityAnim = new (m_HeapAllocator.m_pHeap, 4) VisibilityAnim;
             if (m_pVisibilityAnim == NULL) {

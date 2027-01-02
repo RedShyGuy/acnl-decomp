@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nw/gfx/res/gfx_ResGraphicsFile.h"
 #include "nw/anim/res/anim_ResAnimCurve.h"
 #include "nw/ut/ut_Offset.h"
 
@@ -114,6 +115,10 @@ public:
     explicit ResMemberAnim(const void* pData = NULL) : m_pData(static_cast<const ResMemberAnimData*>(pData)) {}
     const ResMemberAnimData* ptr() const { return m_pData; }
     u32 GetPrimitiveType() const { return m_pData->primitiveType; }
+
+    // (inline, in anim_ResTextureAnim.h) the textures of a texture pattern animation resolved by name / forgotten
+    u32 Setup(os::IAllocator* pAllocator, gfx::res::ResGraphicsFile graphicsFile);
+    void Cleanup();
 
     // the size of the value the animation writes
     int GetPrimitiveSize() const;

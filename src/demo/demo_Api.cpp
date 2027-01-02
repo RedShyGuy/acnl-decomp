@@ -14,7 +14,7 @@
 
 namespace demo {
 // 0x009526B0
-BitFlag3 s_Flags;
+BitFlag<3> s_Flags;
 // 0x009526B4
 u32 s_ActorId;
 // 0x009526B8
@@ -125,7 +125,7 @@ void Initialize(bool all)
     s_PartnerId = 0;
     s_Counter = 0;
     if (all) {
-        s_Flags.m_Bits = 0;
+        s_Flags.Fill(false);
         s_PendingActorId = 0;
     }
 }

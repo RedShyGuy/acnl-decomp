@@ -32,9 +32,6 @@ void AcBrochure::HandleInitializationResult(oml::framework::Result)
 {
     const f32 reach = FdInfo::UNIT_WORLD_SIZE_XF * MESSAGE_REACH_UNITS;
     math::Angle16Vec3 rotation;
-    rotation.x.value = 0;
-    rotation.y.value = 0;
-    rotation.z.value = 0;
     AcSimpleTalkBase* message =
         static_cast<AcSimpleTalkBase*>(Actor::Create(PROC_AC_BROCHURE_MSG, this, 0, &m_Position, &rotation));
     if (message != NULL) {

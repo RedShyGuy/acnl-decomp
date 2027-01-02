@@ -96,7 +96,10 @@ nn::Result GetFriendKeyList(nnfriendsFriendKey* pKeys, unsigned int* pCount, uns
     if (!IsInitialized() && !IsInitializedAdmin()) {
         return RESULT_NOT_INITIALIZED;
     }
-    if (pKeys == 0 || pCount == 0) {
+    if (pKeys == 0) {
+        return RESULT_INVALID_POINTER;
+    }
+    if (pCount == 0) {
         return RESULT_INVALID_POINTER;
     }
     if (size > MAX_FRIEND_COUNT) {
@@ -228,9 +231,10 @@ u32 GetEventNotification(nn::friends::CTR::EventNotification* pEvents, unsigned 
     bool isOverflowed;
     unsigned int readCount;
     Friends::GetEventNotification(pEvents, count, &isOverflowed, &readCount);
-    if (pIsOverflowed != 0) {
-        *pIsOverflowed = isOverflowed;
+    if (pIsOverflowed == 0) {
+        return readCount;
     }
+    *pIsOverflowed = isOverflowed;
     return readCount;
 }
 
@@ -315,7 +319,10 @@ nn::Result UnscrambleLocalFriendCode(u64* pFriendCodes, const nn::friends::CTR::
     if (!IsInitialized() && !IsInitializedAdmin()) {
         return RESULT_NOT_INITIALIZED;
     }
-    if (pFriendCodes == 0 || pScrambled == 0) {
+    if (pFriendCodes == 0) {
+        return RESULT_INVALID_POINTER;
+    }
+    if (pScrambled == 0) {
         return RESULT_INVALID_POINTER;
     }
     if (count > MAX_FRIEND_COUNT) {

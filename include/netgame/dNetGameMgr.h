@@ -46,6 +46,7 @@ public:
         void Reset(); // 0x00617BCC
         void ResetFlag(); // 0x00617BDC
         bool IsDone() const; // 0x0075ED9C
+        void SetFlag(u8 flag) { m_Flag = flag; }
 
         u8 m_Data[4]; // 0x0
         u8 m_Flag;    // 0x4
@@ -508,6 +509,16 @@ public:
     bool CollectGuests(MachineBitTable* targets, bool hasData, u32 unknown); // 0x00618E90
     bool CollectPlayers(MachineBitTable* targets, bool hasData, u32 unknown); // 0x00618F28
     s32 GetLockResult(); // 0x00618FB0
+    // the lock for the command, if nothing else is running (inline)
+    bool RequestLock(LockMgr::Cmd cmd)
+    {
+        if (m_LockMgr.m_State != LockMgr::STATE_UNLOCKED && m_LockMgr.m_State != LockMgr::STATE_LOCKED) {
+            return false;
+        }
+        m_LockMgr.m_State = LockMgr::STATE_LOCK_REQUESTED;
+        m_LockMgr.m_NextCmdReq = cmd;
+        return true;
+    }
     bool RequestLock0(); // 0x0061900C
     bool IsJoinDone() const; // 0x0061903C
     void AssignPlayer(bool keepsPlayers); // 0x00619050

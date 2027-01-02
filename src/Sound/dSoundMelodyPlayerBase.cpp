@@ -165,24 +165,12 @@ bool SoundMelodyPlayerBase::ReadParams()
     s16 scale = -1;
     s16 transpose = -100;
     nw::snd::SequenceSoundHandle sequence(&m_Handle);
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->ReadVariable(0, &noteFrames);
-    }
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->ReadVariable(1, &lengthFrames);
-    }
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->ReadVariable(2, &skipMode);
-    }
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->ReadVariable(3, &isKeepOnRest);
-    }
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->ReadVariable(4, &scale);
-    }
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->ReadVariable(5, &transpose);
-    }
+    sequence.ReadVariable(0, &noteFrames);
+    sequence.ReadVariable(1, &lengthFrames);
+    sequence.ReadVariable(2, &skipMode);
+    sequence.ReadVariable(3, &isKeepOnRest);
+    sequence.ReadVariable(4, &scale);
+    sequence.ReadVariable(5, &transpose);
     if (noteFrames == -1 || lengthFrames == -1 || skipMode == -1 || isKeepOnRest == -1 || scale == -1 ||
         transpose == -100) {
         return false;
@@ -196,12 +184,12 @@ bool SoundMelodyPlayerBase::ReadParams()
     if (noteFrames < lengthFrames) {
         lengthFrames = noteFrames;
     }
-    if (lengthFrames != 0) {
-        m_LengthFrames = lengthFrames * 1.5f;
-        m_NextStopFrame = m_LengthFrames;
-    } else {
+    if (lengthFrames == 0) {
         m_LengthFrames = 1.0f;
         m_NextStopFrame = 1.0f;
+    } else {
+        m_LengthFrames = lengthFrames * 1.5f;
+        m_NextStopFrame = m_LengthFrames;
     }
     m_SkipMode = skipMode;
     m_IsKeepOnRest = isKeepOnRest;
@@ -213,7 +201,9 @@ bool SoundMelodyPlayerBase::ReadParams()
 // 0x0032C2E4
 void SoundMelodyPlayerBase::Stop()
 {
-    m_Handle.Stop(0);
+    if (m_Handle.IsAttached()) {
+        m_Handle.Stop(0);
+    }
     UnloadData();
     m_State = STATE_NONE;
 }
@@ -221,36 +211,37 @@ void SoundMelodyPlayerBase::Stop()
 // 0x0032C354
 bool SoundMelodyPlayerBase::IsSkip()
 {
-    if (!m_IsSkipChecked) {
-        m_IsSkipChecked = true;
-        switch (m_SkipMode) {
-        case SKIP_ALTERNATE:
-            if (m_IsSkip) {
-                m_IsSkip = false;
-            } else if ((m_NoteIndex & 1) == 0) {
-                m_IsSkip = true;
-            }
-            break;
-        case SKIP_RANDOM:
-            if (m_IsSkip) {
-                m_IsSkip = false;
-            } else if (GetRandom(2) == 0) {
-                m_IsSkip = true;
-            } else {
-                m_IsSkip = false;
-            }
-            break;
-        case SKIP_TABLE:
-            if (m_StepCount < s_SkipSteps[m_NoteIndex]) {
-                m_IsSkip = true;
-            } else {
-                m_IsSkip = false;
-            }
-            break;
-        default:
+    if (m_IsSkipChecked) {
+        return m_IsSkip;
+    }
+    m_IsSkipChecked = true;
+    switch (m_SkipMode) {
+    case SKIP_ALTERNATE:
+        if (m_IsSkip) {
             m_IsSkip = false;
-            break;
+        } else if ((m_NoteIndex & 1) == 0) {
+            m_IsSkip = true;
         }
+        break;
+    case SKIP_RANDOM:
+        if (m_IsSkip) {
+            m_IsSkip = false;
+        } else if (GetRandom(2) == 0) {
+            m_IsSkip = true;
+        } else {
+            m_IsSkip = false;
+        }
+        break;
+    case SKIP_TABLE:
+        if (m_StepCount >= s_SkipSteps[m_NoteIndex]) {
+            m_IsSkip = false;
+        } else {
+            m_IsSkip = true;
+        }
+        break;
+    default:
+        m_IsSkip = false;
+        break;
     }
     return m_IsSkip;
 }
@@ -275,9 +266,7 @@ void SoundMelodyPlayerBase::Calc()
         }
         SoundMgr::s_pInstance->StartSound(&m_Handle, m_SoundId);
         nw::snd::SequenceSoundHandle sequence(&m_Handle);
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->WriteVariable(15, 1);
-        }
+        sequence.WriteVariable(15, 1);
         m_State = STATE_READ;
         m_NoteIndex = 0;
         break;
@@ -337,18 +326,10 @@ void SoundMelodyPlayerBase::PlayNote(f32 frames)
     }
     SoundMgr::s_pInstance->StartSound(&m_Handle, m_SoundId);
     nw::snd::SequenceSoundHandle sequence(&m_Handle);
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->WriteVariable(15, 0);
-    }
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->WriteVariable(14, note);
-    }
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->WriteVariable(13, static_cast<s16>(static_cast<s32>(frames * 3.2f)));
-    }
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->WriteVariable(12, static_cast<s16>(s_Pitches[m_Scale][note] + m_Transpose));
-    }
+    sequence.WriteVariable(15, 0);
+    sequence.WriteVariable(14, note);
+    sequence.WriteVariable(13, static_cast<s16>(static_cast<s32>(frames * 3.2f)));
+    sequence.WriteVariable(12, static_cast<s16>(s_Pitches[m_Scale][note] + m_Transpose));
     if (m_IsPan == 1) {
         // the pan from the pitch between the lowest and the highest pitch of the scale
         const s16* pitches = s_Pitches[m_Scale];
@@ -373,25 +354,23 @@ void SoundMelodyPlayerBase::PlayNote(f32 frames)
         } else if (pan > 1.0f) {
             pan = 1.0f;
         }
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->SetPan(pan);
+        if (sequence.IsAttached()) {
+            sequence.SetPan(pan);
         }
-        if (sequence.m_pSound != NULL) {
-            sequence.m_pSound->SetSurroundPan(0.0f);
-        }
+        sequence.SetSurroundPan(0.0f);
     }
     if (static_cast<u16>(m_SkipMode) == SKIP_TABLE) {
         m_Volume = s_Velocities[m_NoteIndex] * (1.0f / 127.0f);
     }
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->SetVolume(m_Volume, 0);
-    }
+    sequence.SetVolume(m_Volume, 0);
 }
 
 // 0x0032C934
 void SoundMelodyPlayerBase::Finalize()
 {
-    m_Handle.Stop(0);
+    if (m_Handle.IsAttached()) {
+        m_Handle.Stop(0);
+    }
     UnloadData();
     m_State = STATE_NONE;
 }

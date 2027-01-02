@@ -8,7 +8,7 @@ namespace gfx {
 const void* GetModel(const void* const* ppGraphicsFile, const char* name)
 {
     const res::ResGraphicsFileData* pData = static_cast<const res::ResGraphicsFileData*>(*ppGraphicsFile);
-    return pData->models.GetData(name);
+    return pData->models.dic.GetData(name);
 }
 
 } // namespace gfx

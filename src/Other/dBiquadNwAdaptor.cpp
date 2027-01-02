@@ -3,9 +3,11 @@
 // 0x00283D8C (name is ours)
 BiquadNwAdaptor::BiquadNwAdaptor()
 {
-    for (u32 i = 0; i < 5; i++) {
+    u32 i = 0;
+    do {
         m_Coefficients.m_Values[i] = 0;
-    }
+        i++;
+    } while (i < 5);
 }
 
 // 0x00283DB8

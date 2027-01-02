@@ -451,25 +451,25 @@ oml::framework::Result BsMenuCoolbox::Calc()
     const bool isBusy = m_IsBusy || button->IsSelectOkDone() || button->IsSelectOkOngoing();
     DragIconControl* control = &m_Control;
     if (isBusy) {
-        control->m_Flags |= ButtonActionControl::DISABLED;
+        control->SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        control->m_Flags &= ~ButtonActionControl::DISABLED;
+        control->SetFlags(ButtonActionControl::DISABLED, false);
     }
     control->DragIconControl::Update();
     m_Window.Update();
     const bool isWindowDisabled = m_IsBusy || control->IsSelectOkDone() || control->IsSelectOkOngoing() ||
                                   control->m_IsDragging;
     if (isWindowDisabled) {
-        m_Window.m_Control.m_Flags |= ButtonActionControl::DISABLED;
+        m_Window.m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        m_Window.m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_Window.m_Control.SetFlags(ButtonActionControl::DISABLED, false);
     }
     const bool isButtonDisabled = m_IsBusy || control->IsSelectOkDone() || control->IsSelectOkOngoing() ||
                                   control->m_IsDragging;
     if (isButtonDisabled) {
-        button->m_Flags |= ButtonActionControl::DISABLED;
+        button->SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        button->m_Flags &= ~ButtonActionControl::DISABLED;
+        button->SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_Stock.ChangeListBase::Update();
     Call();

@@ -39,7 +39,7 @@ void ExplainPlate::SetupButton(ssys::ma::lyt::ArcResAccReader* reader, bool isFi
     desc.resAcc = reader;
     desc.layout = &m_Layout;
     m_Control.Initialize(desc, NULL);
-    m_Control.m_Flags |= ButtonActionControl::ENABLE_BUTTON_SHORTCUT;
+    m_Control.SetFlags(ButtonActionControl::ENABLE_BUTTON_SHORTCUT, true);
     ButtonActionNode::Info info = {NULL, NULL, nn::math::VEC2(0.0f, CURSOR_OFFSET_Y), 0, 0, NULL};
     if (isFish) {
         info.pane = m_Layout.FindPane("B_fish_00");
@@ -58,7 +58,7 @@ void ExplainPlate::SetupButton(ssys::ma::lyt::ArcResAccReader* reader, bool isFi
     m_Button.m_SoundMode = true;
     m_Control.AddNode(&m_Button, true);
     m_Control.SetCursor(false);
-    m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     m_Control.m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_CURSOR;
 }
 

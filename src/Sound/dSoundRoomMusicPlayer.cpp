@@ -224,8 +224,8 @@ void SoundRoomMusicPlayer::UpdateVolume()
 {
     SoundObjFurnitureAudio* obj = m_pObj;
     if (obj == NULL) {
-        if (m_Handle.m_pSound != NULL) {
-            m_Handle.m_pSound->SetVolume(m_EndFader.GetValue(), 0);
+        if (m_Handle.IsAttached()) {
+            m_Handle.SetVolume(m_EndFader.GetValue(), 0);
         }
         return;
     }
@@ -236,17 +236,11 @@ void SoundRoomMusicPlayer::UpdateVolume()
     f32 volume = Clamp01(m_pObj->m_DistanceVolume * m_pObj->m_VolumeScale * (m_StartFader.GetValue() * m_EndFader.GetValue()));
     m_Handle.SetPan(m_pObj->m_Pan);
     m_Handle.SetSurroundPan(m_pObj->m_SurroundPan);
-    if (m_Handle.m_pSound != NULL) {
-        m_Handle.m_pSound->SetVolume(volume, 0);
-    }
+    m_Handle.SetVolume(volume, 0);
     s32 type = m_pObj->GetBiquadType();
     if (type != 0) {
-        if (m_Handle.m_pSound != NULL) {
-            m_Handle.m_pSound->SetBiquadFilter(type, 1.0f);
-        }
-    } else if (m_Handle.m_pSound != NULL) {
-        m_Handle.m_pSound->SetBiquadFilter(0, 0.0f);
-    }
+        m_Handle.SetBiquadFilter(type, 1.0f);
+    } else m_Handle.SetBiquadFilter(0, 0.0f);
 }
 
 // 0x003226CC
@@ -378,15 +372,9 @@ void SoundRoomMusicPlayer::Start(u32 tick)
     UpdateVolume();
 
     nw::snd::SequenceSoundHandle sequence(&m_Handle);
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->SetTrackMute(CONTROL_TRACK_MASK, nw::snd::SEQ_MUTE_STOP);
-    }
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->SetChannelPriority(MUSIC_PRIORITY);
-    }
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->SetPlayerPriority(MUSIC_PRIORITY);
-    }
+    sequence.SetTrackMute(CONTROL_TRACK_MASK, nw::snd::SEQ_MUTE_STOP);
+    sequence.SetChannelPriority(MUSIC_PRIORITY);
+    sequence.SetPlayerPriority(MUSIC_PRIORITY);
     m_Conductor.Follow(m_Song, &m_Handle, tick, m_Tempo);
     SoundHaniwaMgr::s_pInstance->StopAll();
     m_Chords.Start(soundId);
@@ -443,11 +431,9 @@ void SoundRoomMusicPlayer::Update()
         UpdateVolume();
         if (m_EndTick != 0) {
             nw::snd::SequenceSoundHandle sequence(&m_Handle);
-            u32 tick = sequence.m_pSound != NULL ? sequence.m_pSound->GetTick() : 0;
+            u32 tick = sequence.GetTick();
             if (m_EndTick <= tick) {
-                if (m_Handle.m_pSound != NULL) {
-                    m_Handle.m_pSound->Stop(0);
-                }
+                m_Handle.Stop(0);
                 m_Conductor.Stop();
                 m_Chords.Stop();
                 m_State = STATE_STOPPING;

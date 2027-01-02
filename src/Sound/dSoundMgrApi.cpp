@@ -1,4 +1,5 @@
 #include "Sound/dSoundMgr.h"
+#include "Sound/dSoundDataLoadThread.h"
 #include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
 #include "Audio/bgm/dBgmMgr.h"
@@ -967,4 +968,16 @@ void SoundMgr::SStopSharedSoundsOf(const void* owner, s32 fadeFrames)
 {
     SoundMgr* mgr = s_pInstance;
     mgr->m_SharedObjMgr.StopSounds(owner, fadeFrames);
+}
+
+// 0x002FF09C
+void SoundMgr::SWakeDataLoadThread()
+{
+    SoundDataLoadThread::Wake();
+}
+
+// 0x0013608C
+void SoundMgr::SDestroyDataLoadThread()
+{
+    SoundDataLoadThread::Destroy();
 }

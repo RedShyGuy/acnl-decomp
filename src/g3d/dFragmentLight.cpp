@@ -35,7 +35,7 @@ bool g3d::FragmentLight::Load(const sead::SafeStringBase<char>& path, ssys::ma::
     }
     m_ResourceLoader.InitializeCgfx(allocator, NULL, true);
     m_ResLight = nw::gfx::res::ResFragmentLight(nw::gfx::res::DynamicCastData<nw::gfx::res::ResFragmentLightData>(
-        m_ResourceLoader.m_GraphicsFile.ptr()->lights.GetData(0), nw::gfx::res::ResFragmentLightData::TYPE));
+        m_ResourceLoader.m_GraphicsFile.ptr()->lights.dic.GetData(0), nw::gfx::res::ResFragmentLightData::TYPE));
     return m_ResLight.IsValid();
 }
 

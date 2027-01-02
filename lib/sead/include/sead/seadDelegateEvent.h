@@ -34,9 +34,7 @@ public:
         void release()
         {
             if (mIsConnected) {
-                if (mNode.mList != NULL) {
-                    mNode.mList->erase(&mNode);
-                }
+                mNode.erase();
                 mIsConnected = false;
             }
         }

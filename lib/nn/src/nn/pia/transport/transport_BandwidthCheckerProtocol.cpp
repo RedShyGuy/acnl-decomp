@@ -391,9 +391,7 @@ void nn::pia::transport::BandwidthCheckerProtocol::Finalize()
     }
     m_IsInitialized = false;
     m_IsSetup = false;
-    if (m_pBuffer != NULL) {
-        common::DeleteArray(m_pBuffer);
-    }
+    common::DeleteArray(m_pBuffer);
     m_pBuffer = NULL;
 }
 

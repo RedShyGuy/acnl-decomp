@@ -141,7 +141,7 @@ void BsMenuBook::UpdateIcons()
         icon.m_Button.Select(false);
         SetFlagVisible(icon.m_pIcon, false);
         SetFlagVisible(icon.m_pIconShadow, false);
-        icon.m_Control.m_Flags |= ButtonActionControl::DISABLED;
+        icon.m_Control.SetFlags(ButtonActionControl::DISABLED, true);
         const s32 id = start + i - ROW_NUM + firsts[m_Kind];
         if (id > lasts[m_Kind]) {
             SetFlagVisible(icon.m_pAllPane, false);
@@ -152,7 +152,7 @@ void BsMenuBook::UpdateIcons()
             SetFlagVisible(icon.m_pIcon, true);
             SetFlagVisible(icon.m_pIconShadow, true);
             icon.SetIcon(&m_IconReader, &item);
-            icon.m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+            icon.m_Control.SetFlags(ButtonActionControl::DISABLED, false);
             if (i + start == m_SelectedIndex) {
                 // the icon of the shown item
                 icon.m_pAllPane->PrependChild(m_pSelectPane);
@@ -305,7 +305,7 @@ void BsMenuBook::State_Neutral()
 // 0x00191B04 Neutral
 void BsMenuBook::Trans_Neutral()
 {
-    m_TabControl.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_TabControl.SetFlags(ButtonActionControl::DISABLED, false);
     m_ScrollBar.SetFrozen(false);
     m_TabControl.Reset();
     for (s32 i = FIRST_VISIBLE_ICON; i < ICON_NUM; i++) {
@@ -333,7 +333,7 @@ void BsMenuBook::SetupTabs()
     desc.resAcc = &m_Reader;
     desc.layout = &m_BaseLayout;
     m_TabControl.Initialize(desc, NULL);
-    m_TabControl.m_Flags |= ButtonActionControl::ENABLE_BUTTON_SHORTCUT;
+    m_TabControl.SetFlags(ButtonActionControl::ENABLE_BUTTON_SHORTCUT, true);
     ButtonActionNode::Info info = {NULL, NULL, nn::math::VEC2(0.0f, CURSOR_OFFSET_Y), 0, 0, NULL};
     const char* paneNames[BookIconBase::KIND_NUM] = {"B_bug_tab_00", "B_fish_tab_00", "B_sea_tab_00"};
     const char* groupNames[BookIconBase::KIND_NUM] = {"G_bug_00", "G_fish_00", "G_sea_00"};
@@ -375,7 +375,7 @@ void BsMenuBook::Trans_In()
     BsMenuTab::s_Flags = (BsMenuTab::s_Flags & ~BsMenuTab::MENU_IN_DONE) | BsMenuTab::MENU_IN;
     m_BaseLayout.BindAnimation(&m_BaseInAnim, m_BaseLayout.FindGroup("G_inout"), false);
     m_BaseInAnim.SetFrame(0.0f);
-    m_TabControl.m_Flags |= ButtonActionControl::DISABLED;
+    m_TabControl.SetFlags(ButtonActionControl::DISABLED, true);
     m_ScrollBar.SetFrozen(true);
 }
 
@@ -399,7 +399,7 @@ void BsMenuBook::Trans_Out()
     BsMenuTab::s_Flags &= ~BsMenuTab::MENU_OUT;
     m_BaseLayout.BindAnimation(&m_BaseOutAnim, m_BaseLayout.FindGroup("G_inout"), false);
     m_BaseOutAnim.SetFrame(0.0f);
-    m_TabControl.m_Flags |= ButtonActionControl::DISABLED;
+    m_TabControl.SetFlags(ButtonActionControl::DISABLED, true);
     m_ScrollBar.SetFrozen(true);
     ButtonActionControl::DisableHandCursor();
     m_Content.Change(&ExplainBookContent::State_Out);

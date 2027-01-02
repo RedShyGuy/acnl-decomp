@@ -12,7 +12,39 @@
 
 namespace time {
 // 0x0095D4F0
-State s_State;
+bool s_IsInitialized = false;
+// 0x0095D4F1
+bool s_IsPlayTimerStarted = false;
+// 0x0095D4F2
+u8 s_Flags = FLAG_FROZEN;
+// 0x0095D4F8
+s64 s_Now = 0;
+// 0x0095D500
+s64 s_RealNow = 0;
+// 0x0095D508
+s64 s_Offset = 0;
+// 0x0095D510
+s64 s_PendingOffset = 0;
+// 0x0095D518
+s64 s_IslandOffset = 0;
+// 0x0095D520
+s64 s_PausedSeconds = 0;
+// 0x0095D528
+SvTime s_SavedTime(0x7FFFFFFFFFFFFFFFLL);
+// 0x0095D530
+sead::TickTime s_PlayTimerStart;
+// 0x0095D538
+nn::fnd::DateTime s_PauseDateTime;
+// 0x0095D540
+nn::fnd::TimeSpan s_YearsSpan(0);
+// 0x0095D548
+nn::fnd::DateTime s_BaseDateTime;
+// 0x0095D550
+nn::fnd::DateTime s_FirstDateTime;
+// 0x0095D558
+nn::fnd::DateTime s_EndDateTime;
+// 0x0095D560
+nn::fnd::DateTime s_IslandDateTime;
 // 0x00AD66B0
 nn::fnd::DateTimeParameters s_CurrentDate;
 // 0x00AD66BC
@@ -58,6 +90,16 @@ inline bool IsIslandStage()
     return stage::IsKind(stage::KIND_TOUR, stage::GetCurrent()) || stage::IsKind(stage::KIND_ISLAND_HUT, stage::GetCurrent());
 }
 
+inline void SetFlag(u8& flags, Flag flag)
+{
+    flags |= flag;
+}
+
+inline void ClearFlag(u8& flags, Flag flag)
+{
+    flags &= ~flag;
+}
+
 inline SvTownData& GetTownData()
 {
     return GetGardenData()->townData;
@@ -67,13 +109,14 @@ inline SvTownData& GetTownData()
 // 0x0056BF9C (name is ours)
 s64 GetSpanFromRealNow(const nn::fnd::DateTimeParameters& date)
 {
-    return ToTime(date) - s_State.realNow;
+    return ToTime(date) - s_RealNow;
 }
 
+// (a multiple of 100 that 16 divides is one of 400)
 // 0x0056BFBC (name is ours)
 s32 GetDaysInMonth(s32 year, s32 month)
 {
-    if (((year % 4 == 0 && year % 100 != 0) || year % 400 == 0) && month == 2) {
+    if (year % 4 == 0 && (year % 100 != 0 || year % 16 == 0) && month == 2) {
         return 29;
     }
     return s_DaysInMonth[month - 1];
@@ -82,24 +125,24 @@ s32 GetDaysInMonth(s32 year, s32 month)
 // 0x0056C010 (name is ours)
 s64 GetNow()
 {
-    return s_State.now;
+    return s_Now;
 }
 
 // 0x0056C020 (name is ours)
 void ResetOffset()
 {
-    s_State.offset = 0;
+    s_Offset = 0;
     Update();
 }
 
 // 0x0056C038 (name is ours)
 void LoadOffset()
 {
-    s_State.offset = GetTownData().clock.time;
+    s_Offset = GetTownData().clock.time;
     if (GetTownData().clock.IsBeforeFirstDay()) {
-        s_State.flags |= FLAG_BEFORE_FIRST_DAY;
+        SetFlag(s_Flags, FLAG_BEFORE_FIRST_DAY);
     } else {
-        s_State.flags &= ~FLAG_BEFORE_FIRST_DAY;
+        ClearFlag(s_Flags, FLAG_BEFORE_FIRST_DAY);
     }
     Start();
 }
@@ -107,11 +150,11 @@ void LoadOffset()
 // 0x0056C08C (name is ours)
 void SaveOffset()
 {
-    GetTownData().clock.time = s_State.offset;
-    if ((s_State.flags & FLAG_BEFORE_FIRST_DAY) != 0) {
+    GetTownData().clock.time = s_Offset;
+    if ((s_Flags & FLAG_BEFORE_FIRST_DAY) != 0) {
         GetTownData().clock.SetBeforeFirstDay();
     }
-    s_State.flags &= ~FLAG_YEAR_CLAMPED;
+    ClearFlag(s_Flags, FLAG_YEAR_CLAMPED);
 }
 
 // 0x0056C0E4 (name is ours)
@@ -120,33 +163,34 @@ void SetPendingOffset(s64 time, s64 milliSeconds)
     nn::fnd::DateTime now = nn::fnd::DateTime::GetNow();
     s64 target = time;
     if (milliSeconds != 0) {
-        nn::fnd::DateTime dateTime = s_State.baseDateTime;
-        dateTime += nn::fnd::TimeSpan::FromNanoSeconds(time);
-        dateTime += nn::fnd::TimeSpan::FromMilliSeconds(milliSeconds);
-        target = (dateTime - s_State.baseDateTime).GetNanoSeconds();
+        nn::fnd::DateTime dateTime = s_BaseDateTime;
+        dateTime = dateTime + nn::fnd::TimeSpan::FromNanoSeconds(time);
+        dateTime = dateTime + nn::fnd::TimeSpan::FromMilliSeconds(milliSeconds);
+        target = (dateTime - s_BaseDateTime).GetNanoSeconds();
     }
-    s_State.pendingOffset = target - (now - s_State.baseDateTime).GetNanoSeconds();
+    s_PendingOffset = target - (now - s_BaseDateTime).GetNanoSeconds();
 }
 
 // 0x0056C1DC (name is ours)
 void Start()
 {
-    s_State.realNow = (nn::fnd::DateTime::GetNow() - s_State.baseDateTime).GetNanoSeconds();
-    s_RealDate = ToParameters(s_State.realNow);
-    s_State.now = s_State.offset + s_State.realNow;
-    s_CurrentDate = ToParameters(s_State.now);
+    s_RealNow = (nn::fnd::DateTime::GetNow() - s_BaseDateTime).GetNanoSeconds();
+    s_RealDate = ToParameters(s_RealNow);
+    s_Now = s_Offset + s_RealNow;
+    s_CurrentDate = ToParameters(s_Now);
     if (s_CurrentDate.year < FIRST_YEAR) {
         s_CurrentDate = s_FirstDate;
-        s_State.now = ToTime(s_CurrentDate);
-        s_State.flags |= FLAG_YEAR_CLAMPED;
+        s_Now = ToTime(s_CurrentDate);
+        SetFlag(s_Flags, FLAG_YEAR_CLAMPED);
     } else if (s_CurrentDate.year >= END_YEAR) {
         WrapYear(&s_CurrentDate);
-        s_State.now = ToTime(s_CurrentDate);
-        s_State.flags |= FLAG_YEAR_CLAMPED | FLAG_BEFORE_FIRST_DAY;
+        s_Now = ToTime(s_CurrentDate);
+        SetFlag(s_Flags, FLAG_YEAR_CLAMPED);
+        SetFlag(s_Flags, FLAG_BEFORE_FIRST_DAY);
     }
     SetCurrentDate(s_CurrentDate);
-    if (!s_State.isInitialized) {
-        s_State.isInitialized = true;
+    if (!s_IsInitialized) {
+        s_IsInitialized = true;
     }
     GetSavedTime();
 }
@@ -154,10 +198,11 @@ void Start()
 // 0x0056C3D4 (name is ours)
 s64 GetPlayTimeSeconds()
 {
-    if (s_State.isPlayTimerStarted) {
-        s64 seconds = (nn::svc::GetSystemTick() - static_cast<s64>(s_State.playTimerStart.mTick)) / sead::TickSpan::sFrequency;
-        if (s_State.pausedSeconds > 0) {
-            seconds -= s_State.pausedSeconds;
+    if (s_IsPlayTimerStarted) {
+        s64 seconds =
+            (nn::svc::GetSystemTick() - static_cast<s64>(s_PlayTimerStart.mTick)) / sead::TickSpan::sFrequency;
+        if (s_PausedSeconds > 0) {
+            seconds -= s_PausedSeconds;
         }
         if (seconds >= 0) {
             return seconds;
@@ -169,7 +214,7 @@ s64 GetPlayTimeSeconds()
 // 0x0056C448 (name is ours)
 s64 GetRealNow()
 {
-    return s_State.realNow;
+    return s_RealNow;
 }
 
 // 0x0056C458 (name is ours)
@@ -215,7 +260,7 @@ u8 GetPartOfDay(const nn::fnd::DateTimeParameters& date)
 void ClearBeforeFirstDayFlag()
 {
     GetTownData().clock.ClearBeforeFirstDay();
-    s_State.flags &= ~FLAG_BEFORE_FIRST_DAY;
+    ClearFlag(s_Flags, FLAG_BEFORE_FIRST_DAY);
 }
 
 // 0x0056C520 (name is ours)
@@ -226,7 +271,7 @@ void SetIslandOffset(s32 year)
                                island.milliSecond)
                  .GetParameters();
     nn::fnd::DateTime now = nn::fnd::DateTime::GetNow();
-    s_State.islandOffset = ToTime(island) - (now - s_State.baseDateTime).GetNanoSeconds();
+    s_IslandOffset = ToTime(island) - (now - s_BaseDateTime).GetNanoSeconds();
 }
 
 // 0x0056C5D4 (name is ours)
@@ -247,7 +292,7 @@ nn::fnd::DateTimeParameters GetFirstDate()
 // 0x0056C6C4 (name is ours)
 s32 GetDaysInYear(s32 year)
 {
-    if ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0) {
+    if (year % 4 == 0 && (year % 100 != 0 || year % 16 == 0)) {
         return 366;
     }
     return 365;
@@ -259,13 +304,16 @@ u8 GetSeasonPart(const nn::fnd::DateTimeParameters& date)
     if (stage::IsKind(stage::KIND_KOTOBUKI, stage::GetCurrent())) {
         return 12;
     }
+    u8 part = 0;
     u16 monthDay = date.month << 8 | date.day;
-    for (s32 i = 0; i < 23; i++) {
-        if (s_SeasonPartStarts[i] >= monthDay) {
-            return i;
+    const u16* start = s_SeasonPartStarts;
+    for (s32 i = 0; i < 23; i++, start++) {
+        if (*start >= monthDay) {
+            part = i;
+            break;
         }
     }
-    return 0;
+    return part;
 }
 
 // 0x0056C77C (name is ours)
@@ -277,7 +325,7 @@ u8 GetCurrentSeasonPart()
 // 0x0056C7EC (name is ours)
 void ApplyPendingOffset()
 {
-    s_State.offset = s_State.pendingOffset;
+    s_Offset = s_PendingOffset;
     Update();
 }
 
@@ -292,15 +340,15 @@ s64 GetFirstTime()
 void ToSeasonPartStart(const u8* part, nn::fnd::DateTimeParameters* date)
 {
     u16 start = s_SeasonPartStarts[*part];
-    *date = nn::fnd::DateTime(date->year, start >> 8, start & 0xFF, date->hour, date->minute, date->second,
-                              date->milliSecond)
-                .GetParameters();
+    nn::fnd::DateTime dateTime(date->year, start >> 8, start & 0xFF, date->hour, date->minute, date->second,
+                               date->milliSecond);
+    *date = dateTime.GetParameters();
 }
 
 // 0x0056C8D4 (name is ours)
 void PausePlayTimer()
 {
-    s_State.pauseDateTime = nn::fnd::DateTime::GetNow();
+    s_PauseDateTime = nn::fnd::DateTime::GetNow();
 }
 
 // 0x0056C8FC (name is ours)
@@ -312,15 +360,18 @@ const nn::fnd::DateTimeParameters* GetRealDate()
 // 0x0056C908 (name is ours)
 s64 ToTime(const nn::fnd::DateTimeParameters& date)
 {
-    return (nn::fnd::DateTime::FromParameters(date) - s_State.baseDateTime).GetNanoSeconds();
+    nn::fnd::DateTime dateTime;
+    dateTime = nn::fnd::DateTime::FromParameters(date);
+    return (dateTime - s_BaseDateTime).GetNanoSeconds();
 }
 
 // 0x0056C978 (name is ours)
 u8 GetZodiacSign(s32 month, s32 day)
 {
     u8 sign = 0;
-    for (u8 i = 0; i < 12; i++) {
-        if (s_ZodiacSignEnds[i][0] > month || (s_ZodiacSignEnds[i][0] == month && s_ZodiacSignEnds[i][1] >= day)) {
+    const u8* end = s_ZodiacSignEnds[0];
+    for (u8 i = 0; i < 12; i++, end += 2) {
+        if (end[0] > month || (end[0] == month && end[1] >= day)) {
             sign = i;
             break;
         }
@@ -333,8 +384,8 @@ s64 GetDifference(const nn::fnd::DateTimeParameters& a, const nn::fnd::DateTimeP
 {
     nn::fnd::DateTime dateTimeA = nn::fnd::DateTime::FromParameters(a);
     nn::fnd::DateTime dateTimeB = nn::fnd::DateTime::FromParameters(b);
-    if (wrap && (s_State.flags & FLAG_BEFORE_FIRST_DAY) != 0 && dateTimeA < dateTimeB) {
-        dateTimeA += nn::fnd::TimeSpan::FromNanoSeconds(s_State.yearsSpan);
+    if (wrap && (s_Flags & FLAG_BEFORE_FIRST_DAY) != 0 && dateTimeA < dateTimeB) {
+        dateTimeA = dateTimeA + s_YearsSpan;
     }
     return (dateTimeA - dateTimeB).GetNanoSeconds();
 }
@@ -344,12 +395,12 @@ void ToPreviousSeasonPartEnd(const u8* part, nn::fnd::DateTimeParameters* date)
 {
     u8 previous = *part != 0 ? *part - 1 : 22;
     u16 start = s_SeasonPartStarts[previous];
-    *date = nn::fnd::DateTime(date->year, start >> 8, start & 0xFF, date->hour, date->minute, date->second,
-                              date->milliSecond)
-                .GetParameters();
-    nn::fnd::DateTime dateTime = nn::fnd::DateTime::FromParameters(*date);
-    dateTime += nn::fnd::TimeSpan::FromNanoSeconds(1LL * 24 * 60 * 60 * 1000000000);
+    nn::fnd::DateTime dateTime(date->year, start >> 8, start & 0xFF, date->hour, date->minute, date->second,
+                               date->milliSecond);
     *date = dateTime.GetParameters();
+    nn::fnd::DateTime end =
+        nn::fnd::DateTime::FromParameters(*date) + nn::fnd::TimeSpan::FromNanoSeconds(1LL * 24 * 60 * 60 * 1000000000);
+    *date = end.GetParameters();
     WrapYear(date);
 }
 
@@ -367,28 +418,29 @@ bool IsDateChanged()
 // 0x0056CC50 (name is ours)
 void ResumePlayTimer()
 {
-    s64 seconds = (nn::fnd::DateTime::GetNow() - s_State.pauseDateTime).GetSeconds();
+    s64 seconds = (nn::fnd::DateTime::GetNow() - s_PauseDateTime).GetSeconds();
     if (seconds < 0) {
         seconds = 0;
     }
-    s_State.pausedSeconds += seconds;
+    s_PausedSeconds += seconds;
 }
 
 // 0x0056CCEC (name is ours)
 void StartPlayTimer()
 {
-    s_State.playTimerStart.setNow();
-    s_State.pauseDateTime = nn::fnd::DateTime::GetNow();
-    s_State.isPlayTimerStarted = true;
-    s_State.pausedSeconds = 0;
+    s_PlayTimerStart.setNow();
+    s_PauseDateTime = nn::fnd::DateTime::GetNow();
+    s_IsPlayTimerStarted = true;
+    s_PausedSeconds = 0;
 }
 
 // 0x0056CD40 (name is ours)
 nn::fnd::DateTimeParameters ToParameters(s64 time)
 {
-    nn::fnd::DateTime dateTime = s_State.baseDateTime;
-    dateTime += nn::fnd::TimeSpan::FromNanoSeconds(time);
-    return dateTime.GetParameters();
+    nn::fnd::DateTime dateTime = s_BaseDateTime + nn::fnd::TimeSpan::FromNanoSeconds(time);
+    nn::fnd::DateTimeParameters date;
+    date = dateTime.GetParameters();
+    return date;
 }
 
 // 0x0056CDA8 (name is ours)
@@ -401,7 +453,7 @@ s64 GetDifferenceInSeconds(const nn::fnd::DateTimeParameters& a, const nn::fnd::
 // 0x0056CEBC (name is ours)
 bool IsYearClamped()
 {
-    return (s_State.flags & FLAG_YEAR_CLAMPED) != 0;
+    return (s_Flags & FLAG_YEAR_CLAMPED) != 0;
 }
 
 // 0x0056CED4 (name is ours)
@@ -428,13 +480,13 @@ nn::fnd::DateTimeParameters GetSavedTime()
 {
     if (g_SvIsSaveMemoryValid && GetGardenPlus()->data.townData.townData1.IsValid() &&
         SvTimeIsValid(&GetGardenPlus()->data.townData.dayInfo.savedTime)) {
-        SvTimeClear(&s_State.savedTime);
+        SvTimeClear(&s_SavedTime);
         return SvTimeToParameters(&GetGardenPlus()->data.townData.dayInfo.savedTime);
     }
-    if (!SvTimeIsValid(&s_State.savedTime)) {
+    if (!SvTimeIsValid(&s_SavedTime)) {
         ResetSavedTime();
     }
-    return SvTimeToParameters(&s_State.savedTime);
+    return SvTimeToParameters(&s_SavedTime);
 }
 
 // 0x0056D008 (name is ours)
@@ -451,36 +503,36 @@ u8 Func56D008()
 // 0x0056D040 (name is ours)
 void ResetSavedTime()
 {
-    SvTimeSet(&s_State.savedTime, s_CurrentDate);
-    SvTimeNormalize(&s_State.savedTime);
+    SvTimeSet(&s_SavedTime, s_CurrentDate);
+    SvTimeNormalize(&s_SavedTime);
 }
 
 // 0x0056D064 (name is ours)
 void Initialize()
 {
-    s_State.isPlayTimerStarted = false;
-    s_State.flags = 0;
-    s_State.baseDateTime = nn::fnd::DateTime(2000, 1, 1, 0, 0, 0, 0);
-    s_State.firstDateTime = nn::fnd::DateTime(FIRST_YEAR, 1, 1, 0, 0, 0, 0);
-    s_State.endDateTime = nn::fnd::DateTime(END_YEAR, 1, 1, 0, 0, 0, 0);
-    s_State.islandDateTime = nn::fnd::DateTime(FIRST_YEAR, 8, 1, 0, 0, 0, 0);
-    s_State.yearsSpan = (s_State.endDateTime - s_State.firstDateTime).GetNanoSeconds();
-    s_FirstDate = s_State.firstDateTime.GetParameters();
-    s_IslandDate = s_State.islandDateTime.GetParameters();
-    SvTimeClear(&s_State.savedTime);
+    s_IsPlayTimerStarted = false;
+    s_Flags = 0;
+    s_BaseDateTime = nn::fnd::DateTime(2000, 1, 1, 0, 0, 0, 0);
+    s_FirstDateTime = nn::fnd::DateTime(FIRST_YEAR, 1, 1, 0, 0, 0, 0);
+    s_EndDateTime = nn::fnd::DateTime(END_YEAR, 1, 1, 0, 0, 0, 0);
+    s_IslandDateTime = nn::fnd::DateTime(FIRST_YEAR, 8, 1, 0, 0, 0, 0);
+    s_YearsSpan = s_EndDateTime - s_FirstDateTime;
+    s_FirstDate = s_FirstDateTime.GetParameters();
+    s_IslandDate = s_IslandDateTime.GetParameters();
+    SvTimeClear(&s_SavedTime);
     Update();
 }
 
 // 0x0056D1C0 (name is ours)
 void Freeze()
 {
-    s_State.flags |= FLAG_FROZEN;
+    SetFlag(s_Flags, FLAG_FROZEN);
 }
 
 // 0x0056D1D8 (name is ours)
 bool IsFlagBit2()
 {
-    return (s_State.flags & FLAG_BIT2) != 0;
+    return (s_Flags & FLAG_BIT2) != 0;
 }
 
 // 0x0056D1F0 (name is ours)
@@ -504,40 +556,40 @@ u8 GetZodiac(s32 year)
 // 0x0056D280 (name is ours)
 void SetFlagBit3()
 {
-    s_State.flags |= FLAG_BIT3;
+    SetFlag(s_Flags, FLAG_BIT3);
 }
 
 // 0x0056D298 (name is ours)
 void SetFlagBit2()
 {
-    s_State.flags |= FLAG_BIT2;
+    SetFlag(s_Flags, FLAG_BIT2);
 }
 
 // 0x0056D2B0 (name is ours)
 void Update()
 {
-    if ((s_State.flags & FLAG_FROZEN) != 0) {
+    if ((s_Flags & FLAG_FROZEN) != 0) {
         return;
     }
-    s_State.realNow = (nn::fnd::DateTime::GetNow() - s_State.baseDateTime).GetNanoSeconds();
-    s_RealDate = ToParameters(s_State.realNow);
+    s_RealNow = (nn::fnd::DateTime::GetNow() - s_BaseDateTime).GetNanoSeconds();
+    s_RealDate = ToParameters(s_RealNow);
     if (IsIslandStage()) {
-        s_State.now = s_State.realNow + s_State.islandOffset;
+        s_Now = s_RealNow + s_IslandOffset;
     } else {
-        s_State.now = s_State.offset + s_State.realNow;
+        s_Now = s_Offset + s_RealNow;
     }
-    s_CurrentDate = ToParameters(s_State.now);
+    s_CurrentDate = ToParameters(s_Now);
     if (s_CurrentDate.year < FIRST_YEAR) {
         s_CurrentDate = s_FirstDate;
-        s_State.now = ToTime(s_CurrentDate);
+        s_Now = ToTime(s_CurrentDate);
     } else if (s_CurrentDate.year >= END_YEAR) {
         WrapYear(&s_CurrentDate);
-        s_State.now = ToTime(s_CurrentDate);
-        s_State.flags |= FLAG_BEFORE_FIRST_DAY;
+        s_Now = ToTime(s_CurrentDate);
+        SetFlag(s_Flags, FLAG_BEFORE_FIRST_DAY);
     }
     SetCurrentDate(s_CurrentDate);
-    if (!s_State.isInitialized) {
-        s_State.isInitialized = true;
+    if (!s_IsInitialized) {
+        s_IsInitialized = true;
     }
     GetSavedTime();
 }
@@ -553,13 +605,17 @@ s64 Func56D4F8(s64 time, s32 a, s32 b, s32 c, s32 d)
 // 0x0056D550 (name is ours)
 nn::fnd::DateTimeParameters MakeDate(s32 year, s32 month, s32 day, s32 hour, s32 minute, s32 second)
 {
-    return nn::fnd::DateTime(year, month, day, hour, minute, second, 0).GetParameters();
+    nn::fnd::DateTime dateTime(year, month, day, hour, minute, second, 0);
+    nn::fnd::DateTimeParameters date;
+    date = dateTime.GetParameters();
+    return date;
 }
 
 // 0x0056D594 (name is ours)
 s64 MakeTime(s32 year, s32 month, s32 day, s32 hour, s32 minute, s32 second)
 {
-    return (nn::fnd::DateTime(year, month, day, hour, minute, second, 0) - s_State.baseDateTime).GetNanoSeconds();
+    nn::fnd::DateTime dateTime(year, month, day, hour, minute, second, 0);
+    return (dateTime - s_BaseDateTime).GetNanoSeconds();
 }
 
 // 0x0056D610 (name is ours)
@@ -593,8 +649,8 @@ void WrapYear(nn::fnd::DateTimeParameters* date)
 // 0x0056D6D0 (name is ours)
 void SetMilliSecond(nn::fnd::DateTimeParameters* date, s32 milliSecond)
 {
-    *date = nn::fnd::DateTime(date->year, date->month, date->day, date->hour, date->minute, date->second, milliSecond)
-                .GetParameters();
+    nn::fnd::DateTime dateTime(date->year, date->month, date->day, date->hour, date->minute, date->second, milliSecond);
+    *date = dateTime.GetParameters();
 }
 
 // 0x0056D720 (name is ours)
@@ -603,8 +659,8 @@ void AddHours(nn::fnd::DateTimeParameters* date, s32 hours)
     if (hours == 0) {
         return;
     }
-    nn::fnd::DateTime dateTime = nn::fnd::DateTime::FromParameters(*date);
-    dateTime += nn::fnd::TimeSpan::FromNanoSeconds(hours * 3600000000000LL);
+    nn::fnd::DateTime dateTime =
+        nn::fnd::DateTime::FromParameters(*date) + nn::fnd::TimeSpan::FromNanoSeconds(hours * 3600000000000LL);
     *date = dateTime.GetParameters();
     WrapYear(date);
 }
@@ -612,8 +668,8 @@ void AddHours(nn::fnd::DateTimeParameters* date, s32 hours)
 // 0x0056D7CC (name is ours)
 void SetHour(nn::fnd::DateTimeParameters* date, s32 hour)
 {
-    *date = nn::fnd::DateTime(date->year, date->month, date->day, hour, date->minute, date->second, date->milliSecond)
-                .GetParameters();
+    nn::fnd::DateTime dateTime(date->year, date->month, date->day, hour, date->minute, date->second, date->milliSecond);
+    *date = dateTime.GetParameters();
 }
 
 // 0x0056D81C (name is ours)
@@ -622,8 +678,8 @@ void AddMinutes(nn::fnd::DateTimeParameters* date, s32 minutes)
     if (minutes == 0) {
         return;
     }
-    nn::fnd::DateTime dateTime = nn::fnd::DateTime::FromParameters(*date);
-    dateTime += nn::fnd::TimeSpan::FromNanoSeconds(minutes * 60000000000LL);
+    nn::fnd::DateTime dateTime =
+        nn::fnd::DateTime::FromParameters(*date) + nn::fnd::TimeSpan::FromNanoSeconds(minutes * 60000000000LL);
     *date = dateTime.GetParameters();
     WrapYear(date);
 }
@@ -634,8 +690,8 @@ void AddSeconds(nn::fnd::DateTimeParameters* date, s32 seconds)
     if (seconds == 0) {
         return;
     }
-    nn::fnd::DateTime dateTime = nn::fnd::DateTime::FromParameters(*date);
-    dateTime += nn::fnd::TimeSpan::FromNanoSeconds(seconds * 1000000000LL);
+    nn::fnd::DateTime dateTime =
+        nn::fnd::DateTime::FromParameters(*date) + nn::fnd::TimeSpan::FromNanoSeconds(seconds * 1000000000LL);
     *date = dateTime.GetParameters();
     WrapYear(date);
 }
@@ -643,33 +699,33 @@ void AddSeconds(nn::fnd::DateTimeParameters* date, s32 seconds)
 // 0x0056D96C (name is ours)
 void SetMinute(nn::fnd::DateTimeParameters* date, s32 minute)
 {
-    *date = nn::fnd::DateTime(date->year, date->month, date->day, date->hour, minute, date->second, date->milliSecond)
-                .GetParameters();
+    nn::fnd::DateTime dateTime(date->year, date->month, date->day, date->hour, minute, date->second, date->milliSecond);
+    *date = dateTime.GetParameters();
 }
 
 // 0x0056D9C4 (name is ours)
 void SetSecond(nn::fnd::DateTimeParameters* date, s32 second)
 {
-    *date = nn::fnd::DateTime(date->year, date->month, date->day, date->hour, date->minute, second, date->milliSecond)
-                .GetParameters();
+    nn::fnd::DateTime dateTime(date->year, date->month, date->day, date->hour, date->minute, second, date->milliSecond);
+    *date = dateTime.GetParameters();
 }
 
 // 0x0056DA1C (name is ours)
 bool IsFlagBit3()
 {
-    return (s_State.flags & FLAG_BIT3) != 0;
+    return (s_Flags & FLAG_BIT3) != 0;
 }
 
 // 0x0056DA34 (name is ours)
 void ClearFlagBit2()
 {
-    s_State.flags &= ~FLAG_BIT2;
+    ClearFlag(s_Flags, FLAG_BIT2);
 }
 
 // 0x0056DA4C (name is ours)
 void ClearFlagBit3()
 {
-    s_State.flags &= ~FLAG_BIT3;
+    ClearFlag(s_Flags, FLAG_BIT3);
 }
 
 // 0x0056DA64 (name is ours)
@@ -678,10 +734,10 @@ void UpdateBeforeFirstDayFlag()
     // before the first day of the game starts (2012-01-01 06:00)
     if (s_CurrentDate.year <= FIRST_YEAR && s_CurrentDate.month <= 1 && s_CurrentDate.day <= 1 &&
         s_CurrentDate.hour < 6) {
-        s_State.flags |= FLAG_BEFORE_FIRST_DAY;
+        SetFlag(s_Flags, FLAG_BEFORE_FIRST_DAY);
         GetTownData().clock.SetBeforeFirstDay();
     } else {
-        s_State.flags &= ~FLAG_BEFORE_FIRST_DAY;
+        ClearFlag(s_Flags, FLAG_BEFORE_FIRST_DAY);
         GetTownData().clock.ResetBeforeFirstDay();
     }
 }
@@ -733,27 +789,27 @@ Season GetCurrentSeason()
 void SetCurrentDate(const nn::fnd::DateTimeParameters& date)
 {
     s_CurrentDate = date;
-    s_State.now = ToTime(date);
+    s_Now = ToTime(date);
     if (IsIslandStage()) {
-        s_State.islandOffset = s_State.now - s_State.realNow;
+        s_IslandOffset = s_Now - s_RealNow;
     } else {
-        s_State.offset = s_State.now - s_State.realNow;
+        s_Offset = s_Now - s_RealNow;
     }
 }
 
 // 0x0056DD18 (name is ours)
 void SetOffset(const s64* offset)
 {
-    s_State.offset = *offset;
-    s_State.now = s_State.realNow + s_State.offset;
-    s_CurrentDate = ToParameters(s_State.now);
+    s_Offset = *offset;
+    s_Now = s_RealNow + s_Offset;
+    s_CurrentDate = ToParameters(s_Now);
     if (s_CurrentDate.year < FIRST_YEAR) {
         s_CurrentDate = s_FirstDate;
-        s_State.now = ToTime(s_CurrentDate);
+        s_Now = ToTime(s_CurrentDate);
     } else if (s_CurrentDate.year >= END_YEAR) {
         WrapYear(&s_CurrentDate);
-        s_State.now = ToTime(s_CurrentDate);
-        s_State.flags |= FLAG_BEFORE_FIRST_DAY;
+        s_Now = ToTime(s_CurrentDate);
+        SetFlag(s_Flags, FLAG_BEFORE_FIRST_DAY);
     }
     SetCurrentDate(s_CurrentDate);
 }
@@ -767,12 +823,12 @@ const nn::fnd::DateTimeParameters* GetCurrentDate()
 // 0x0012D470
 bool IsFrozen()
 {
-    return (s_State.flags & FLAG_FROZEN) != 0;
+    return (s_Flags & FLAG_FROZEN) != 0;
 }
 
 // 0x0012D488
 void Unfreeze()
 {
-    s_State.flags &= ~FLAG_FROZEN;
+    ClearFlag(s_Flags, FLAG_FROZEN);
 }
 } // namespace time

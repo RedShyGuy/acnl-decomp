@@ -22,6 +22,8 @@ public:
             internal::LinkListImpl::iterator::operator++();
             return *this;
         }
+        T* operator->() const { return GetPointerFromNode(GetNode()); }
+        T& operator*() const { return *operator->(); }
     };
 
     // (inline; ARMCC has copies of some types for arrays of lists)

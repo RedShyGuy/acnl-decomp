@@ -68,18 +68,13 @@ void AudioObjFurnitureAudio::SetVolumeScale(f32 scale)
 // 0x0032DCB8
 bool AudioObjFurnitureAudio::IsPlaying()
 {
-    for (s32 i = 0; i < 2; i++) {
-        if (m_Obj.m_HandleSet.m_Handles[i].m_pSound != NULL) {
-            return true;
-        }
-    }
-    return false;
+    return m_Obj.m_HandleSet.IsPlaying();
 }
 
 // 0x0032DC74
 bool AudioObjFurnitureAudio::IsPlaying(u32 soundId)
 {
-    return m_Obj.m_HandleSet.m_Handles[0].GetId() == soundId || m_Obj.m_HandleSet.m_Handles[1].GetId() == soundId;
+    return m_Obj.m_HandleSet.IsPlaying(soundId);
 }
 
 // 0x0032DD58

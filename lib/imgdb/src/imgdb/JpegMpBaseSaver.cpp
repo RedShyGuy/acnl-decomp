@@ -55,7 +55,10 @@ void imgdb::JpegMpBaseSaver::SetHandleTypeBit4(bool isSet)
 // 0x00755980 (name is ours)
 bool imgdb::JpegMpBaseSaver::GetHandleTypeBit4() const
 {
-    return (m_pSysMakerNote->m_HandleTypeBit & HANDLE_TYPE_BIT_4) != 0;
+    if ((m_pSysMakerNote->m_HandleTypeBit & HANDLE_TYPE_BIT_4) == 0) {
+        return false;
+    }
+    return true;
 }
 
 // (a photo of this console)

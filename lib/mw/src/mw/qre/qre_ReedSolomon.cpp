@@ -237,7 +237,8 @@ void EncodeRs(const u8* data, u8* parity)
             {
                 if (s_Generator[j] != A0)
                 {
-                    parity[j] = parity[j - 1] ^ s_AlphaTo[Modnn(s_Generator[j] + feedback)];
+                    const s32 exponent = s_Generator[j] + feedback;
+                    parity[j] = parity[j - 1] ^ s_AlphaTo[Modnn(exponent)];
                 }
                 else
                 {

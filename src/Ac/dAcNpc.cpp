@@ -86,7 +86,7 @@ ssys::ma::Vec3 g_AcNpcViewBoxMin(FdInfo::UNIT_WORLD_SIZE_XF * -13.0f, 0.0f, FdIn
 ssys::ma::Vec3 g_AcNpcViewBoxMax(FdInfo::UNIT_WORLD_SIZE_XF * 13.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 7.0f);
 // (the static initializer also writes two globals of NpcAction: an angle and a distance)
 // 0x0094E7AC
-s16 g_Unknown94E7AC = 0x4000;
+math::Angle16 g_Unknown94E7AC(0x4000);
 // 0x0094E7B4
 f32 g_Unknown94E7B4 = static_cast<f32>(static_cast<u16>(FdInfo::UNIT_WORLD_SIZE_XF * 0.2f));
 
@@ -261,7 +261,7 @@ void AcNpc::Func578A20()
 {
     if (netgame::IsMultiplePlayer() && IsFlag(FLAG_NET) && m_pNetRecord != NULL) {
         m_Unknown938 = 0xFFFFFFFF;
-        m_Flags.m_Bits[FLAG_NET_WAIT >> 3] |= 1 << (FLAG_NET_WAIT & 7);
+        m_Flags.On(FLAG_NET_WAIT);
         AskTime(m_NetIndex);
     }
 }
@@ -277,15 +277,15 @@ bool AcNpc::vf_0x68(u32 /* value */)
 }
 
 // 0x00578AA8 (name is ours)
-bool AcNpc::IsFacing(s16* angle, const ssys::ma::Vec3* target, const s16* threshold)
+bool AcNpc::IsFacing(math::Angle16* angle, const ssys::ma::Vec3* target, const math::Angle16& threshold)
 {
     const math::Angle16 toTarget = Actor::CalcAngleY(&m_Position, target);
-    *angle = toTarget.value;
+    *angle = toTarget;
     s32 diff = static_cast<s16>(toTarget.value - m_Rotation.y.value);
     if (diff < 0) {
         diff = -diff;
     }
-    s32 limit = *threshold;
+    s32 limit = static_cast<s16>(threshold.value);
     if (limit < 0) {
         limit = -limit;
     }
@@ -553,7 +553,9 @@ void AcNpc::vf_0x128()
 {
     m_BodyGrowFrames = -1;
     m_BodyUnknown = m_BodyUnknownBackup;
-    m_HeadCtrl.Pop();
+    if (m_HeadCtrl.GetNum() > 1) {
+        m_HeadCtrl.Pop();
+    }
 }
 
 // 0x00579470 (name is ours)
@@ -574,7 +576,7 @@ bool AcNpc::UpdateTalkPlayer()
 void AcNpc::AddUnit()
 {
     if (BsNpcMgr::s_pInstance != NULL && BsNpcMgr::s_pInstance->AddActorUnit(this)) {
-        m_Flags.m_Bits[FLAG_UNIT >> 3] |= 1 << (FLAG_UNIT & 7);
+        m_Flags.On(FLAG_UNIT);
     }
 }
 
@@ -645,7 +647,7 @@ bool AcNpc::Func57965C()
 void AcNpc::RemoveUnit()
 {
     if (IsFlag(FLAG_UNIT) && BsNpcMgr::s_pInstance != NULL && BsNpcMgr::s_pInstance->RemoveActorUnit(this)) {
-        m_Flags.m_Bits[FLAG_UNIT >> 3] &= ~(1 << (FLAG_UNIT & 7));
+        m_Flags.Clear(FLAG_UNIT);
     }
 }
 
@@ -677,21 +679,21 @@ bool AcNpc::Func579770()
     }
     if (IsFlag(FLAG_NET_WAIT)) {
         if (m_Unknown938 <= static_cast<u32>(net::Net::s_Instance.GetSessionTime())) {
-            m_Flags.m_Bits[FLAG_NET_WAIT >> 3] &= ~(1 << (FLAG_NET_WAIT & 7));
+            m_Flags.Clear(FLAG_NET_WAIT);
         }
         return !IsFlag(FLAG_NET_WAIT);
     }
     if (IsFlag(FLAG_UNKNOWN_35)) {
         if (netgame::IsMultiplePlayer()) {
             m_Unknown938 = 0xFFFFFFFF;
-            m_Flags.m_Bits[FLAG_NET_WAIT >> 3] |= 1 << (FLAG_NET_WAIT & 7);
+            m_Flags.On(FLAG_NET_WAIT);
             AskTime(m_NetIndex);
         }
         return false;
     }
     if (netgame::IsMultiplePlayer() && IsFlag(FLAG_NET) && m_pNetRecord != NULL) {
         m_Unknown938 = 0xFFFFFFFF;
-        m_Flags.m_Bits[FLAG_NET_WAIT >> 3] |= 1 << (FLAG_NET_WAIT & 7);
+        m_Flags.On(FLAG_NET_WAIT);
         AskTime(m_NetIndex);
     }
     return false;
@@ -750,11 +752,11 @@ void AcNpc::UpdateTalkEffects()
 
     // the NPC turns to the angle of its record
     if (m_Action.m_State != 4 && m_pNetRecord != NULL) {
-        s16 angle = static_cast<s16>(m_pNetRecord->angle << 8);
-        if (ssys::ma::GetAngleDistance(angle, m_Rotation.y.value) > 0x100) {
-            s16 step = 0x800;
-            m_Action.SetStartAngle(&angle);
-            m_Action.SetAngle(&step);
+        const math::Angle16 angle(m_pNetRecord->angle << 8);
+        if (ssys::ma::GetAngleDistance(angle.value, m_Rotation.y.value) > 0x100) {
+            const math::Angle16 step(0x800);
+            m_Action.SetStartAngle(angle);
+            m_Action.SetAngle(step);
             m_Action.m_TargetAngle = angle;
             m_Action.m_TurnStep = step;
         }
@@ -1036,8 +1038,8 @@ bool AcNpc::Func57A0C0()
             goto look;
         }
         if (IsFlag(FLAG_UNKNOWN_27)) {
-            s16 angle = GetAngleToPlayer(netgame::PLAYER_NO_MY_NO).value;
-            m_Action.RequestState4(0, &angle, &g_Unknown9547E2, 0, g_Unknown8816A4);
+            const math::Angle16 angle = GetAngleToPlayer(netgame::PLAYER_NO_MY_NO);
+            m_Action.RequestState4(0, angle, g_Unknown9547E2, 0, g_Unknown8816A4);
             m_UnknownAF8 = 120;
             m_TalkState = 3;
         } else {
@@ -1069,7 +1071,9 @@ bool AcNpc::Func57A0C0()
         }
         break;
     case 5:
-        m_HeadCtrl.Pop();
+        if (m_HeadCtrl.GetNum() > 1) {
+            m_HeadCtrl.Pop();
+        }
         vf_0xA4();
         isDone = true;
         break;
@@ -1096,7 +1100,7 @@ bool AcNpc::vf_0x134()
         return m_pRecept->m_TalkCtrl.Prepare(true);
     }
     AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
-    return m_pRecept->m_TalkCtrl.PrepareTurn(player, g_Unknown9547E2);
+    return m_pRecept->m_TalkCtrl.PrepareTurn(player, g_Unknown9547E2.value);
 }
 
 // 0x0057A514 slot 0xA0
@@ -1192,8 +1196,8 @@ bool AcNpc::Func57A784()
 {
     switch (m_SequenceState) {
     case 0: {
-        s16 angle = GetAngleToPlayer(netgame::PLAYER_NO_MY_NO).value;
-        m_Action.RequestState4(0, &angle, &g_Unknown9547E2, 0, g_Unknown8816A4);
+        const math::Angle16 angle = GetAngleToPlayer(netgame::PLAYER_NO_MY_NO);
+        m_Action.RequestState4(0, angle, g_Unknown9547E2, 0, g_Unknown8816A4);
         break;
     }
     case 2:
@@ -1297,7 +1301,9 @@ bool AcNpc::Func57ABC8()
         isRequested = true;
         break;
     case 3:
-        m_HeadCtrl.Pop();
+        if (m_HeadCtrl.GetNum() > 1) {
+            m_HeadCtrl.Pop();
+        }
         OffFlag(FLAG_EMOTICON);
         break;
     case 4:
@@ -1400,7 +1406,7 @@ oml::framework::Result AcNpc::Calc()
         if (face != NULL && !face->m_Unknown17) {
             face->m_Unknown16 = true;
         }
-        m_pRecept->m_Flags.m_Bits[0] &= ~1;
+        m_pRecept->m_Flags.m_Bits[0].m_Value &= ~1;
     }
     const bool isFalling = is7533C4 && IsFlag(FLAG_UNKNOWN_2) && !isState27;
     m_Action.NpcMove::Update(isFalling);
@@ -1661,7 +1667,7 @@ void AcNpc::vf_0x50(u8 message, netgame::PlayerNo player)
         if (IsFlag(FLAG_UNKNOWN_5)) {
             m_pRecept->m_TalkCtrl.Prepare(true);
         } else {
-            m_pRecept->m_TalkCtrl.PrepareTurn(PlayerGetActorEntry(player, false), g_Unknown9547E2);
+            m_pRecept->m_TalkCtrl.PrepareTurn(PlayerGetActorEntry(player, false), g_Unknown9547E2.value);
         }
         m_pRecept->vf_0xFC();
         return;
@@ -1678,7 +1684,8 @@ void AcNpc::vf_0x50(u8 message, netgame::PlayerNo player)
         } else if (IsFlag(FLAG_UNKNOWN_5)) {
             m_pRecept->m_TalkCtrl.StartTalk(true);
         } else {
-            m_pRecept->m_TalkCtrl.StartTalkTurn(PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false), g_Unknown9547E2);
+            m_pRecept->m_TalkCtrl.StartTalkTurn(PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false),
+                                                g_Unknown9547E2.value);
         }
         return;
     case 14:
@@ -2075,7 +2082,6 @@ u32 AcNpc::vf_0xB4()
 math::Angle16 AcNpc::GetAngleTo(const Actor* actor)
 {
     math::Angle16 angle;
-    angle.value = 0;
     if (actor != NULL) {
         angle = Actor::CalcAngleY(&m_Position, &actor->m_Position);
     }
@@ -2166,10 +2172,8 @@ bool AcNpc::Func7532E4()
     if (!HasAttributeFlag01At(m_UnitX, m_UnitZ, FIELD_NAME_CURRENT)) {
         return true;
     }
-    if (FdInfo::IsAttribute02_03_04_A2_A5_F8(m_UnitX, m_UnitZ, FIELD_NAME_CURRENT)) {
-        return true;
-    }
-    return BsSnowBallMgr::IsSnowBallAt(m_UnitX, m_UnitZ);
+    return FdInfo::IsAttribute02_03_04_A2_A5_F8(m_UnitX, m_UnitZ, FIELD_NAME_CURRENT) ||
+        BsSnowBallMgr::IsSnowBallAt(m_UnitX, m_UnitZ);
 }
 
 // 0x00753344 (name is ours)

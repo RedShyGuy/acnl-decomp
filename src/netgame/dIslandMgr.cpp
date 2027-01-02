@@ -1368,14 +1368,13 @@ void netgame::IslandMgr::RemovePlayer(PlayerNo player)
 // 0x0061E8BC (name after libgarden)
 bool netgame::IslandMgr::DepartForIsland()
 {
-    NetGameMgr* mgr = NetGameMgr::s_pInstance;
-    if (mgr->m_IsConnectRandomMatch) {
+    if (NetGameMgr::s_pInstance->m_IsConnectRandomMatch) {
         stage::GetTransitionMgr()->Transition(stage::NAME_SEA_DEPARTURE, 0, 0, 1, 1);
         m_State = 20;
-    } else if (mgr->GetMyPlayerNo() == PLAYER_NO_HOST) {
+    } else if (NetGameMgr::s_pInstance->GetMyPlayerNo() == PLAYER_NO_HOST) {
         m_State = 2;
     } else {
-        PacketQueue& queue = mgr->m_PacketQueue;
+        PacketQueue& queue = NetGameMgr::s_pInstance->m_PacketQueue;
         queue.BeginPacket();
         queue.EndPacket(PACKET_DEPART_FOR_ISLAND, PLAYER_NO_HOST);
     }
@@ -1388,11 +1387,10 @@ bool netgame::IslandMgr::RetireFromIsland()
     if (GetNetgameType() == TYPE_RANDOM_MATCH) {
         LeaveRandomMatch(LEAVE_RANDOM_MATCH_MODE_RETIRE);
     } else {
-        NetGameMgr* mgr = NetGameMgr::s_pInstance;
-        if (mgr->GetMyPlayerNo() == PLAYER_NO_HOST) {
+        if (NetGameMgr::s_pInstance->GetMyPlayerNo() == PLAYER_NO_HOST) {
             m_State = 6;
         } else {
-            PacketQueue& queue = mgr->m_PacketQueue;
+            PacketQueue& queue = NetGameMgr::s_pInstance->m_PacketQueue;
             queue.BeginPacket();
             queue.EndPacket(PACKET_RETIRE_FROM_ISLAND, PLAYER_NO_HOST);
         }
@@ -1640,11 +1638,10 @@ bool netgame::IslandMgr::RequestTourData(PlayerNo player)
         return false;
     }
     unk_0x141 = true;
-    NetGameMgr* mgr = NetGameMgr::s_pInstance;
     for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
         PlayerNo no = static_cast<PlayerNo>(i);
         if (no != PLAYER_NO_HOST && (ExistsPlayer(no) || player == no)) {
-            mgr->SendPacketBatch(no, NULL, NULL, 0, SYSTEM_PACKET_TOUR_DATA_REQUEST, 0, 0, 0);
+            NetGameMgr::s_pInstance->SendPacketBatch(no, NULL, NULL, 0, SYSTEM_PACKET_TOUR_DATA_REQUEST, 0, 0, 0);
         }
     }
     return true;
@@ -1689,7 +1686,7 @@ void netgame::IslandMgr::StartIslandReturn(bool isLeaving)
             }
         }
         if (GetNetgameType() == TYPE_RANDOM_MATCH || isLeaving) {
-            math::Angle16Vec3 rotation = {0, rotations[0], 0};
+            math::Angle16Vec3 rotation(0, rotations[0], 0);
             stage::GetTransitionMgr()->TransitionTo(stage::NAME_VILLAGE, &positions[0], &rotation, PLAYER_ACTION_191, 0, 0, 1, 1);
             Func6A7C4C();
             Func6A7620();
@@ -1734,11 +1731,10 @@ void Func61F5F8()
     if (GetNetgameType() == TYPE_RANDOM_MATCH) {
         nn::math::VEC3_ start = position;
         start.x += Func56671C(8.0f);
-        math::Angle16Vec3 rotation = {0, 0, 0};
+        math::Angle16Vec3 rotation(0, 0, 0);
         stage::GetTransitionMgr()->TransitionTo(stage::NAME_TOUR_DESK, &start, &rotation, PLAYER_ACTION_EXIT_CONNECTION_WALK, 0, 0, 1, 1);
     } else {
         math::Angle16 rotation;
-        rotation.value = 0;
         stage::GetTransitionMgr()->TransitionWithStartPositions(stage::NAME_TOUR_DESK, PLAYER_ACTION_EXIT_CONNECTION_WALK, PLAYER_ACTION_HIDE, PLAYER_ACTION_IDLE,
                                                                 PLAYER_ACTION_2, &position, &rotation, &s_TourDeskPositions[1], &rotation,
                                                                 &s_TourDeskPositions[2], &rotation, &s_TourDeskPositions[3], &rotation, 0, 0, 1, 1);
@@ -1787,11 +1783,10 @@ void netgame::IslandMgr::TransitionToTourDesk()
 // 0x0061F8E8 (name after libgarden)
 bool netgame::IslandMgr::CancelTrip()
 {
-    NetGameMgr* mgr = NetGameMgr::s_pInstance;
-    if (mgr->GetMyPlayerNo() == PLAYER_NO_HOST) {
+    if (NetGameMgr::s_pInstance->GetMyPlayerNo() == PLAYER_NO_HOST) {
         m_State = 12;
     } else {
-        PacketQueue& queue = mgr->m_PacketQueue;
+        PacketQueue& queue = NetGameMgr::s_pInstance->m_PacketQueue;
         queue.BeginPacket();
         queue.EndPacket(PACKET_TRIP_CANCEL_REQUEST, PLAYER_NO_HOST);
     }

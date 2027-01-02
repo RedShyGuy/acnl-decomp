@@ -71,8 +71,8 @@ void CommonButtonSingle::SetDecide(bool isDecide)
         SetOkSoundEnabled(true);
         return;
     }
-    SetSeOk(SE_SYS_CANCEL);
     m_Input = BsMenuMgr::INPUT_B;
+    SetSeOk(SE_SYS_CANCEL);
     SetOkSoundEnabled(true);
 }
 

@@ -288,8 +288,7 @@ bool AcNpcSpTourDesk::EndInitialize()
     }
     m_Flags.Set(30, true);
     m_Flags.Set(9, false);
-    const Angle angle(0);
-    SetReturnAngle(&angle);
+    SetReturnAngle(0);
     TourList::createInstance(NULL);
     s_pInstance = this;
     return true;

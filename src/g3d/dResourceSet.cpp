@@ -16,7 +16,8 @@ u32 g3d::ResourceSet::GetMaxSkeletalAnimMemberCount() const
     u32 maxCount = 0;
     const nw::gfx::res::ResGraphicsFileData* file = m_GraphicsFile.ptr();
     for (u32 i = 0; i < static_cast<u32>(file->skeletalAnims.count); i++) {
-        const nw::anim::res::ResAnimData* anim = static_cast<const nw::anim::res::ResAnimData*>(file->skeletalAnims.GetData(i));
+        const nw::anim::res::ResAnimData* anim =
+            static_cast<const nw::anim::res::ResAnimData*>(file->skeletalAnims.dic.GetData(i));
         if (static_cast<u32>(anim->memberAnimCount) > maxCount) {
             maxCount = anim->memberAnimCount;
         }

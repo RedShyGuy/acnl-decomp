@@ -30,11 +30,12 @@ ValidityStateTableRecord* imgdb::PictureDbRecord::GetValidityStateTableRecord()
 // 0x00755A8C | nintendogs:bytes [tier B]
 LegacyTableRecord* imgdb::PictureDbRecord::GetLegacyTableRecord() const
 {
-    if (m_pDatabase->m_pLegacyData == NULL)
+    PictureDatabase* database = m_pDatabase;
+    if (database->m_pLegacyData == NULL)
     {
         return NULL;
     }
-    return &m_pDatabase->m_LegacyTable.GetRecords()[m_Index];
+    return &database->m_LegacyTable.GetRecords()[m_Index];
 }
 
 // 0x00755AB8 | nintendogs:bytes [tier B]

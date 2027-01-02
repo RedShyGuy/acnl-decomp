@@ -48,7 +48,7 @@ void SoundMicAsr::Stop()
             m_State = STATE_READY;
             m_Progress = PROGRESS_NONE;
         }
-        asr::FinalizeEntry(NULL);
+        asr::Finalize(NULL);
         for (s32 i = 0; i < FILE_NUM; i++) {
             m_Splits[i].Reset();
         }

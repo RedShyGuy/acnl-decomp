@@ -49,9 +49,9 @@ inline bool IsDeciding(const ButtonActionControl& control)
 inline void SetControlDisabled(ButtonActionControl& control, bool isDisabled)
 {
     if (isDisabled) {
-        control.m_Flags |= ButtonActionControl::DISABLED;
+        control.SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        control.m_Flags &= ~ButtonActionControl::DISABLED;
+        control.SetFlags(ButtonActionControl::DISABLED, false);
     }
 }
 } // namespace
@@ -297,7 +297,7 @@ void BsMenuExplainPlate::SetupScrollButtons()
     desc.resAcc = &m_Reader;
     desc.layout = &m_SideLayout;
     m_ScrollControl.Initialize(desc, NULL);
-    m_ScrollControl.m_Flags |= ButtonActionControl::ENABLE_BUTTON_SHORTCUT;
+    m_ScrollControl.SetFlags(ButtonActionControl::ENABLE_BUTTON_SHORTCUT, true);
     ButtonActionNode::Info info = {NULL, NULL, nn::math::VEC2(0.0f, CURSOR_OFFSET_Y), 0, 0, NULL};
     const char* panes[2] = {"B_btnL_00", "B_btnR_00"};
     const char* groups[2] = {"G_btnL_00", "G_btnR_00"};
@@ -320,7 +320,7 @@ void BsMenuExplainPlate::SetupScrollButtons()
     m_ScrollButtons[1].m_SoundEnabled = true;
     m_ScrollButtons[1].m_SoundMode = true;
     m_ScrollControl.SetCursor(false);
-    m_ScrollControl.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_ScrollControl.SetFlags(ButtonActionControl::DISABLED, false);
     m_ScrollControl.m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_CURSOR;
 }
 

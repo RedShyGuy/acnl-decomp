@@ -1206,7 +1206,11 @@ void ClearVertexAttribute()
 // 0x004B2314 | nintendogs:bytes [tier A]
 u32 SetupShaderProgramMode(bool isGeometryShaderEnabled)
 {
-    s_ShaderProgramModeCommand[SHADER_PROGRAM_MODE_INDEX] = isGeometryShaderEnabled ? GEOSTAGE_GEOMETRY_SHADER : 0;
+    if (isGeometryShaderEnabled) {
+        s_ShaderProgramModeCommand[SHADER_PROGRAM_MODE_INDEX] = GEOSTAGE_GEOMETRY_SHADER;
+    } else {
+        s_ShaderProgramModeCommand[SHADER_PROGRAM_MODE_INDEX] = 0;
+    }
     nn::gx::detail::s_pCommandBufferCurrent = FastWordCopyAsm_78(nn::gx::detail::s_pCommandBufferCurrent, s_ShaderProgramModeCommand);
     return sizeof(s_ShaderProgramModeCommand);
 }

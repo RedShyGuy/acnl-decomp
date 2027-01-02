@@ -41,11 +41,13 @@ inline T* NewArray(u32 num, int alignment)
 template <typename T>
 inline void DeleteArray(T* p)
 {
-    u32 num = pead::GetMemoryBlockInfo(p) / sizeof(T);
-    for (u32 i = 0; i < num; i++) {
-        p[i].~T();
+    if (p != NULL) {
+        u32 num = pead::GetMemoryBlockInfo(p) / sizeof(T);
+        for (u32 i = 0; i < num; i++) {
+            p[i].~T();
+        }
+        pead::FreeMemory(p);
     }
-    pead::FreeMemory(p);
 }
 // one object on the current pia heap (null if the heap is full), and its release with the
 // virtual destructor (pia local; names are ours)
@@ -59,8 +61,10 @@ inline T* NewObject()
 template <typename T>
 inline void DeleteObject(T* p)
 {
-    p->~T();
-    pead::FreeMemory(p);
+    if (p != NULL) {
+        p->~T();
+        pead::FreeMemory(p);
+    }
 }
 } // namespace common
 } // namespace pia

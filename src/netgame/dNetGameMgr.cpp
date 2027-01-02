@@ -605,7 +605,7 @@ s32 netgame::NetGameMgr::GetLockResult()
 // 0x0061900C (name is ours)
 bool netgame::NetGameMgr::RequestLock0()
 {
-    return m_LockMgr.Request(LockMgr::CMD_FRIEND_MATCH_ENTRY);
+    return RequestLock(LockMgr::CMD_FRIEND_MATCH_ENTRY);
 }
 
 // 0x0061903C (name is ours)
@@ -648,7 +648,7 @@ void netgame::NetGameMgr::AssignPlayer(bool keepsPlayers)
 // 0x0061912C (name is ours)
 bool netgame::NetGameMgr::RequestLock1()
 {
-    return m_LockMgr.Request(LockMgr::CMD_FRIEND_MATCH_LEAVE);
+    return RequestLock(LockMgr::CMD_FRIEND_MATCH_LEAVE);
 }
 
 // 0x0061915C (name is ours)
@@ -710,7 +710,7 @@ bool netgame::NetGameMgr::CreateSession(const char16* text, u32 length, u16 para
 // 0x00619310 (name is ours)
 bool netgame::NetGameMgr::RequestLock2()
 {
-    return m_LockMgr.Request(LockMgr::CMD_SAVE_CONTINUE);
+    return RequestLock(LockMgr::CMD_SAVE_CONTINUE);
 }
 
 // 0x0061933C (name is ours)
@@ -761,7 +761,7 @@ bool netgame::NetGameMgr::StopNet()
 // 0x006194A8 (name is ours)
 bool netgame::NetGameMgr::RequestLock4()
 {
-    bool isRequested = m_LockMgr.Request(LockMgr::CMD_TOUR_END);
+    bool isRequested = RequestLock(LockMgr::CMD_TOUR_END);
     if (!netgame::IsMultiPlayer()) {
         m_LockMgr.m_HandleCmdInSinglePlayer = true;
     }
@@ -785,7 +785,7 @@ bool netgame::NetGameMgr::JoinSession(u32 sessionId)
 // 0x0061954C (name is ours)
 bool netgame::NetGameMgr::RequestLock3()
 {
-    return m_LockMgr.Request(LockMgr::CMD_SAVE_INTERRUPT);
+    return RequestLock(LockMgr::CMD_SAVE_INTERRUPT);
 }
 
 // 0x0061957C (name is ours)
@@ -801,13 +801,13 @@ bool netgame::NetGameMgr::JoinSessionByOwner(const u32* principalId)
 // 0x006195B0 (name is ours)
 bool netgame::NetGameMgr::RequestLock7()
 {
-    return m_LockMgr.Request(LockMgr::CMD_RANDOM_MATCH_START_TOUR);
+    return RequestLock(LockMgr::CMD_RANDOM_MATCH_START_TOUR);
 }
 
 // 0x006195E0 (name is ours)
 bool netgame::NetGameMgr::RequestLock5()
 {
-    return m_LockMgr.Request(LockMgr::CMD_RANDOM_MATCH_ENTRY);
+    return RequestLock(LockMgr::CMD_RANDOM_MATCH_ENTRY);
 }
 
 // 0x00619610 (name is ours)
@@ -825,7 +825,7 @@ bool netgame::NetGameMgr::CreateRandomSession(u32 param, bool isRestart)
 // 0x00619674 (name is ours)
 bool netgame::NetGameMgr::RequestLock6()
 {
-    bool isRequested = m_LockMgr.Request(LockMgr::CMD_RANDOM_MATCH_LEAVE);
+    bool isRequested = RequestLock(LockMgr::CMD_RANDOM_MATCH_LEAVE);
     if (isRequested && netgame::IsHost()) {
         unk_0x132B5 = 1;
     }

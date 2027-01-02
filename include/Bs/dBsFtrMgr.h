@@ -43,10 +43,12 @@ public:
     struct ThereminSound : public ::SoundObjTheremin
     {
         ThereminSound(); // 0x002AA6D0
+        ~ThereminSound(); // 0x0024786C
         void Start(); // 0x002AA658
         // the listener of the sound is at the place of the player
         void Update(const ssys::ma::Vec3* position, f32 distance); // 0x002AA670
         void Stop(); // 0x002AA6A8
+        void StopSound(); // 0x002477FC
 
         bool m_IsStarted; // 0x98
         u8 _99[3];
@@ -244,8 +246,8 @@ public:
         ~CommonModel(); // 0x00694EF0
 
         // the animation starts at position with the rotation for owner (false: another owner moves)
-        bool StartPull(const ssys::ma::Vec3* position, const math::Angle16* rotation, const void* owner); // 0x00694CC4
-        bool StartPush(const ssys::ma::Vec3* position, const math::Angle16* rotation, const void* owner); // 0x00694D94
+        bool StartPull(const ssys::ma::Vec3* position, const math::Angle16& rotation, const void* owner); // 0x00694CC4
+        bool StartPush(const ssys::ma::Vec3* position, const math::Angle16& rotation, const void* owner); // 0x00694D94
         // the animation of owner goes on, out: the position of the bone (true: finished, the model is free)
         bool Update(ssys::ma::Vec3* out, const void* owner); // 0x00694E64
 

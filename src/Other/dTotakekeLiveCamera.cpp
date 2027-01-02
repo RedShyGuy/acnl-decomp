@@ -133,7 +133,7 @@ void TotakekeLiveCamera::UpdateLive(CameraGame::Placement* placement)
         placement->offset.x += pivot.x;
         placement->offset.y += pivot.y;
         placement->offset.z += pivot.z;
-        ssys::ma::RotateY(&pivot, math::Angle16::Make(static_cast<u16>(m_TurnAngle)));
+        ssys::ma::RotateY(&pivot, math::Angle16(static_cast<u16>(m_TurnAngle)));
         placement->offset.x -= pivot.x;
         placement->offset.y -= pivot.y;
         placement->offset.z -= pivot.z;

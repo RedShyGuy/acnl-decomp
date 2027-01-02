@@ -107,9 +107,7 @@ inline f32 Clamp(f32 value, f32 min, f32 max)
 
 inline void SetHandleVolume(nw::snd::SoundHandle& handle, f32 volume)
 {
-    if (handle.m_pSound != NULL) {
-        handle.m_pSound->SetVolume(volume, 0);
-    }
+    handle.SetVolume(volume, 0);
 }
 
 // no wind at these hours
@@ -268,7 +266,9 @@ void SoundSeaMgr::CalcVillage()
 
         mgr->HoldSound(&m_Handles[0], m_SoundId);
         SetHandleVolume(m_Handles[0], volume);
-        m_Handles[0].SetPan(pan);
+        if (m_Handles[0].IsAttached()) {
+            m_Handles[0].SetPan(pan);
+        }
         m_Handles[0].SetSurroundPan(surroundPan + 1.0f);
     }
 

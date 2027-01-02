@@ -1,4 +1,5 @@
 #include "fgobj/dObjectCoinStone.h"
+#include "math/dAngle16.h"
 #include "nn/math/math_Api.h"
 
 namespace fgobj {
@@ -15,9 +16,9 @@ s32 fgobj::ObjectCoinStone::Execute()
     if (m_Phase < 0) {
         return EXECUTE_FINISHED;
     }
-    f32 offset = nn::math::SinIdx(m_Phase) * SHAKE_AMPLITUDE;
-    m_Position.x = m_UnitPosition.x + offset * nn::math::SinIdx(m_Direction);
-    m_Position.z = m_UnitPosition.z + offset * nn::math::CosIdx(m_Direction);
+    f32 offset = math::SinIdx(m_Phase) * SHAKE_AMPLITUDE;
+    m_Position.x = m_UnitPosition.x + offset * math::SinIdx(m_Direction);
+    m_Position.z = m_UnitPosition.z + offset * math::CosIdx(m_Direction);
     UpdateMatrix(false, 0.0f);
     return EXECUTE_CONTINUE;
 }

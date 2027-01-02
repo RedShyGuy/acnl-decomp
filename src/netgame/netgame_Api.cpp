@@ -47,7 +47,11 @@ IslandData g_IslandData;
 // 0x002FC990 | libgarden
 bool IsMultiplePlayer()
 {
-    return NetGameMgr::s_pInstance->GetPlayerCount() > 1;
+    bool result = false;
+    if (NetGameMgr::s_pInstance->GetPlayerCount() > 1) {
+        result = true;
+    }
+    return result;
 }
 
 // 0x00300838 | libgarden

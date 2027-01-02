@@ -39,7 +39,7 @@ void PhotoBoxFrame::CountDown()
 // 0x0023CD80 (name is ours)
 void PhotoBoxFrame::StartCount()
 {
-    for (u32 i = 0; i < COUNT_NUM; i++) {
+    for (s32 i = 0; i < COUNT_NUM; i++) {
         SetCountFrame(i, 0.0f);
     }
     m_Count = COUNT_NUM;
@@ -63,7 +63,7 @@ bool PhotoBoxFrame::Initialize()
     m_Layout.m_IsStereo = true;
     m_Layout.m_StereoDistance = STEREO_DISTANCE;
     m_Layout.Animate();
-    for (u32 i = 0; i < COUNT_NUM; i++) {
+    for (s32 i = 0; i < COUNT_NUM; i++) {
         SetCountFrame(i, 1.0f);
     }
     m_Count = COUNT_NUM;
@@ -87,7 +87,7 @@ void PhotoBoxFrame::Calc()
 // 0x0023CFBC (name is ours)
 void PhotoBoxFrame::ResetCount()
 {
-    for (u32 i = 0; i < COUNT_NUM; i++) {
+    for (s32 i = 0; i < COUNT_NUM; i++) {
         SetCountFrame(i, 1.0f);
     }
     m_Count = COUNT_NUM;

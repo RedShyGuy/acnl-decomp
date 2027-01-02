@@ -126,7 +126,10 @@ nn::Result nn::pia::inet::NexFacade::startNatSessionCore(nn::pia::common::CallCo
         return common::RESULT_INVALID_STATE;
     }
     m_pInputStream = static_cast<SocketInputStream*>(transport::Transport::s_pInstance->GetInputStream());
-    if (!common::IsValidPointer(m_pInputStream) || m_pNatTraverser == NULL) {
+    if (!common::IsValidPointer(m_pInputStream)) {
+        return common::RESULT_INVALID_STATE;
+    }
+    if (m_pNatTraverser == NULL) {
         return common::RESULT_INVALID_STATE;
     }
     nn::Result result = m_pNatTraverser->Startup(pCallContext);

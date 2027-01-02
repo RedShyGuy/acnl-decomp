@@ -23,7 +23,8 @@ s64 SvTimeGetValue(const SvTime* time); // 0x0075A680
 void SvTimeNormalize(SvTime* time); // 0x00314B78
 // (a copy in the shared area; name is ours) the day of the week of the time (nn::fnd::DayOfWeek)
 u8 SvTimeGetWeekday(const SvTime* time); // 0x0075A310
-// the number of days from b to a (the flag: the dates before the first day count by the time of State; meaning unclear)
+// the number of days from b to a (the flag: the dates before the first day count by the time of the clock;
+// meaning unclear)
 s32 Func2FD4D8(const nn::fnd::DateTimeParameters* a, const nn::fnd::DateTimeParameters* b, bool flag); // 0x002FD4D8
 void Func308EF0(nn::fnd::DateTimeParameters* date); // 0x00308EF0
 // (the date goes on by days, hours, minutes, seconds; the days are counted in nanoseconds of a day)

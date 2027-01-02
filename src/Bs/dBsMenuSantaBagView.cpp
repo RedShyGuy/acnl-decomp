@@ -16,7 +16,7 @@ BsMenuSantaBagView::StepFunc BsMenuSantaBagView::s_Steps[4] = {
 // 0x002DE26C (name is ours)
 void BsMenuSantaBagView::Close()
 {
-    m_Button.m_Flags |= ButtonActionControl::DISABLED;
+    m_Button.SetFlags(ButtonActionControl::DISABLED, true);
     m_Step = STEP_OUT;
     m_Window.StartOut();
     m_Button.StartOut();
@@ -26,7 +26,7 @@ void BsMenuSantaBagView::Close()
 void BsMenuSantaBagView::Step_In()
 {
     if (!m_Button.IsBusy() && !m_Window.IsState(&SantaBagWindow::State_In)) {
-        m_Button.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_Button.SetFlags(ButtonActionControl::DISABLED, false);
         m_Step = STEP_MAIN;
         m_Window.Change(&SantaBagWindow::State_Neutral);
     }
@@ -72,7 +72,7 @@ oml::framework::Result BsMenuSantaBagView::Initialize()
     m_Button.SetDecide(false);
     m_Button.SetText(SYS_2D_UI_BUTTON_CLOSE, "SYS_2D_UI");
     m_Button.SetPane(m_Window.m_Layout.FindPane("N_cmn_btn_pos_00"));
-    m_Button.m_Flags |= ButtonActionControl::DISABLED;
+    m_Button.SetFlags(ButtonActionControl::DISABLED, true);
     m_Step = STEP_IN;
     m_Window.StartIn();
     m_Button.SetIn();
@@ -84,9 +84,9 @@ oml::framework::Result BsMenuSantaBagView::Initialize()
 oml::framework::Result BsMenuSantaBagView::Calc()
 {
     if (m_Window.IsSelecting()) {
-        m_Button.m_Flags |= ButtonActionControl::DISABLED;
+        m_Button.SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        m_Button.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_Button.SetFlags(ButtonActionControl::DISABLED, false);
     }
     m_Button.Update();
     (this->*s_Steps[m_Step])();

@@ -123,7 +123,7 @@ void TransitionMgr::SetReturnPoint(const nn::math::VEC3_& position, u32 action, 
     m_Return.stage = s_Current;
     m_Return.action = action;
     m_Return.position = position;
-    m_Return.rotation = math::Angle16Vec3::Make(0, rotationY, 0);
+    m_Return.rotation = math::Angle16Vec3(0, rotationY, 0);
     m_Return.isFromPlayer = false;
 }
 
@@ -171,7 +171,7 @@ bool TransitionMgr::GetExitPoint(ExitPoint* pPoint, u32 index) const
     if (IsKind(KIND_VILLAGE, s_Current) && IsKind(KIND_AUTO_CAMP, static_cast<Name>(entrance.targets[0]))) {
         // the way to the campground stands on a place of its own
         position = *GetAutoCampPosition();
-        rotation = math::Angle16Vec3::Make(0, *GetAutoCampRotationY(), 0);
+        rotation = math::Angle16Vec3(0, *GetAutoCampRotationY(), 0);
     } else {
         position = entrance.position;
         rotation = entrance.rotation;
@@ -271,7 +271,7 @@ bool TransitionMgr::TransitionFromStructure(u8 typeA, u8 faderA, u8 typeB, u8 fa
         GetStructurePosition(&position, structure);
         if (isCampingCar) {
             position.x += FdInfo::UNIT_WORLD_SIZE_HALF_XF;
-            rotation = math::Angle16Vec3::Make(0, 0x2000, 0);
+            rotation = math::Angle16Vec3(0, 0x2000, 0);
             position.z += FdInfo::UNIT_WORLD_SIZE_HALF_ZF;
         }
         if (structure == STRUCTURE_NOOKLING_STORES) {
@@ -427,7 +427,7 @@ bool TransitionMgr::TransitionWithStartPositions(Name stage, u32 hostAction, u32
         PlayerStartPosition(*position3, *rotation3),
     };
     PlayerStartPosition& own = positions[netgame::GetMyPlayerNo() & 3];
-    math::Angle16Vec3 rotation = {0, own.rotationY, 0};
+    math::Angle16Vec3 rotation(0, own.rotationY, 0);
     u32 action = netgame::IsHost() ? hostAction : guestAction;
     if (!TransitionTo(stage, &own.position, &rotation, action, typeA, faderA, typeB, faderB)) {
         return false;
@@ -625,7 +625,7 @@ bool TransitionMgr::TransitionByEntrance(Name stage, u32 index, u8 typeA, u8 fad
         if (found != GetAddressBookEnd(objects)) {
             UnitToWorld(&position, found->unitX, found->unitZ);
         }
-        math::Angle16Vec3 rotation = {0, 0, 0};
+        math::Angle16Vec3 rotation(0, 0, 0);
         return TransitionTo(NAME_VILLAGE, &position, &rotation, PLAYER_ACTION_IDLE, 0, 0, 1, 1);
     }
     case TARGET_PLAYER_HOUSE_0:
@@ -662,10 +662,10 @@ bool TransitionMgr::TransitionByEntrance(Name stage, u32 index, u8 typeA, u8 fad
     }
     m_Entrance = targetInfo->entrances->entrances[targetEntrance];
     nn::math::VEC3_ position;
-    math::Angle16Vec3 rotation = {0, 0, 0};
+    math::Angle16Vec3 rotation(0, 0, 0);
     if (IsKind(KIND_AUTO_CAMP, s_Current) && entrance.targets[0] == NAME_VILLAGE) {
         // out of the campground: in front of the way to it in the village
-        rotation = math::Angle16Vec3::Make(0, *GetAutoCampRotationY(), 0);
+        rotation = math::Angle16Vec3(0, *GetAutoCampRotationY(), 0);
         position = *GetAutoCampPosition();
         nn::math::VEC3_ offset;
         offset.x = 0.0f;

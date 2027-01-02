@@ -84,7 +84,7 @@ void SoundBarcarollePlayer::UpdateRandomMatching()
         return;
     }
     nw::snd::SequenceSoundHandle sequence(&m_Handle);
-    u32 tick = sequence.m_pSound != NULL ? sequence.m_pSound->GetTick() : 0;
+    u32 tick = sequence.GetTick();
     u32 now = tick + s_LookaheadTicks[m_Kind];
     u32 loopEnd = s_LoopEnds[m_Kind];
     if (loopEnd <= now) {
@@ -133,7 +133,7 @@ void SoundBarcarollePlayer::UpdateFirstSong()
     }
 
     nw::snd::SequenceSoundHandle sequence(&m_Handle);
-    u32 tick = sequence.m_pSound != NULL ? sequence.m_pSound->GetTick() : 0;
+    u32 tick = sequence.GetTick();
     s32 kind = m_Kind;
     u32 now = tick + s_LookaheadTicks[kind];
     s16 index;
@@ -197,7 +197,7 @@ void SoundBarcarollePlayer::UpdateSecondSong()
     }
 
     nw::snd::SequenceSoundHandle sequence(&m_Handle);
-    u32 tick = sequence.m_pSound != NULL ? sequence.m_pSound->GetTick() : 0;
+    u32 tick = sequence.GetTick();
     s32 kind = m_Kind;
     u32 now = tick + s_LookaheadTicks[kind];
     s16 index;
@@ -266,9 +266,7 @@ void SoundBarcarollePlayer::PlaySecond()
 // 0x0032B548
 void SoundBarcarollePlayer::Stop()
 {
-    if (m_Handle.m_pSound != NULL) {
-        m_Handle.m_pSound->Stop(5);
-    }
+    m_Handle.Stop(5);
     m_State = STATE_NONE;
     m_Part = 0;
 }
@@ -398,9 +396,7 @@ void SoundBarcarollePlayer::Prepare(u32 soundId, s32 kind, s32 arg)
 void SoundBarcarollePlayer::StopNow(s32 arg)
 {
     (void)arg;
-    if (m_Handle.m_pSound != NULL) {
-        m_Handle.m_pSound->Stop(0);
-    }
+    m_Handle.Stop(0);
     m_State = STATE_NONE;
 }
 

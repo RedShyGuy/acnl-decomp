@@ -1,3 +1,4 @@
+#include "nn/pia/common/common_NewArray.h"
 #include "nn/pia/inet/inet_NexMatchmakeSession.h"
 #include "nn/nstd/nstd_String.h"
 #include "nn/nex/nex_AutoMatchmakeParam.h"
@@ -2172,69 +2173,56 @@ nn::pia::inet::NexMatchmakeSession::NexMatchmakeSession()
 nn::pia::inet::NexMatchmakeSession::~NexMatchmakeSession()
 {
     if (m_pClient != NULL) {
-        m_pClient->~MatchmakeExtensionClient();
-        pead::FreeMemory(m_pClient);
+        common::DeleteObject(m_pClient);
         m_pClient = NULL;
     }
     if (m_pSourceSession != NULL) {
-        m_pSourceSession->~MatchmakeSession();
-        pead::FreeMemory(m_pSourceSession);
+        common::DeleteObject(m_pSourceSession);
         m_pSourceSession = NULL;
     }
     if (m_pSearchCriteria != NULL) {
-        m_pSearchCriteria->~qList();
-        pead::FreeMemory(m_pSearchCriteria);
+        common::DeleteObject(m_pSearchCriteria);
         m_pSearchCriteria = NULL;
     }
     if (m_pResultRanges != NULL) {
-        m_pResultRanges->~qList();
-        pead::FreeMemory(m_pResultRanges);
+        common::DeleteObject(m_pResultRanges);
         m_pResultRanges = NULL;
     }
     if (m_pGatherings != NULL) {
-        m_pGatherings->~qList();
-        pead::FreeMemory(m_pGatherings);
+        common::DeleteObject(m_pGatherings);
         m_pGatherings = NULL;
     }
     if (m_pSessionUrls != NULL) {
-        m_pSessionUrls->~qList();
-        pead::FreeMemory(m_pSessionUrls);
+        common::DeleteObject(m_pSessionUrls);
         m_pSessionUrls = NULL;
     }
     if (m_pUpdateParam != NULL) {
-        m_pUpdateParam->~UpdateMatchmakeSessionParam();
-        pead::FreeMemory(m_pUpdateParam);
+        common::DeleteObject(m_pUpdateParam);
         m_pUpdateParam = NULL;
     }
     if (m_pMatchmakeSession != NULL) {
-        m_pMatchmakeSession->~MatchmakeSession();
-        pead::FreeMemory(m_pMatchmakeSession);
+        common::DeleteObject(m_pMatchmakeSession);
         m_pMatchmakeSession = NULL;
     }
     if (m_pJoinParam != NULL) {
-        m_pJoinParam->~JoinMatchmakeSessionParam();
-        pead::FreeMemory(m_pJoinParam);
+        common::DeleteObject(m_pJoinParam);
         m_pJoinParam = NULL;
     }
     if (m_pSystemPassword != NULL) {
-        m_pSystemPassword->~String();
-        pead::FreeMemory(m_pSystemPassword);
+        common::DeleteObject(m_pSystemPassword);
         m_pSystemPassword = NULL;
     }
     m_pSessionInfoList = NULL;
     if (m_pUnknown0x7C != NULL) {
-        m_pUnknown0x7C->~qList();
-        pead::FreeMemory(m_pUnknown0x7C);
+        common::DeleteObject(m_pUnknown0x7C);
         m_pUnknown0x7C = NULL;
     }
     if (m_pPlayingSessions != NULL) {
-        m_pPlayingSessions->~qList();
-        pead::FreeMemory(m_pPlayingSessions);
+        common::DeleteObject(m_pPlayingSessions);
         m_pPlayingSessions = NULL;
     }
     if (m_pPrincipalIds != NULL) {
-        m_pPrincipalIds->~qList();
-        pead::FreeMemory(m_pPrincipalIds);
+        common::DeleteObject(m_pPrincipalIds);
         m_pPrincipalIds = NULL;
     }
 }

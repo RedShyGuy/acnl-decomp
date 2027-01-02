@@ -70,7 +70,8 @@ inline ResReferenceLookupTableData* CreateDynamicReferenceLut(os::IAllocator* pA
 }
 
 // (inline) the name of a dynamic resource freed with the resource
-inline void DestroyDynamicResSceneObject(os::IAllocator* pAllocator, ResSceneObjectData* pResource)
+template <typename TResource>
+inline void DestroyDynamicResSceneObject(os::IAllocator* pAllocator, TResource* pResource)
 {
     if (pResource->name.ToPtr() != NULL) {
         pAllocator->Free(pResource->name.ToPtr());

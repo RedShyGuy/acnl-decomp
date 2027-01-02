@@ -188,7 +188,7 @@ void BsMenuMelody::InitializeAnimations()
 void BsMenuMelody::Trans_Play()
 {
     ButtonActionControl* control = &m_Button.m_Control;
-    control->m_Flags |= ButtonActionControl::DISABLED;
+    control->SetFlags(ButtonActionControl::DISABLED, true);
     m_Button.m_Control.SetButtonDisabled(Control2Button::BUTTON_LEFT, true);
     m_Button.m_Control.SetButtonDisabled(Control2Button::BUTTON_RIGHT, true);
     SoundMgr::SPlayMelody(m_PlaySound, m_Melody.notes);
@@ -402,7 +402,7 @@ void BsMenuMelody::State_Play()
             ButtonActionControl* control = &m_Button.m_Control;
             control->Reset();
             control->UnselectActive();
-            control->m_Flags &= ~ButtonActionControl::DISABLED;
+            control->SetFlags(ButtonActionControl::DISABLED, false);
             m_Button.m_Control.SetButtonDisabled(Control2Button::BUTTON_LEFT, false);
             m_Button.m_Control.SetButtonDisabled(Control2Button::BUTTON_RIGHT, false);
             Change(&BsMenuMelody::State_Wait);
@@ -437,7 +437,7 @@ void BsMenuMelody::State_ButtonIn()
 {
     if (!m_Button.m_Control.IsBusy() && m_PlayInAnim.IsDone()) {
         m_PlayLayout.UnbindAnimation(&m_PlayInAnim);
-        m_Button.m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_Button.m_Control.SetFlags(ButtonActionControl::DISABLED, false);
         Change(&BsMenuMelody::State_Wait);
         return;
     }
@@ -461,8 +461,7 @@ void BsMenuMelody::State_ButtonOut()
 // 0x001FD35C アクション待機処理
 void BsMenuMelody::State_Wait()
 {
-    ButtonActionControl* control = &m_Button.m_Control;
-    if (control->IsSelectOkDone()) {
+    if (m_Button.m_Control.IsSelectOkDone()) {
         if (m_Button.m_Control.GetDecidedIndex() == BUTTON_PLAY) {
             Change(&BsMenuMelody::State_Play);
         } else {
@@ -470,7 +469,7 @@ void BsMenuMelody::State_Wait()
         }
         return;
     }
-    if (control->IsSelectOkDone() || control->IsSelectOkOngoing()) {
+    if (m_Button.m_Control.IsSelectOkDone() || m_Button.m_Control.IsSelectOkOngoing()) {
         return;
     }
     UpdateTouch();

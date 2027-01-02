@@ -113,9 +113,18 @@ public:
         } else if (volume > 2.0f) {
             volume = 2.0f;
         }
-        if (m_Handles[index].m_pSound != NULL) {
-            m_Handles[index].m_pSound->SetVolume(volume, 0);
+        m_Handles[index].SetVolume(volume, 0);
+    }
+
+    // a handle has a sound
+    bool IsPlaying() const
+    {
+        for (s32 i = 0; i < N; i++) {
+            if (m_Handles[i].IsAttached()) {
+                return true;
+            }
         }
+        return false;
     }
 
     // a handle has the sound

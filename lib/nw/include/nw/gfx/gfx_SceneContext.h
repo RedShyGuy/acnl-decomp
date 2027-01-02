@@ -44,7 +44,8 @@ public:
           m_AnimatableNodes(animatableNodes)
     {
     }
-    virtual ~SceneContext();
+    // 0x00491080 (deleting dtor)
+    virtual ~SceneContext() {} // 0x0049108C slot 0x00 | nintendogs:bytes
 
     // (inline) all arrays emptied
     void Clear()

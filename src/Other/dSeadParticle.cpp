@@ -62,7 +62,7 @@ void SeadParticle::ClearUnknown21()
 // 0x00207724 (name is ours)
 void SeadParticle::MakeGroundMatrix(nn::math::MTX34* matrix, const nn::math::VEC3* position, s16 rotateY, bool isOnGround)
 {
-    math::Angle16Vec3 rotate = {{0}, {static_cast<u16>(rotateY)}, {0}};
+    math::Angle16Vec3 rotate(0, static_cast<u16>(rotateY), 0);
     MakeGroundMatrix(matrix, position, &rotate, isOnGround);
 }
 
@@ -90,7 +90,7 @@ void SeadParticle::MakeGroundMatrix(nn::math::MTX34* matrix, const nn::math::VEC
     }
     *matrix = nn::math::MTX34(1.0f, 0.0f, 0.0f, ground.x, 0.0f, 1.0f, 0.0f, ground.y, 0.0f, 0.0f, 1.0f, ground.z);
     if (tilt != 0) {
-        ssys::ma::RotateX(matrix, math::Angle16::Make(static_cast<u16>(tilt)));
+        ssys::ma::RotateX(matrix, math::Angle16(static_cast<u16>(tilt)));
     }
     if (std::fabs(normal.x) > NORMAL_EPSILON || std::fabs(normal.z) > NORMAL_EPSILON) {
         ssys::ma::Vec3 up(0.0f, 1.0f, 0.0f);

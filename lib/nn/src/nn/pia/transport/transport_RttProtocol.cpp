@@ -106,14 +106,15 @@ void nn::pia::transport::RttProtocol::Cleanup()
 // 0x0044D72C
 nn::Result nn::pia::transport::RttProtocol::Startup(nn::pia::StationIndex stationIndex)
 {
-    if (common::IsValidPointer(m_pCalculators)) {
-        if (stationIndex >= STATION_NUM_MAX) {
-            return common::RESULT_INVALID_ARGUMENT;
-        }
-        if (m_LocalStationIndex == STATION_INDEX_UNIDENTIFIED) {
-            m_LocalStationIndex = stationIndex;
-            return nn::Result();
-        }
+    if (!common::IsValidPointer(m_pCalculators)) {
+        return common::RESULT_INVALID_STATE;
+    }
+    if (stationIndex >= STATION_NUM_MAX) {
+        return common::RESULT_INVALID_ARGUMENT;
+    }
+    if (m_LocalStationIndex == STATION_INDEX_UNIDENTIFIED) {
+        m_LocalStationIndex = stationIndex;
+        return nn::Result();
     }
     return common::RESULT_INVALID_STATE;
 }

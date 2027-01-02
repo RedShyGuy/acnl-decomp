@@ -1,5 +1,6 @@
 #include "Other/dSeaDemoCamera.h"
 #include "Camera/camera_Api.h"
+#include "math/dAngle16.h"
 #include "Other/dActor.h"
 #include "netgame/dNetGameMgr.h"
 #include "netgame/netgame_Api.h"
@@ -83,7 +84,7 @@ void SeaDemoCamera::BeginStateFollowAhead()
     m_IsLowered = netgame::GetNetgameType() == netgame::TYPE_RANDOM_MATCH ||
                   netgame::NetGameMgr::s_pInstance->m_IsConnectRandomMatch;
     m_Position = m_pTarget->m_Position;
-    m_Position.x += nn::math::SinIdx(m_pTarget->m_Rotation.y.value) * s_AheadDistance;
+    m_Position.x += math::SinIdx(m_pTarget->m_Rotation.y.value) * s_AheadDistance;
     m_Y = m_Position.y;
     if (m_IsLowered) {
         m_Position.y += s_LoweredY;
@@ -109,7 +110,7 @@ void SeaDemoCamera::UpdateStateFollowAhead(CameraGame::Placement* placement)
     bool isLowered = m_IsLowered;
     ScaleOffset(this, 0.995f);
     nn::math::VEC3_ target = m_pTarget->m_Position;
-    target.x += nn::math::SinIdx(m_pTarget->m_Rotation.y.value) * s_AheadDistance;
+    target.x += math::SinIdx(m_pTarget->m_Rotation.y.value) * s_AheadDistance;
     MoveTowards(this, target);
     m_Position.y = m_Y;
     if (isLowered) {

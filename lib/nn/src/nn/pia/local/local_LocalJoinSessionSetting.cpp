@@ -9,7 +9,10 @@ namespace local {
 // 0x0041E968
 nn::Result nn::pia::local::LocalJoinSessionSetting::SetApplicationData(const void* pData, u32 size)
 {
-    if (!common::IsValidPointer(pData) || size > APPLICATION_DATA_SIZE_MAX) {
+    if (!common::IsValidPointer(pData)) {
+        return common::RESULT_INVALID_ARGUMENT;
+    }
+    if (size > APPLICATION_DATA_SIZE_MAX) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     std::memcpy(m_ApplicationData, pData, size);

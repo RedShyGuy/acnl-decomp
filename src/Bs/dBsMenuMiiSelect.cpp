@@ -145,9 +145,8 @@ void BsMenuMiiSelect::State_WindowIn()
 // 0x00288C5C (name from the table)
 void BsMenuMiiSelect::Trans_ButtonIn()
 {
-    ControlButtonBase& control = m_Button.m_Control;
-    control.StartIn();
-    control.SetButtonDisabled(Control2Button::BUTTON_RIGHT, m_IsConfirmDisabled);
+    m_Button.m_Control.StartIn();
+    m_Button.m_Control.SetButtonDisabled(Control2Button::BUTTON_RIGHT, m_IsConfirmDisabled);
 }
 
 // 0x00288C90 (name from the table)
@@ -184,8 +183,8 @@ void BsMenuMiiSelect::State_ButtonIn()
         return;
     }
     BsMenuTab::s_Flags |= BsMenuTab::MENU_IN_DONE;
-    m_RoomControl.m_Flags &= ~ButtonActionControl::DISABLED;
-    m_MiiControl.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_RoomControl.SetFlags(ButtonActionControl::DISABLED, false);
+    m_MiiControl.SetFlags(ButtonActionControl::DISABLED, false);
     m_NameMii = -1;
     m_NextNameMii = -1;
     Change(&BsMenuMiiSelect::State_Select);
@@ -202,8 +201,8 @@ void BsMenuMiiSelect::State_ButtonOut()
 // 0x00288E3C (name from the table)
 void BsMenuMiiSelect::Trans_ButtonOut()
 {
-    m_RoomControl.m_Flags |= ButtonActionControl::DISABLED;
-    m_MiiControl.m_Flags |= ButtonActionControl::DISABLED;
+    m_RoomControl.SetFlags(ButtonActionControl::DISABLED, true);
+    m_MiiControl.SetFlags(ButtonActionControl::DISABLED, true);
     if (m_NameWindow.m_IsShown) {
         m_NameWindow.Hide();
     }
@@ -227,7 +226,7 @@ void BsMenuMiiSelect::Trans_WindowOut()
 void BsMenuMiiSelect::State_RoomChange()
 {
     if (m_RoomControl.IsSelectOkDone()) {
-        m_RoomControl.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_RoomControl.SetFlags(ButtonActionControl::DISABLED, false);
         m_RoomControl.Reset();
         m_NameMii = -1;
         m_NextNameMii = -1;
@@ -282,8 +281,8 @@ void BsMenuMiiSelect::State_Select()
 
     ControlButtonBase& buttons = m_Button.m_Control;
     if (buttons.IsSelectingOk()) {
-        m_RoomControl.m_Flags |= ButtonActionControl::DISABLED;
-        m_MiiControl.m_Flags |= ButtonActionControl::DISABLED;
+        m_RoomControl.SetFlags(ButtonActionControl::DISABLED, true);
+        m_MiiControl.SetFlags(ButtonActionControl::DISABLED, true);
     } else if (m_RoomControl.IsSelectingOk()) {
         // another room
         const s32 room = m_RoomControl.GetSelectedIndex();

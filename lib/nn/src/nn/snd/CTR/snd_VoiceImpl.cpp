@@ -307,7 +307,8 @@ void nn::snd::CTR::VoiceImpl::SetChannelCount(int count)
 // 0x00466CF4 | nintendogs:bytes [confirmed by fefates] [tier A]
 void nn::snd::CTR::VoiceImpl::SetSampleFormat(SampleFormat format)
 {
-    m_AudioInfo.m_SampleFormat = format;
+    DspsndAudioInfo& audioInfo = m_AudioInfo;
+    audioInfo.m_SampleFormat = format;
 }
 
 // 0x00466D18 | fefates:bytes [tier B]

@@ -20,6 +20,15 @@ public:
     TListNode() : ListNode(), mData(), mList(NULL) {}
     explicit TListNode(T data) : ListNode(), mData(data), mList(NULL) {}
 
+    // takes the node out of the list it is in
+    void erase()
+    {
+        TList<T>* list = mList;
+        if (list != NULL) {
+            list->erase(this);
+        }
+    }
+
     T mData;         // 0x8
     TList<T>* mList; // 0xC, the list the node is in
 };
@@ -31,9 +40,7 @@ class TList : public ListImpl
 public:
     void pushBack(TListNode<T>* node)
     {
-        if (node->mList != NULL) {
-            node->mList->erase(node);
-        }
+        node->erase();
         node->mList = this;
         mStartEnd.insertFront_(node);
         mCount++;

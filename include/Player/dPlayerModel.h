@@ -65,7 +65,8 @@ public:
     // Draw(true, false)
     void vf_0x14(); // 0x001D2D70 slot 0x14
     HumanFaceAnimControl* GetFaceCtrl(); // 0x0027231C slot 0x18
-    virtual ~PlayerModel(); // 0x001D3A24 slot 0x1C
+    // 0x001D3A14 (deleting dtor)
+    virtual ~PlayerModel() {} // 0x001D3A24 slot 0x1C
     // 0x001D3A14 slot 0x20 (deleting dtor)
     // the world matrix of the model and of the clothes (on the curve of the world for the animations of Func6E5880)
     void SetMtx(const nn::math::MTX34* mtx); // 0x001CECB4 slot 0x24
@@ -181,21 +182,27 @@ private:
     HumanResTextureAnimBank* GetMouthBank(BankHandle* handle);
 
 public:
-    BankHandle m_BodyHandle;                       // 0x144
-    BankHandle m_FaceHandleA;                      // 0x14C
-    BankHandle m_FaceHandleB;                      // 0x154
-    BankHandle m_HeadHandle;                       // 0x15C
-    BankHandle m_TopsHandle;                       // 0x164
-    BankHandle m_BottomsHandle;                    // 0x16C
-    BankHandle m_LegsHandle;                       // 0x174
-    BankHandle m_ShoesHandle;                      // 0x17C
-    BankHandle m_AcceHandle;                       // 0x184
-    BankHandle m_CapHandle;                        // 0x18C
-    BankHandle m_ToolHandle;                       // 0x194
-    BankHandle m_EyeHandleA;                       // 0x19C
-    BankHandle m_EyeHandleB;                       // 0x1A4
-    BankHandle m_MouthHandleA;                     // 0x1AC
-    BankHandle m_MouthHandleB;                     // 0x1B4
+    // the banks handed out to the parts (name is ours)
+    struct Handles
+    {
+        BankHandle body;    // 0x00
+        BankHandle faceA;   // 0x08
+        BankHandle faceB;   // 0x10
+        BankHandle head;    // 0x18
+        BankHandle tops;    // 0x20
+        BankHandle bottoms; // 0x28
+        BankHandle legs;    // 0x30
+        BankHandle shoes;   // 0x38
+        BankHandle acce;    // 0x40
+        BankHandle cap;     // 0x48
+        BankHandle tool;    // 0x50
+        BankHandle eyeA;    // 0x58
+        BankHandle eyeB;    // 0x60
+        BankHandle mouthA;  // 0x68
+        BankHandle mouthB;  // 0x70
+    };
+
+    Handles m_Handles;                             // 0x144
     u8 m_ToolArmFlags;                             // 0x1BC HumanModel::ArmFlag of the tool animation
     bool m_IsRhythmHeadPlaying;                    // 0x1BD
     u8 m_RhythmHeadIndex;                          // 0x1BE (0..s_RhythmHeadAnimNum-1)
@@ -211,7 +218,7 @@ public:
     f32 m_ToolScaleFactor;                         // 0x240
     RootCtrl m_RootCtrl;                           // 0x244
 };
-ASSERT_OFFSET(PlayerModel, m_BodyHandle, 0x144);
+ASSERT_OFFSET(PlayerModel, m_Handles, 0x144);
 ASSERT_OFFSET(PlayerModel, m_ToolArmFlags, 0x1BC);
 ASSERT_OFFSET(PlayerModel, m_BaseMtx, 0x1D0);
 ASSERT_OFFSET(PlayerModel, m_Outfit, 0x200);
@@ -223,6 +230,6 @@ ASSERT_SIZE(PlayerModel, 0x270);
 
 inline ToolBank* PlayerModel::GetToolBank()
 {
-    return BsPlayerMgr::GetBankTables()->m_Tool.GetBank(&m_ToolHandle);
+    return BsPlayerMgr::GetBankTables()->m_Tool.GetBank(&m_Handles.tool);
 }
 

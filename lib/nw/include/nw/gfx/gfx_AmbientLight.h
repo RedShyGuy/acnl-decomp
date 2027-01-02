@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "nw/gfx/gfx_Light.h"
+#include "nw/gfx/res/gfx_ResDynamic.h"
 #include "nw/gfx/res/gfx_ResLight.h"
 #include "nw/os/os_MemorySizeCalculator.h"
 
@@ -22,10 +23,14 @@ public:
     // (inline) a resource of its own is freed with the light
     AmbientLight(os::IAllocator* pAllocator, res::ResTransformNode resNode, const Description& description, res::ResAmbientLightData* pOwnResource,
           os::IAllocator* pResourceAllocator)
-        : Light(pAllocator, resNode, description), m_pOwnResource(pOwnResource), m_pResourceAllocator(pResourceAllocator)
+        : Light(pAllocator, resNode, description), m_OwnResource(pOwnResource, pResourceAllocator)
     {
     }
-    virtual ~AmbientLight();
+    // 0x0048E234 (deleting dtor)
+    virtual ~AmbientLight() // 0x0048E240 slot 0x00 | nintendogs:bytes
+    {
+        DestroyOriginalValue();
+    }
 
     virtual const TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x00737890 slot 0x08 | nintendogs:bytes
     virtual void Accept(ISceneVisitor* pVisitor); // 0x0048DFD4 slot 0x10 | nintendogs:bytes
@@ -43,8 +48,8 @@ public:
 
     static const TypeInfo s_TypeInfo;
 
-    res::ResAmbientLightData* m_pOwnResource;      // 0x174 (DynamicBuilder)
-    os::IAllocator* m_pResourceAllocator;  // 0x178
+    DynamicResPtr<res::ResAmbientLightData,
+        res::DestroyDynamicResSceneObject<res::ResAmbientLightData> > m_OwnResource; // 0x174 (DynamicBuilder)
 };
 ASSERT_SIZE(AmbientLight, 0x17C);
 } // namespace gfx

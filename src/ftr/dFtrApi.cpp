@@ -216,7 +216,7 @@ bool CanSitOnFg()
     if (g_State.isSitDisabled || stage::IsKind(stage::KIND_OUTDOOR_OTHER, stage::GetCurrent())) {
         return false;
     }
-    return (g_PlayerWork.flags.flags0 & UnknownAAEAD4::FLAG0_UNKNOWN_5) == 0;
+    return !g_PlayerWork.flags.Test(UnknownAAEAD4::FLAG_UNKNOWN_5);
 }
 
 // 0x004E1570 (name is ours)
@@ -365,26 +365,34 @@ bool Touch::StartPush()
     return ftr->StartPush(entry->angle);
 }
 
-// 0x004E19FC (name is ours)
-bool Touch::StartRotateLeft()
+inline bool Touch::StartRotate(s16 angle)
 {
     AcFtr* ftr = GetActor(0);
     if (ftr == NULL) {
         return false;
     }
-    math::Angle16 angle = {0x4000};
-    return ftr->StartRotate(&angle, false);
+    return ftr->StartRotate(angle, false);
+}
+
+inline bool Touch::CanRotate(s16 angle)
+{
+    AcFtr* ftr = GetActor(0);
+    if (ftr == NULL) {
+        return false;
+    }
+    return ftr->CanRotate(angle, false);
+}
+
+// 0x004E19FC (name is ours)
+bool Touch::StartRotateLeft()
+{
+    return StartRotate(0x4000);
 }
 
 // 0x004E1A28 (name is ours)
 bool Touch::StartRotateRight()
 {
-    AcFtr* ftr = GetActor(0);
-    if (ftr == NULL) {
-        return false;
-    }
-    math::Angle16 angle = {0xC000};
-    return ftr->StartRotate(&angle, false);
+    return StartRotate(0xC000);
 }
 
 // 0x004E1A58 (name is ours)
@@ -479,38 +487,25 @@ void Touch::Clear()
 // 0x004E1D60 (name is ours)
 bool Touch::CanPlaceTurned()
 {
-    math::Angle16 angle = {0x8000};
-    return CanPlaceAt(&angle);
+    return CanPlaceAt(0x8000);
 }
 
 // 0x004E1D7C (name is ours)
 bool Touch::CanPlace()
 {
-    math::Angle16 angle;
-    angle.value = 0;
-    return CanPlaceAt(&angle);
+    return CanPlaceAt(0);
 }
 
 // 0x004E1D94 (name is ours)
 bool Touch::CanRotateLeft()
 {
-    AcFtr* ftr = GetActor(0);
-    if (ftr == NULL) {
-        return false;
-    }
-    math::Angle16 angle = {0x4000};
-    return ftr->CanRotate(&angle, false);
+    return CanRotate(0x4000);
 }
 
 // 0x004E1DC0 (name is ours)
 bool Touch::CanRotateRight()
 {
-    AcFtr* ftr = GetActor(0);
-    if (ftr == NULL) {
-        return false;
-    }
-    math::Angle16 angle = {0xC000};
-    return ftr->CanRotate(&angle, false);
+    return CanRotate(0xC000);
 }
 
 // 0x004E1DF0 (name is ours)
@@ -533,14 +528,14 @@ const Touch::Entry* Touch::Get(u8 layer)
 }
 
 // 0x004E1FA0 (name is ours)
-bool Touch::CanPlaceAt(const math::Angle16* angle)
+bool Touch::CanPlaceAt(const math::Angle16& angle)
 {
     AcFtr* ftr = GetActor(0);
     const Entry* entry = Get(0);
     if (ftr == NULL || entry == NULL) {
         return false;
     }
-    math::Angle16 rotation = {static_cast<u16>(entry->angle + angle->value)};
+    const math::Angle16 rotation(entry->angle + angle.value);
     // 0x009C89A0 (guard 0x009539FC)
     static ssys::ma::Vec3 s_Offset;
     s_Offset.x = 0.0f;
@@ -590,14 +585,14 @@ void EnableArrange()
     g_State.isArrangeDisabled = false;
 }
 
-// 0x004E2104 (name is ours)
-SeatPermission GetSeatPermission(const void*)
+// 0x004E2108 (name is ours)
+SeatPermission GetBedLiedownPermission()
 {
     return g_State.seatPermission;
 }
 
-// 0x004E2118 (name is ours)
-SeatPermission GetSeatPermission2(const void*)
+// 0x004E211C (name is ours)
+SeatPermission GetBedTurnPermission()
 {
     return g_State.seatPermission;
 }
@@ -851,8 +846,8 @@ bool PlaceFtr(const SvFgName* item, s32 x, s32 z, u32 rotation, u32 layer, bool 
     return true;
 }
 
-// 0x004E2B58 (name is ours)
-SeatPermission GetSeatPermission3(const void*)
+// 0x004E2B5C (name is ours)
+SeatPermission GetBedStandupPermission()
 {
     return g_State.seatPermission;
 }
@@ -983,14 +978,14 @@ Actor* CreateDisplayFtr(oml::framework::Process* parent, SvFgName::ID id, u8 x, 
                                              reinterpret_cast<u32>(&arg), NULL, NULL));
 }
 
-// 0x004E3C78 (name is ours)
-SeatPermission GetSeatPermission4(const void*)
+// 0x004E3C7C (name is ours)
+SeatPermission GetChairSitdownPermission()
 {
     return g_State.seatPermission;
 }
 
-// 0x004E3C8C (name is ours)
-void ReleaseSeat(const void*)
+// 0x004E3C90 (name is ours)
+void ReleaseBed()
 {
     g_State.seatPermission = SEAT_PERMISSION_WAIT;
     if (!netgame::IsMultiPlayer() || netgame::IsHost()) {
@@ -1000,8 +995,8 @@ void ReleaseSeat(const void*)
     }
 }
 
-// 0x004E3CE4 (name is ours)
-void RequestSeat2(const void*, const ssys::ma::Vec3* position)
+// 0x004E3CEC (name is ours)
+void RequestBedTurn(const ssys::ma::Vec3* position)
 {
     RequestSeat(position);
 }
@@ -1040,8 +1035,8 @@ bool CanPutOnFtrAt(s32 x, s32 z)
     return Func2FE704(top, &SvFgName::s_Empty);
 }
 
-// 0x004E3DF0 (name is ours)
-SeatPermission GetSeatPermission5(const void*)
+// 0x004E3DF4 (name is ours)
+SeatPermission GetChairStandupPermission()
 {
     return g_State.seatPermission;
 }
@@ -1083,15 +1078,8 @@ bool IsFtrOfItemIdle(const SvFgName* item)
     return false;
 }
 
-// 0x004E3F98 (name is ours)
-void RequestSeat3(const void*, const ssys::ma::Vec3* position)
-{
-    RequestSeat(position);
-}
-
-// 0x007666CC (name is ours)
-// (a copy in the collection area, without the removed call of RequestSeat3)
-void RequestSeat5(const void*, const ssys::ma::Vec3* position)
+// 0x004E3FA0 (name is ours)
+void RequestBedStandup(const ssys::ma::Vec3* position)
 {
     RequestSeat(position);
 }
@@ -1238,7 +1226,7 @@ inline AcFtrBed* FindBedAt(const ssys::ma::Vec3* position)
 } // namespace
 
 // 0x004E4614 (name is ours)
-s32 CheckBedGetOutRight(void* checker, const ssys::ma::Vec3* position, const math::Angle16* angle)
+s32 CheckBedGetOutRight(void* checker, const ssys::ma::Vec3* position, const math::Angle16& angle)
 {
     // 0x009C89B8 (guard 0x00953A04)
     static const ssys::ma::Vec3 s_GetOutOffsetRight(FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, 0.0f);
@@ -1250,8 +1238,8 @@ s32 CheckBedGetOutRight(void* checker, const ssys::ma::Vec3* position, const mat
     return bed->CheckGetOut(checker, position, angle, &s_GetOutOffsetRight, checkNpcs);
 }
 
-// 0x004E4714 (name is ours)
-void ReleaseSeat2(const void*)
+// 0x004E4718 (name is ours)
+void ReleaseChair()
 {
     g_State.seatPermission = SEAT_PERMISSION_WAIT;
     if (!netgame::IsMultiPlayer() || netgame::IsHost()) {
@@ -1350,7 +1338,7 @@ void GetFtrOriginUnit(s32* outX, s32* outZ, s32 x, s32 z, u8 layer, Field* field
 }
 
 // 0x004E4A94 (name is ours)
-s32 CheckBedGetOutLeft(void* checker, const ssys::ma::Vec3* position, const math::Angle16* angle)
+s32 CheckBedGetOutLeft(void* checker, const ssys::ma::Vec3* position, const math::Angle16& angle)
 {
     // 0x009C89AC (guard 0x00953A00)
     static const ssys::ma::Vec3 s_GetOutOffsetLeft(-FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, 0.0f);
@@ -1486,13 +1474,13 @@ bool IsUnitStandable(s32 x, s32 z)
 {
     if (FdInfo::Get95E740(x, z, FIELD_NAME_CURRENT) == -1) {
         AcFtr* ftr = g_UnitMap.GetActor(x, z, 0);
-        if (ftr == NULL || ftr->IsRoomParamFlag2()) {
-            if (HasAttributeFlag01At(x, z, FIELD_NAME_CURRENT)) {
+        if (ftr != NULL && !ftr->IsRoomParamFlag2()) {
+            const FieldName field = GetFieldName(stage::GetCurrent());
+            if (ftr->IsWallItem() && FdInfo::IsAttributeIn891666(x, z, field)) {
                 return true;
             }
         } else {
-            const FieldName field = GetFieldName(stage::GetCurrent());
-            if (ftr->IsWallItem() && FdInfo::IsAttributeIn891666(x, z, field)) {
+            if (HasAttributeFlag01At(x, z, FIELD_NAME_CURRENT)) {
                 return true;
             }
         }
@@ -1500,8 +1488,8 @@ bool IsUnitStandable(s32 x, s32 z)
     return false;
 }
 
-// 0x004E5140 (name is ours)
-void RequestSeat4(const void*, const ssys::ma::Vec3* position)
+// 0x004E5148 (name is ours)
+void RequestChairStandup(const ssys::ma::Vec3* position)
 {
     RequestSeat(position);
 }
@@ -1655,7 +1643,7 @@ bool FindNpcHouseSeat(s32* outX, s32* outZ, u8* outRotation)
                     const s32 z = unitZ + blockZ * 16;
                     const u8 rotation = Func76A388(item);
                     ssys::ma::Vec3 offset(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_ZF);
-                    const math::Angle16 angle = {GetAngleOfQuarter(rotation)};
+                    const math::Angle16 angle(GetAngleOfQuarter(rotation));
                     ssys::ma::RotateY(&offset, angle);
                     const u32 shape = entry->shape & 15;
                     if (shape >= SHAPE_NUM || shape == 0) {
@@ -1719,7 +1707,7 @@ s32 CheckStandupLeft(const ssys::ma::Vec3* position, math::Angle16 angle)
     s32 z;
     FdInfo::ToUnit(x, z, *position);
     AcFtr* ftr = g_UnitMap.GetActor(x, z, 0);
-    const math::Angle16 side = {static_cast<u16>(angle.value + 0x4000)};
+    const math::Angle16 side(static_cast<u16>(angle.value + 0x4000));
     if (ftr != NULL) {
         if (ftr->IsChair20()) {
             return AcPlayer::STANDUP_CHECK_TURN;
@@ -1739,12 +1727,6 @@ s32 CheckStandupLeft(const ssys::ma::Vec3* position, math::Angle16 angle)
         }
     }
     return CheckStandupPlace(position, side, true);
-}
-
-// 0x004E5B2C (name is ours)
-s32 CheckStandupFrontEntry(const void*, const ssys::ma::Vec3* position, math::Angle16 angle)
-{
-    return CheckStandupFront(position, angle);
 }
 
 // 0x004E5B38 (name is ours)
@@ -1770,7 +1752,7 @@ s32 CheckStandupRight(const ssys::ma::Vec3* position, math::Angle16 angle)
     s32 z;
     FdInfo::ToUnit(x, z, *position);
     AcFtr* ftr = g_UnitMap.GetActor(x, z, 0);
-    const math::Angle16 side = {static_cast<u16>(angle.value + 0xC000)};
+    const math::Angle16 side(static_cast<u16>(angle.value + 0xC000));
     if (ftr != NULL) {
         if (ftr->IsChair20()) {
             return AcPlayer::STANDUP_CHECK_TURN;
@@ -1882,7 +1864,7 @@ bool PlaceRetailFtr(const SvFgName* item, s32 x, s32 z, bool isIgnoreMaster)
     if (field == NULL) {
         return false;
     }
-    if (BsFtrMgr::s_pInstance == NULL || !(BsFtrMgr::s_pInstance->m_UtlFlags & BsFtrMgr::UTL_FLAG_INITIALIZED)) {
+    if (BsFtrMgr::s_pInstance == NULL || !BsFtrMgr::s_pInstance->m_UtlFlags.Get(BsFtrMgr::UTL_FLAG_INITIALIZED)) {
         field->PlaceItem(*item, x, z, 0);
         return false;
     }
@@ -2665,8 +2647,7 @@ bool SetFtrMusicState(AcFtr* ftr, u32 state, u64 startTime, bool isSend)
     }
     s32 x;
     s32 z;
-    const math::Angle16 angle = {0};
-    if (!ftr->GetPlacedUnit(&x, &z, NULL, &angle)) {
+    if (!ftr->GetPlacedUnit(&x, &z, NULL, 0)) {
         return false;
     }
     return SetFtrMusicStateAt(x, z, ftr->GetLayer(), state, state, startTime, startTime, isSend);
@@ -2841,8 +2822,7 @@ bool RequestFtrMusicState(AcFtr* ftr, u32 state, u64 startTime, u16 id, bool kee
     }
     s32 x;
     s32 z;
-    const math::Angle16 angle = {0};
-    if (!ftr->GetPlacedUnit(&x, &z, NULL, &angle)) {
+    if (!ftr->GetPlacedUnit(&x, &z, NULL, 0)) {
         return false;
     }
     return RequestFtrMusicStateAt(x, z, ftr->GetLayer(), state, startTime, id, keepUnlocked, isSend);
@@ -3065,8 +3045,7 @@ bool SetFtrMusicStateEx(AcFtr* ftr, u32 state, u32 sendState, u64 startTime, u64
     }
     s32 x;
     s32 z;
-    const math::Angle16 angle = {0};
-    if (!ftr->GetPlacedUnit(&x, &z, NULL, &angle)) {
+    if (!ftr->GetPlacedUnit(&x, &z, NULL, 0)) {
         return false;
     }
     return SetFtrMusicStateAt(x, z, ftr->GetLayer(), state, sendState, startTime, sendTime, isSend);
@@ -3137,8 +3116,7 @@ bool StartRoomMusic(AcFtr* ftr, u32 state, u64 startTime, const SvFgName* song, 
     s32 z = 0;
     bool isPlaced = false;
     if (ftr != NULL) {
-        const math::Angle16 angle = {0};
-        isPlaced = ftr->GetPlacedUnit(&x, &z, NULL, &angle);
+        isPlaced = ftr->GetPlacedUnit(&x, &z, NULL, 0);
     }
     if (netgame::IsMultiPlayer()) {
         if (netgame::IsHost() & isSend & isPlaced) {

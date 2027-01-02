@@ -57,8 +57,7 @@ void audio::bgm::StageOpusLobbyIsland::OnStart()
     if (m_IsRaining) {
         return;
     }
-    RequestMgr::EventParam param(20, 0, -1, 0);
-    GetRequestMgr()->RequestEvent(19, m_BgmId, 18, param, 0);
+    GetRequestMgr()->RequestEvent(19, m_BgmId, 18, 20, 0, -1, 0, 0);
 }
 
 // 0x00588EC0
@@ -78,8 +77,7 @@ void audio::bgm::StageOpusLobbyIsland::Update()
         force = true;
     }
     if (m_IsRaining && !IsRaining()) {
-        RequestMgr::EventParam param(0, 75, -1, 0);
-        GetRequestMgr()->RequestEvent(19, m_BgmId, 18, param, 0);
+        GetRequestMgr()->RequestEvent(19, m_BgmId, 18, 0, 75, -1, 0, 0);
         m_IsRaining = 0;
     } else if (!m_IsRaining && IsRaining()) {
         GetRequestMgr()->SetFade(19, m_BgmId, 410, 0, 0);

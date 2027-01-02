@@ -7,7 +7,7 @@ namespace res {
 ReferenceTarget<ResShader> GetReferenceShaderTarget(ResReferenceShader shader, ResGraphicsFile graphicsFile)
 {
     bool isFound = false;
-    const void* pFound = graphicsFile.ptr()->shaders.GetData(shader.ptr()->path.To<char>());
+    const void* pFound = graphicsFile.ptr()->shaders.dic.GetData(shader.ptr()->path.To<char>());
     if (pFound != NULL) {
         const void* pReference = DynamicCastData<ResShaderData>(pFound, ResShader::TYPE_REFERENCE);
         if (pReference != NULL) {

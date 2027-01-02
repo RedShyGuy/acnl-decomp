@@ -28,11 +28,10 @@ u32 SvBestFriendList::GetFriendNum() const
 bool SvBestFriendList::Contains(const SvPersonalId* id) const
 {
     for (u32 i = 0; i < 32; i++) {
-        const SvPersonalId* entry = &entries[i].personalId;
-        if (!entry->IsValid()) {
+        if (!entries[i].personalId.IsValid()) {
             return false;
         }
-        if (entry->IsSamePersonalId(id)) {
+        if (entries[i].personalId.IsSamePersonalId(id)) {
             return true;
         }
     }

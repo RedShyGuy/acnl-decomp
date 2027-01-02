@@ -301,7 +301,7 @@ Module* Module::Load(const void* cro, size_t croSize, void* buffer, size_t buffe
     return module;
 }
 
-// 0x0034CC64 (name is ours)
+// 0x0034CC68 (name is ours)
 nn::Result Module::GetSizeInfo(SizeInfo* info, const void* cro)
 {
     const Module* file = static_cast<const Module*>(cro);
@@ -313,7 +313,7 @@ nn::Result Module::GetSizeInfo(SizeInfo* info, const void* cro)
     return nn::Result();
 }
 
-// 0x0034CD7C (name is ours)
+// 0x0034CD80 (name is ours)
 bool Module::DoFinalize()
 {
     detail::FunctionList* list;
@@ -331,7 +331,7 @@ bool Module::DoFinalize()
     return true;
 }
 
-// 0x0034CE10 (name is ours)
+// 0x0034CE14 (name is ours)
 bool Module::DoInitialize()
 {
     detail::FunctionRange range;

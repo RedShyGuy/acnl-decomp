@@ -56,7 +56,9 @@ void SoundMelodyMgr::PlayEditorNote(u32 soundId, const u8* note)
     if (*note > SoundMelodyPlayerBase::NOTE_RANDOM) {
         return;
     }
-    m_EditorHandle.Stop(0);
+    if (m_EditorHandle.IsAttached()) {
+        m_EditorHandle.Stop(0);
+    }
     if (*note == SoundMelodyPlayerBase::NOTE_RANDOM) {
         SoundMgr::s_pInstance->StartSound(&m_EditorHandle, SE_SYS_MELODY_PREVIEW_MO);
         return;
@@ -66,9 +68,7 @@ void SoundMelodyMgr::PlayEditorNote(u32 soundId, const u8* note)
     }
     SoundMgr::s_pInstance->StartSound(&m_EditorHandle, soundId);
     nw::snd::SequenceSoundHandle sequence(&m_EditorHandle);
-    if (sequence.m_pSound != NULL) {
-        sequence.m_pSound->WriteVariable(0, s_EditorPitches[*note]);
-    }
+    sequence.WriteVariable(0, s_EditorPitches[*note]);
 }
 
 // 0x00276F0C

@@ -352,6 +352,18 @@ u32 IsTarantulaAvailable(const nn::fnd::DateTimeParameters* date, u32)
     return BsInsectFieldMgr::CanAppear(item::INSECT_ID_TARANTULA, BsInsectFieldMgr::APPEAR_MODE_DRY, date);
 }
 
+// 0x002ACE14
+u32 IsTigerBeetleAvailable(const nn::fnd::DateTimeParameters* date, u32)
+{
+    return BsInsectFieldMgr::CanTigerBeetleAppear(date);
+}
+
+// 0x002ACE28
+u32 IsOrchidMantisAvailable(const nn::fnd::DateTimeParameters* date, u32)
+{
+    return BsInsectFieldMgr::CanOrchidMantisAppear(date);
+}
+
 // 0x0017107C
 u32 IsScorpionAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
@@ -548,10 +560,7 @@ u32 IsShellingOutAvailable(const nn::fnd::DateTimeParameters*, u32)
 u32 IsBaristaBoosterAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     SvPlayer* player = GetTownPlayer(townSlot);
-    if (player == NULL) {
-        return false;
-    }
-    if (!IsStructurePlaced(STRUCTURE_CAFE)) {
+    if (player == NULL || !IsStructurePlaced(STRUCTURE_CAFE)) {
         return false;
     }
     return (player->specialMail.unk_0x56 & 0xF) >= 7;
@@ -836,8 +845,8 @@ extern const SvInitiativeInfo s_InitiativeInfos[SvInitiative::NUM] = {
     {IsTarantulaAvailable, SvInitiativeInfo::KIND_DAILY_0, SvInitiativeInfo::COUNT_NONE, 1},
     {IsScorpionAvailable, SvInitiativeInfo::KIND_DAILY_0, SvInitiativeInfo::COUNT_NONE, 1},
     {IsWalkingLeafAvailable, SvInitiativeInfo::KIND_DAILY_0, SvInitiativeInfo::COUNT_NONE, 1},
-    {BsInsectFieldMgr::CanTigerBeetleAppear, SvInitiativeInfo::KIND_DAILY_0, SvInitiativeInfo::COUNT_NONE, 1},
-    {BsInsectFieldMgr::CanOrchidMantisAppear, SvInitiativeInfo::KIND_DAILY_0, SvInitiativeInfo::COUNT_NONE, 1},
+    {IsTigerBeetleAvailable, SvInitiativeInfo::KIND_DAILY_0, SvInitiativeInfo::COUNT_NONE, 1},
+    {IsOrchidMantisAvailable, SvInitiativeInfo::KIND_DAILY_0, SvInitiativeInfo::COUNT_NONE, 1},
     {IsBirdwingButterflyAvailable, SvInitiativeInfo::KIND_DAILY_0, SvInitiativeInfo::COUNT_NONE, 1},
     {IsDivingBeetleAvailable, SvInitiativeInfo::KIND_DAILY_0, SvInitiativeInfo::COUNT_NONE, 1},
     {IsStringfishAvailable, SvInitiativeInfo::KIND_DAILY_0, SvInitiativeInfo::COUNT_NONE, 1},

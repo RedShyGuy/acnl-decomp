@@ -1,9 +1,8 @@
 #pragma once
 
-#include <string.h>
-
 #include "decomp.h"
 #include "Bank/dBankTableBase.h"
+#include "Other/dBitFlag.h"
 
 // A table of N banks of type T (class name from the RTTI; the member names are ours): m_Size of them are in use,
 // m_BankBits marks the handed-out ones (BankTableBase::Alloc/Free).
@@ -31,7 +30,7 @@ template <typename T, u32 N>
 class BankTable : public BankTableBase
 {
 public:
-    BankTable() { std::memset(m_BankBits, 0, sizeof(m_BankBits)); }
+    BankTable() {}
 
     virtual bool Release(u32 index); // slot 0x00
     virtual bool IsValid(u32 index); // slot 0x04
@@ -65,40 +64,39 @@ public:
     // (name is ours) the heaps of all banks are destroyed, also of handed-out ones (always true)
     bool FinalizeBanks()
     {
+        bool isFinalized = true;
         u32 index = 0;
         for (T* bank = m_Banks; bank < m_Banks + m_Size; bank++, index++) {
-            CheckBit(index); // (the result is not used)
+            IsUsed(index); // (the result is not used)
             bank->FinalizeBank();
         }
         m_Size = 0;
-        return true;
+        return isFinalized;
     }
 
     // (inline) the bank of handle (NULL: not a handed out bank of this table)
     T* GetBank(const BankHandle* handle)
     {
-        if (handle->m_pTable != this || m_Size <= static_cast<u32>(handle->m_Index) || !CheckBit(handle->m_Index)) {
-            return NULL;
+        if (handle->m_pTable == this) {
+            const u32 index = handle->m_Index;
+            if (index < m_Size && CheckBit(index)) {
+                return &m_Banks[index];
+            }
         }
-        return &m_Banks[handle->m_Index];
+        return NULL;
     }
 
     T m_Banks[N];                 // 0x0C
-    u8 m_BankBits[(N + 7) / 8];
+    BitFlag<N> m_BankBits;
 };
 
 template <typename T, u32 N>
 inline bool BankTable<T, N>::Release(u32 index)
 {
-    if (index >= m_Size) {
-        return true;
+    if (index < m_Size) {
+        return m_Banks[index].ReleaseSlots();
     }
-    T& bank = m_Banks[index];
-    bool isReleased = true;
-    for (u32 slot = 0; slot < T::SLOT_NUM; slot++) {
-        isReleased &= bank.ReleaseSlot(slot);
-    }
-    return isReleased;
+    return true;
 }
 
 template <typename T, u32 N>
@@ -119,32 +117,25 @@ inline bool BankTable<T, N>::IsValid(u32 index)
 template <typename T, u32 N>
 inline bool BankTable<T, N>::CheckBit(u32 index)
 {
-    if (index >= N) {
-        return false;
-    }
-    return (m_BankBits[index >> 3] >> (index & 7)) & 1;
+    return m_BankBits.Test(index);
 }
 
 template <typename T, u32 N>
 inline void BankTable<T, N>::SetBit(u32 index)
 {
-    if (index < N) {
-        m_BankBits[index >> 3] |= 1 << (index & 7);
-    }
+    m_BankBits.On(index);
 }
 
 template <typename T, u32 N>
 inline void BankTable<T, N>::ClearBit(u32 index)
 {
-    if (index < N) {
-        m_BankBits[index >> 3] &= ~(1 << (index & 7));
-    }
+    m_BankBits.Clear(index);
 }
 
 template <typename T, u32 N>
 inline void BankTable<T, N>::ResetBit()
 {
-    std::memset(m_BankBits, 0, sizeof(m_BankBits));
+    m_BankBits.Fill(false);
 }
 
 template <typename T, u32 N>
@@ -152,10 +143,10 @@ inline BankTable<T, N>::~BankTable()
 {
     u32 index = 0;
     for (T* bank = m_Banks; bank < m_Banks + m_Size; bank++, index++) {
-        CheckBit(index); // (the result is not used)
+        IsUsed(index); // (the result is not used)
         bank->FinalizeBank();
     }
     m_Size = 0;
     Clear();
-    std::memset(m_BankBits, 0, sizeof(m_BankBits));
+    m_BankBits.Fill(false);
 }

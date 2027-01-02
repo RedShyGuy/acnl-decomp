@@ -18,12 +18,8 @@ void SoundMelodyPlayerOneSeqPos::Update()
             m_ObjSurroundPan = m_pObj->m_SurroundPan;
         }
         m_Handle.m_pSound->SetVolume(m_ObjVolume, 0);
-        if (m_Handle.m_pSound != NULL) {
-            m_Handle.m_pSound->SetPan(m_ObjPan);
-        }
-        if (m_Handle.m_pSound != NULL) {
-            m_Handle.m_pSound->SetSurroundPan(m_ObjSurroundPan);
-        }
+        m_Handle.SetPan(m_ObjPan);
+        m_Handle.SetSurroundPan(m_ObjSurroundPan);
     }
     SoundMelodyPlayerOneSeqBase::Update();
 }
@@ -37,9 +33,7 @@ void SoundMelodyPlayerOneSeqPos::StartAtObj(u32 soundId, const u8* notes)
         m_ObjPan = m_pObj->m_Pan;
         m_ObjSurroundPan = m_pObj->m_SurroundPan;
     }
-    if (m_Handle.m_pSound != NULL) {
-        m_Handle.m_pSound->SetVolume(m_ObjVolume, 0);
-    }
+    m_Handle.SetVolume(m_ObjVolume, 0);
     m_Handle.SetPan(m_ObjPan);
     m_Handle.SetSurroundPan(m_ObjSurroundPan);
 }

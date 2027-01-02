@@ -107,16 +107,13 @@ inline bool IsNearZero(f32 value)
 } // namespace
 
 // 0x005667A8 | libgarden [tier A]
-math::Angle16 math::Angle16::Atan2(float y, float x)
+s16 math::Angle16::Atan2(float y, float x)
 {
-    Angle16 angle;
     if (IsNearZero(y)) {
-        angle.value = x >= 0.0f ? 0 : 0x8000;
-        return angle;
+        return x >= 0.0f ? 0 : 0x8000;
     }
     if (IsNearZero(x)) {
-        angle.value = y >= 0.0f ? 0x4000 : 0xC000;
-        return angle;
+        return y >= 0.0f ? 0x4000 : 0xC000;
     }
     s32 value;
     const f32 negX = -x;
@@ -146,8 +143,7 @@ math::Angle16 math::Angle16::Atan2(float y, float x)
             value = -AtanOf(negY / x);
         }
     }
-    angle.value = static_cast<s16>(value);
-    return angle;
+    return static_cast<s16>(value);
 }
 
 } // namespace math
@@ -155,13 +151,15 @@ math::Angle16 math::Angle16::Atan2(float y, float x)
 // 0x00566758 (name is ours)
 f32 math::Atan2Rad(f32 y, f32 x)
 {
-    return static_cast<f32>(static_cast<s16>(math::Angle16::Atan2(y, x).value)) * 9.5873806e-05f;
+    return static_cast<f32>(math::Angle16::Atan2(y, x)) * 9.5873806e-05f;
 }
 
 // 0x00566534 (name is ours)
-math::Angle16 math::GetAngleY(const nn::math::VEC3_* from, const nn::math::VEC3_* to)
+s16 math::GetAngleY(const nn::math::VEC3_* from, const nn::math::VEC3_* to)
 {
-    return Angle16::Atan2(to->x - from->x, to->z - from->z);
+    const f32 x = to->x - from->x;
+    const f32 z = to->z - from->z;
+    return Angle16::Atan2(x, z);
 }
 
 #include "stage/stage_Extern.h"
@@ -174,4 +172,4 @@ extern const nn::math::VEC3 VEC3_ONE(1.0f, 1.0f, 1.0f);
 // 0x00976C90
 extern const nn::math::VEC2 VEC2_ZERO(0.0f, 0.0f);
 // 0x00976C0E
-extern const math::Angle16Vec3 ANGLE16_VEC3_ZERO = {0, 0, 0};
+extern const math::Angle16Vec3 ANGLE16_VEC3_ZERO(0, 0, 0);

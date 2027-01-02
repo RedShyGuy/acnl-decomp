@@ -676,8 +676,8 @@ void BsMenuSetupTime::State_MistakeIn()
 void BsMenuSetupTime::Trans_MistakeIn()
 {
     g_CommonDialogArg.kind = ComDialogA::KIND_ONE_BUTTON;
-    g_CommonDialogArg.labels[0] = SYS_2D_UI_SETUP_TIME_FUTURE_ONLY;
     g_CommonDialogArg.pFile = "SYS_2D_UI";
+    g_CommonDialogArg.labels[0] = SYS_2D_UI_SETUP_TIME_FUTURE_ONLY;
     g_CommonDialogArg.labels[3] = SYS_2D_UI_BUTTON_OK;
     g_CommonDialogArg.isCentered = true;
     g_CommonDialogArg.isLast = true;
@@ -1126,7 +1126,8 @@ void BsMenuSetupTime::Trans_CommonButtonOut()
 // 0x0028CD34 slot 0x30 (name after libgarden)
 oml::framework::Result BsMenuSetupTime::Draw()
 {
-    ssys::ma::lyt::LayoutMgr::Get()->Register(&m_Bg.m_Layout, true);
+    SetDateTimeBg& bg = m_Bg;
+    ssys::ma::lyt::LayoutMgr::Get()->Register(&bg.m_Layout, true);
     ssys::ma::lyt::LayoutMgr::Get()->Register(&m_DateLayout, true);
     ssys::ma::lyt::LayoutMgr::Get()->Register(&m_TimeLayout, true);
     m_Title.Draw();

@@ -79,9 +79,8 @@ void UiMgr::Begin(IUiRecept* recept)
 // 0x005EB3AC
 void UiMgr::End(IUiRecept*)
 {
-    IUiRecept* recept = m_System.m_pRecept;
-    if (recept != NULL) {
-        recept->m_pOwner = NULL;
+    if (m_System.m_pRecept != NULL) {
+        m_System.m_pRecept->m_pOwner = NULL;
         m_System.m_pRecept = NULL;
     }
     m_pRecept = NULL;

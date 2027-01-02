@@ -4,6 +4,7 @@
 //
 // Offsets in /* */ are relative to the struct and verified by the ASSERT_SIZE checks.
 
+#include <string.h>
 #include "decomp.h"
 #include "Sv/dSvCommon.h"
 #include "Sv/dSvCensus.h"
@@ -15,6 +16,9 @@
 // bytes are the end of the player ID; the field names after the research, the others are ours). The original reads and
 // writes the word as a whole (ldrh/strh).
 struct SvSharedFlags {
+    // (name is ours) all flags are cleared
+    void Clear() { memset(this, 0, sizeof(*this)); }
+
     /* 0x0000.0 */ u16 hasTransferableId : 1; // the transferable ID of the console is stored (SetTransferableId)
     /* 0x0000.1 */ u16 spotpassFeaturesEnabled : 1;
     /* 0x0000.2 */ u16 spotpassFeaturesIntroduced : 1;
@@ -38,7 +42,7 @@ struct SvSharedDataUnk0 {
     // (game code; names are ours) the constructor of the save data builds it / everything is cleared (also when a save
     // is formatted; the call before the body was removed by armlink)
     SvSharedDataUnk0(); // 0x001E08D4
-    void Clear(); // 0x001E08AC
+    void Clear(); // 0x001E08B0
 
     // the checksum of the data behind it (names are ours; isLogged: passed, not used)
     void UpdateChecksum(); // 0x00710174
@@ -394,6 +398,7 @@ struct SvSharedData {
     // (name is ours) the parts are cleared for a new save: the mailboxes and the secret storages of all players, the
     // letter pool, the census data, the tourney records and some words of the storage data (not unk_0x0, unk_0x14CB4)
     void Reset(); // 0x001DF9E8
+    void ClearUnk_0x0(); // 0x001E08AC
     // the checksums of all parts / all of them are right (names are ours)
     void UpdateChecksums(); // 0x0070FAA4
     bool IsValid(bool isLogged); // 0x0070FAF0

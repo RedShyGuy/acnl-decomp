@@ -21,7 +21,7 @@ public:
 
     void Set(Shape* shape, u32 group, u32 mask); // 0x006F8990
     // (armlink removed a call at the start)
-    void SetMask(u32 mask); // 0x006F8954
+    void SetMask(u32 mask); // 0x006F8958
     // (inline; the copy lies in the shared code and starts with a removed call)
     u32 GetMask() const { return m_Mask; } // 0x00771C20
 

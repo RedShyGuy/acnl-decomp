@@ -417,8 +417,8 @@ bool BsMenuMgr::CanOpenMenuThink()
     if (player == NULL) {
         return false;
     }
-    if ((player->m_State.flags2.m_Bits & (1 << PlayerState::FLAG2_SLEEPING)) != 0 ||
-        (player->m_State.flags2.m_Bits & (1 << PlayerState::FLAG2_SITTING)) != 0) {
+    if (player->m_State.flags2.Test(PlayerState::FLAG2_SLEEPING) ||
+        player->m_State.flags2.Test(PlayerState::FLAG2_SITTING)) {
         return false;
     }
     const PlayerActionInfo* info = player->GetActionInfo();
@@ -917,7 +917,11 @@ bool BsMenuMgr::IsItemSelectRequested()
 // 0x006D39E8
 bool BsMenuMgr::Func6D39E8()
 {
-    return g_Unknown98D508[0] != UNKNOWN98D508_UNSET;
+    bool result = true;
+    if (g_Unknown98D508[0] == UNKNOWN98D508_UNSET) {
+        result = false;
+    }
+    return result;
 }
 
 // 0x006D3A04
@@ -1123,7 +1127,10 @@ bool BsMenuMgr::SelectMapByCursor(s32 group, bool isDecided)
     if (map == NULL) {
         return false;
     }
-    return map->SelectByCursor(group, isDecided) != false;
+    if (map->SelectByCursor(group, isDecided) != false) {
+        return true;
+    }
+    return false;
 }
 
 // 0x006D3E5C

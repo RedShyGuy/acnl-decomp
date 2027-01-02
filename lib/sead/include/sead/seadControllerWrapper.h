@@ -16,10 +16,7 @@ public:
     // whether the class is the one of typeInfo or derives from it
     virtual bool isKindOf(const RuntimeTypeInfo::Interface* typeInfo) const // 0x0074C86C (name is ours)
     {
-        if (typeInfo == getTypeInfoStatic()) {
-            return true;
-        }
-        return ControllerWrapperBase::isKindOf(typeInfo);
+        return typeInfo == getTypeInfoStatic() ? true : ControllerWrapperBase::isKindOf(typeInfo);
     }
     virtual const RuntimeTypeInfo::Interface* getTypeInfo() const // 0x0074C820 (name is ours)
     {

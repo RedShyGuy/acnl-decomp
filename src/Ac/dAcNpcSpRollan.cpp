@@ -189,8 +189,7 @@ bool AcNpcSpRollan::EndInitialize()
                 Func5C933C();
                 ssys::ma::Vec3 position;
                 GetStructureUnitPosition(&position, SvGetPlayerSaveNo());
-                const math::Angle16 angle = {0x8000};
-                vf_0xB8(0, &position, angle);
+                vf_0xB8(0, &position, 0x8000);
                 m_Recept.m_Mode = TalkRecept::MODE_REDECORATE;
                 m_Flags.Set(9, false);
                 m_Flags.Set(2, false);
@@ -203,8 +202,7 @@ bool AcNpcSpRollan::EndInitialize()
                 GetStructureUnitPosition(&position, SvGetPlayerSaveNo());
                 position.x -= FdInfo::UNIT_WORLD_SIZE_XF * 1.5f;
                 position.z += FdInfo::UNIT_WORLD_SIZE_ZF * 2.0f;
-                const math::Angle16 angle = {0x4000};
-                vf_0xB8(0, &position, angle);
+                vf_0xB8(0, &position, 0x4000);
                 Func2FC0D0()->isSaharahWaiting = false;
                 Func2FC0D0()->isSaharahInHouse = false;
                 BsNpcMgr::s_Unknown951155 = 0;
@@ -310,13 +308,6 @@ bool AcNpcSpRollan::vf_0x144()
 {
     (this->*s_States[m_State].update)();
     return true;
-}
-
-// 0x002109FC
-void AcNpcSpRollan::ChangeState(u32 state)
-{
-    m_State = state;
-    (this->*s_States[state].begin)();
 }
 
 // 0x00210858

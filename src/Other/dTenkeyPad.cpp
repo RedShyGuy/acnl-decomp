@@ -162,7 +162,7 @@ void TenkeyPad::SetDigitMode(s8 maxDigits)
 // 0x006F6224 (name is ours)
 void TenkeyPad::Disable()
 {
-    m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     m_IsDisabled = true;
 }
 
@@ -171,7 +171,7 @@ void TenkeyPad::State_In()
 {
     if (m_InAnim.IsDone()) {
         m_Layout.UnbindAnimation(&m_InAnim, m_Layout.FindGroup("G_inout"), false);
-        m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_Control.SetFlags(ButtonActionControl::DISABLED, false);
         Change(&TenkeyPad::State_Select);
         return;
     }
@@ -206,7 +206,7 @@ void TenkeyPad::Trans_Out()
         BsMenuMgr::Get()->m_pBsHandCursor->Disable();
         BsMenuMgr::Get()->m_HandMode = 0;
     }
-    m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     m_Layout.BindAnimation(&m_OutAnim, m_Layout.FindGroup("G_inout"), false);
     m_OutAnim.SetFrame(0.0f);
 }

@@ -24,13 +24,13 @@ struct ResSceneObjectData
     u32 m_Unknown0x8;          // 0x08 (a revision?)
     ut::Offset name;           // 0x0C
     s32 userDataCount;         // 0x10
-    ut::Offset userDataDic;    // 0x14
+    ut::DicOffset userDataDic;   // 0x14
     u32 flags;                 // 0x18 Flag
     u32 m_Unknown0x1C;         // 0x1C
     s32 childCount;            // 0x20
     ut::Offset children;       // 0x24 the array of ut::Offset to the ResSceneObjectData of the children
     s32 animGroupCount;        // 0x28
-    ut::Offset animGroupDic;   // 0x2C ResDicPatricia of the ResAnimGroupData
+    ut::DicOffset animGroupDic;  // 0x2C ResDicPatricia of the ResAnimGroupData
 };
 ASSERT_OFFSET(ResSceneObjectData, animGroupDic, 0x2C);
 
@@ -46,21 +46,18 @@ public:
     s32 GetAnimGroupCount() const { return m_pData->animGroupCount; }
     anim::res::ResAnimGroup GetAnimGroup(int index) const
     {
-        ut::ResDicPatricia dic(m_pData->animGroupDic.To<ut::ResDicPatricia::Data>());
-        return anim::res::ResAnimGroup(dic.GetDataByIndex(index));
+        return anim::res::ResAnimGroup(m_pData->animGroupDic.GetData(index));
     }
     s32 GetUserDataCount() const { return m_pData->userDataCount; }
     // the user data at index of the dictionary (the game reads them; names are ours)
     void* GetUserData(int index) const // 0x004A6BE8 (name is ours)
     {
-        ut::ResDicPatricia dic(m_pData->userDataDic.To<ut::ResDicPatricia::Data>());
-        return dic.GetDataByIndex(index);
+        return m_pData->userDataDic.GetData(index);
     }
     // the index of the user data of the name (-1: none)
     int GetUserDataIndex(const char* name) const // 0x0073C6B8 (name is ours)
     {
-        ut::ResDicPatricia dic(m_pData->userDataDic.To<ut::ResDicPatricia::Data>());
-        return dic.GetIndex(name);
+        return m_pData->userDataDic.GetIndex(name);
     }
 
     const ResSceneObjectData* m_pData; // 0x0

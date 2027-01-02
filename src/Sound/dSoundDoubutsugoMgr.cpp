@@ -259,9 +259,13 @@ applied:
     if (m_Effect == EFFECT_RISE) {
         m_EffectPitch = m_Pitch;
     } else if (m_Effect == EFFECT_CUT) {
-        m_Handles[m_HandleIndex].Stop(0);
+        if (m_Handles[m_HandleIndex].IsAttached()) {
+            m_Handles[m_HandleIndex].Stop(0);
+        }
         for (s32 i = 0; i < m_ExtraGroups.m_Count; i++) {
-            m_ExtraHandles[i][m_HandleIndex].Stop(0);
+            if (m_ExtraHandles[i][m_HandleIndex].IsAttached()) {
+                m_ExtraHandles[i][m_HandleIndex].Stop(0);
+            }
         }
     }
     u32 chars[2];
@@ -313,9 +317,7 @@ applied:
             m_ExtraHandles[i][m_HandleIndex].SetPitch(m_Pitch * m_pParam->pitchScale * s_ExtraPitches[i]);
         }
         m_ExtraHandles[i][m_HandleIndex].SetVolume(0.5f, 0);
-        if (m_ExtraHandles[i][m_HandleIndex].m_pSound != NULL) {
-            m_ExtraHandles[i][m_HandleIndex].m_pSound->SetPlayerPriority(32);
-        }
+        m_ExtraHandles[i][m_HandleIndex].SetPlayerPriority(32);
     }
     // the effect send of the stage
     SoundFxMgr& fx = mgr->m_FxMgr;
@@ -336,13 +338,9 @@ applied:
             send = 0.25f;
         }
         if (send > 0.0f) {
-            if (m_Handles[m_HandleIndex].m_pSound != NULL) {
-                m_Handles[m_HandleIndex].m_pSound->SetFxSend(nw::snd::AUX_BUS_A, send);
-            }
+            m_Handles[m_HandleIndex].SetFxSend(nw::snd::AUX_BUS_A, send);
             for (s32 i = 0; i < extraNum; i++) {
-                if (m_ExtraHandles[i][m_HandleIndex].m_pSound != NULL) {
-                    m_ExtraHandles[i][m_HandleIndex].m_pSound->SetFxSend(nw::snd::AUX_BUS_A, send);
-                }
+                m_ExtraHandles[i][m_HandleIndex].SetFxSend(nw::snd::AUX_BUS_A, send);
             }
         }
     }
@@ -406,7 +404,9 @@ void SoundDoubutsugoMgr::PlaySingle(u32 soundId, f32 pan)
         pan = 1.0f;
     }
     m_VoiceHandle.SetPan(pan * s_SinglePanScale);
-    m_VoiceHandle.SetPitch(pitch);
+    if (m_VoiceHandle.IsAttached()) {
+        m_VoiceHandle.SetPitch(pitch);
+    }
     m_IsVoicePlaying = true;
 }
 

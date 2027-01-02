@@ -365,7 +365,7 @@ void BsMenuModelHomeBoard::Trans_BoardOut()
         m_Layout.BindAnimation(&m_OutAnim, m_Layout.FindGroup("G_inout"), false);
         m_OutAnim.ssys::ma::lyt::FrameCtrl::SetFrame(m_OutAnim.m_FrameCount - frame);
     }
-    m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     m_IsIn = 1;
 }
 
@@ -424,7 +424,7 @@ void BsMenuModelHomeBoard::State_Wait()
         // the close button
         control.UnselectActive();
         control.ButtonActionControl::Reset();
-        control.m_Flags |= ButtonActionControl::DISABLED;
+        control.SetFlags(ButtonActionControl::DISABLED, true);
         BsMenuMgr::s_Unknown950D38 = 1;
         BsHandCursor* cursor = BsMenuMgr::Get()->m_pBsHandCursor;
         cursor->m_IsLocked = true;
@@ -446,7 +446,7 @@ void BsMenuModelHomeBoard::State_Wait()
     ButtonActionControl& button = m_Button.m_Control;
     button.UnselectActive();
     static_cast<ButtonActionControl&>(button).Reset();
-    button.m_Flags |= ButtonActionControl::DISABLED;
+    button.SetFlags(ButtonActionControl::DISABLED, true);
     if (index == BUTTON_PROFILE) {
         m_IsProfileRequested = 1;
         if (m_HasCloseButton == 1) {
@@ -683,7 +683,7 @@ void BsMenuModelHomeBoard::Close()
     m_Control.ResetSelectAll();
     m_Control.UnselectActive();
     m_Control.ButtonActionControl::Reset();
-    m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     m_Control.ButtonActionControl::Update();
 }
 
@@ -703,12 +703,12 @@ void BsMenuModelHomeBoard::Trans_Wait()
         m_Control.ResetSelectAll();
     }
     if (m_IsMenuBlocked != 0) {
-        m_Control.m_Flags |= ButtonActionControl::DISABLED;
+        m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     } else {
-        m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_Control.SetFlags(ButtonActionControl::DISABLED, false);
     }
     if (m_HasCloseButton == 1) {
-        m_Button.m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_Button.m_Control.SetFlags(ButtonActionControl::DISABLED, false);
     } else if (demo::CheckOrder(ORDER_ISLAND_FORCE_LEAVE, false)) {
         demo::EndIslandForceLeaveThink(0);
     }
@@ -722,7 +722,7 @@ void BsMenuModelHomeBoard::Trans_ButtonOut()
 {
     m_Button.m_Control.StartOut();
     m_Button.m_Control.SetButtonDisabled(0, true);
-    m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     m_Control.UnselectActive();
     m_Control.ButtonActionControl::Reset();
 }
@@ -804,9 +804,9 @@ void BsMenuModelHomeBoard::Trans_EraseIn()
     if (step != 0) {
         wordKind = CommonDialogArg::WORD_KIND_NONE;
     } else {
-        m_Control.m_Flags |= ButtonActionControl::DISABLED;
+        m_Control.SetFlags(ButtonActionControl::DISABLED, true);
         if (m_HasCloseButton == 1) {
-            m_Button.m_Control.m_Flags |= ButtonActionControl::DISABLED;
+            m_Button.m_Control.SetFlags(ButtonActionControl::DISABLED, true);
         }
         wordKind = CommonDialogArg::WORD_KIND_PERSON;
     }
@@ -856,9 +856,9 @@ void BsMenuModelHomeBoard::Trans_FavoriteIn()
     arg.isIconShown = false;
     arg.pPerson = &m_pPlayer->playerInfo;
     BsMenuMgr::Func6D406C(true);
-    m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     if (m_HasCloseButton == 1) {
-        m_Button.m_Control.m_Flags |= ButtonActionControl::DISABLED;
+        m_Button.m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     }
 }
 
@@ -876,9 +876,9 @@ void BsMenuModelHomeBoard::Trans_CannotEraseIn()
     arg.isIconShown = false;
     arg.wordKind = CommonDialogArg::WORD_KIND_NONE;
     BsMenuMgr::Func6D406C(true);
-    m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     if (m_HasCloseButton == 1) {
-        m_Button.m_Control.m_Flags |= ButtonActionControl::DISABLED;
+        m_Button.m_Control.SetFlags(ButtonActionControl::DISABLED, true);
     }
     m_DialogResult = 2;
     BsMenuMgr::s_Result = BsMenuMgr::RESULT_NONE;
@@ -1004,7 +1004,7 @@ oml::framework::Result BsMenuModelHomeBoard::Initialize()
         m_IsMenuBlocked = 0;
     } else {
         m_IsMenuBlocked = 1;
-        m_Control.m_Flags |= ButtonActionControl::DISABLED;
+        m_Control.SetFlags(ButtonActionControl::DISABLED, true);
         m_Layout.BindAnimation(&m_NgAnim, m_Layout.FindGroup(s_ButtonGroups[0]), false);
         m_Layout.BindAnimation(&m_NgAnim, m_Layout.FindGroup(s_ButtonGroups[1]), false);
         m_NgAnim.ssys::ma::lyt::FrameCtrl::SetFrame(FRAME_DISABLED);
@@ -1031,9 +1031,9 @@ oml::framework::Result BsMenuModelHomeBoard::Calc()
                 m_Control.ButtonActionControl::Reset();
                 m_Control.ResetSelectAll();
                 if (m_IsMenuBlocked != 0) {
-                    m_Control.m_Flags |= ButtonActionControl::DISABLED;
+                    m_Control.SetFlags(ButtonActionControl::DISABLED, true);
                 } else {
-                    m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+                    m_Control.SetFlags(ButtonActionControl::DISABLED, false);
                 }
                 m_Layout.BindAnimation(&m_NgAnim, m_Layout.FindGroup(s_ButtonGroups[0]), false);
                 m_Layout.BindAnimation(&m_NgAnim, m_Layout.FindGroup(s_ButtonGroups[1]), false);
@@ -1049,9 +1049,9 @@ oml::framework::Result BsMenuModelHomeBoard::Calc()
             m_Control.ButtonActionControl::Reset();
             m_Control.ResetSelectAll();
             if (m_IsMenuBlocked != 0) {
-                m_Control.m_Flags |= ButtonActionControl::DISABLED;
+                m_Control.SetFlags(ButtonActionControl::DISABLED, true);
             } else {
-                m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+                m_Control.SetFlags(ButtonActionControl::DISABLED, false);
             }
             m_Layout.BindAnimation(&m_NgAnim, m_Layout.FindGroup(s_ButtonGroups[0]), false);
             m_Layout.BindAnimation(&m_NgAnim, m_Layout.FindGroup(s_ButtonGroups[1]), false);

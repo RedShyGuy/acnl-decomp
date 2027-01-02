@@ -193,7 +193,11 @@ void SvMyDesign::ResetPattern()
 void SvMyDesign::SetPaletteColor(u32 index, u8 color)
 {
     if (index < 15) {
-        palette[index] = (s_Colors[color] & 15) != 0 ? 0 : color;
+        if ((s_Colors[color] & 15) != 0) {
+            palette[index] = 0;
+        } else {
+            palette[index] = color;
+        }
     }
 }
 

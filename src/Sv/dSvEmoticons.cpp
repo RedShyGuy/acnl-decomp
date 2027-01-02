@@ -13,9 +13,8 @@ const u8 SvEmoticons::s_ReactionIds[0x28] = {
 // 0x0024E35C (name is ours)
 void SvEmoticons::Swap(u32 a, u32 b)
 {
-    const u8 second = emoticons[b];
     const u8 first = emoticons[a];
-    emoticons[a] = second;
+    emoticons[a] = emoticons[b];
     emoticons[b] = first;
 }
 

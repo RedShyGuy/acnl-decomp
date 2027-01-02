@@ -366,7 +366,8 @@ void imgdb::PictureDatabase::InitializeValidityStateTable()
     m_ValiditySize = ValidityStateTable::ComputeTableSize(m_RecordNum);
     if (m_pValidityData == NULL)
     {
-        m_pValidityData = m_pAllocator->Allocate(m_ValiditySize, 32);
+        const u32 size = m_ValiditySize;
+        m_pValidityData = m_pAllocator->Allocate(size, 32);
     }
     m_ValidityStateTable.SetInitialTableData(m_pValidityData, m_ValiditySize, m_RecordNum);
 }

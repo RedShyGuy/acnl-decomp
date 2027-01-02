@@ -211,9 +211,7 @@ void SoundHum::Update()
                 m_Handle.m_pSound->m_LpfFreq = -0.2f;
             }
             nw::snd::SequenceSoundHandle sequence(&m_Handle);
-            if (sequence.m_pSound != NULL) {
-                sequence.m_pSound->WriteVariable(0, pitch - 9);
-            }
+            sequence.WriteVariable(0, pitch - 9);
             SoundHistoryMgr::s_pInstance->Add(SE_ACT_FEEL_HAPPY, 8);
         }
     }

@@ -194,7 +194,7 @@ void SoundChordTracker::GetChord(const u16** notes, u16* root)
                 nw::snd::SoundHandle* handle = &m_pPlayer->m_Handle;
                 if (handle != NULL && handle->m_pSound != NULL) {
                     nw::snd::SequenceSoundHandle sequence(handle);
-                    u32 tick = sequence.m_pSound != NULL ? sequence.m_pSound->GetTick() : 0;
+                    u32 tick = sequence.GetTick();
                     u32 position = SoundMuInfo::s_pInstance->WrapPosition(m_pPlayer->m_Song, tick) + TICK_OFFSET;
 
                     s32 kind = DEFAULT_VALUE;

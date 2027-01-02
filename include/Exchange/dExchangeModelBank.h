@@ -84,13 +84,15 @@ ExchangeModelBank<FILE_SIZE, TVramConfig, TKeyword, TLoader, MODEL_NUM, FLAG>::G
 template <u32 FILE_SIZE, typename TVramConfig, typename TKeyword, typename TLoader, u32 MODEL_NUM, bool FLAG>
 inline const void* ExchangeModelBank<FILE_SIZE, TVramConfig, TKeyword, TLoader, MODEL_NUM, FLAG>::GetCurrentResource(u32 index) const
 {
-    if (index >= MODEL_NUM) {
-        return NULL;
+    const void* resource = NULL;
+    if (index < MODEL_NUM) {
+        const TLoader* loader = this->GetLoader(this->GetCurrentSlot(), index);
+        if (loader != NULL) {
+            nw::gfx::res::ResGraphicsFile file = loader->GetGraphicsFile();
+            if (file.IsValid() && file.GetModelsCount() > 0) {
+                resource = file.GetModels(0);
+            }
+        }
     }
-    const TLoader* loader = this->GetLoader(this->GetCurrentSlot(), index);
-    if (loader == NULL || !loader->GetGraphicsFile().IsValid() ||
-        loader->GetGraphicsFile().ptr()->models.count <= 0) {
-        return NULL;
-    }
-    return loader->GetGraphicsFile().GetModels(0);
+    return resource;
 }

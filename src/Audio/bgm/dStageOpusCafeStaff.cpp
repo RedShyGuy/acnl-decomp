@@ -6,8 +6,7 @@
 // 0x005881C4
 void audio::bgm::StageOpusCafeStaff::Ready()
 {
-    RequestMgr::Times times(0, -1, 0);
-    GetRequestMgr()->Request(KIND_COMMAND, SEQ_BGM_IND_CAFEARBEIT, 5, times);
+    GetRequestMgr()->Request(KIND_COMMAND, SEQ_BGM_IND_CAFEARBEIT, 5, 0);
     GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_8);
 }
 

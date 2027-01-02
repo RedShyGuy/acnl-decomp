@@ -32,16 +32,16 @@ bool event::EventEveryDate::IsActive(const nn::fnd::DateTimeParameters& date) co
 // 0x00754298 slot 0x04 (name is ours)
 bool event::EventEveryDate::IsOnDate(s32 year, s32 month, s32 day) const
 {
-    if ((GetRegionMask() & m_Info.regionMask) == 0) {
-        return false;
+    if ((GetRegionMask() & m_Info.regionMask) != 0) {
+        if (year < time::FIRST_YEAR) {
+            year = time::FIRST_YEAR;
+        } else if (year > time::END_YEAR) {
+            year = time::END_YEAR;
+        }
+        const MonthDay& date = m_pDates[year - time::FIRST_YEAR];
+        return date.month == month && date.day == day;
     }
-    if (year < time::FIRST_YEAR) {
-        year = time::FIRST_YEAR;
-    } else if (year > time::END_YEAR) {
-        year = time::END_YEAR;
-    }
-    const MonthDay& date = m_pDates[year - time::FIRST_YEAR];
-    return date.month == month && date.day == day;
+    return false;
 }
 
 // 0x00754308 slot 0x08 (name is ours)

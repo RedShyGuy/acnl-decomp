@@ -824,13 +824,12 @@ bool IsLight(s32 x, s32 y)
 // 0x00188E64
 bool IsDark(s32 x, s32 y)
 {
-    const BitImage& image = s_Context.bitImage;
-    if (x < 0 || x > image.width || y < 0 || y > image.height)
+    if (x < 0 || x > s_Context.bitImage.width || y < 0 || y > s_Context.bitImage.height)
     {
         return true;
     }
-    s32 index = y * image.width + x;
-    return (image.bits[static_cast<u32>(index) >> 5] & (1 << (index & 31))) == 0;
+    s32 index = y * s_Context.bitImage.width + x;
+    return (s_Context.bitImage.bits[static_cast<u32>(index) >> 5] & (1 << (index & 31))) == 0;
 }
 
 } // namespace detail

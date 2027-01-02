@@ -23,7 +23,7 @@ void NpcTopsBank::SetClothTexture(const nw::gfx::res::ResModelData* model)
     if (loader == NULL || model == NULL) {
         return;
     }
-    const nw::gfx::res::ResTexture texture(loader->GetGraphicsFile().ptr()->textures.GetData(0));
+    const nw::gfx::res::ResTexture texture(loader->GetGraphicsFile().ptr()->textures.dic.GetData(0));
     const nw::gfx::res::ResMaterial material = nw::gfx::res::ResModel(model).FindMaterial("cloth");
     if (material.IsValid() && texture.IsValid()) {
         g3d::SetTexture(material, "cloth", texture);

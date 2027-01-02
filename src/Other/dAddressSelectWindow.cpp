@@ -329,8 +329,8 @@ void AddressSelectWindow::Trans_End()
 // 0x002EDF30 Select Out
 void AddressSelectWindow::Trans_SelectOut()
 {
-    m_Choice.m_Flags |= ButtonActionControl::DISABLED;
-    m_Arrows.m_Flags |= ButtonActionControl::DISABLED;
+    m_Choice.SetFlags(ButtonActionControl::DISABLED, true);
+    m_Arrows.SetFlags(ButtonActionControl::DISABLED, true);
     m_Layout.BindAnimation(&m_OutAnim, m_Layout.FindGroup("G_W_slct"), false);
     m_OutAnim.SetFrame(0.0f);
 }
@@ -354,7 +354,7 @@ void AddressSelectWindow::State_Select()
         ChangePage();
     } else {
         if (m_Choice.IsSelectOkDone() || m_Choice.IsSelectOkOngoing()) {
-            m_Arrows.m_Flags |= ButtonActionControl::DISABLED;
+            m_Arrows.SetFlags(ButtonActionControl::DISABLED, true);
             isBusy = true;
         }
         const s32 selected = m_Choice.GetSelectedIndex();
@@ -403,8 +403,8 @@ void AddressSelectWindow::Open(nw::lyt::Pane* parent)
 void AddressSelectWindow::Trans_Select()
 {
     BsMenuMgr::s_pInstance->m_HandGrabTimer = CURSOR_TIMER;
-    m_Choice.m_Flags &= ~ButtonActionControl::DISABLED;
-    m_Arrows.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_Choice.SetFlags(ButtonActionControl::DISABLED, false);
+    m_Arrows.SetFlags(ButtonActionControl::DISABLED, false);
     m_Nodes[m_Cursor].Select(true, false);
     m_Choice.SelectByIndex(m_Cursor);
 }
@@ -503,7 +503,7 @@ bool AddressSelectWindow::Setup()
         m_ArrowNodes[i].m_OkSoundEnabled = true;
     }
     m_Arrows.m_Flags2 = ButtonActionControl::ENABLE_TOUCH;
-    m_Arrows.m_Flags |= ButtonActionControl::DISABLED;
+    m_Arrows.SetFlags(ButtonActionControl::DISABLED, true);
     m_InAnim.Initialize("itm_slct_ltr_in.bclan", m_pReader);
     m_OutAnim.Initialize("itm_slct_ltr_out.bclan", m_pReader);
     m_KindAnim.Initialize("itm_slct_ltr_kind.bclan", m_pReader);

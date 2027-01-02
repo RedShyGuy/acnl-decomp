@@ -16,7 +16,7 @@ SoundObjTheremin::SoundObjTheremin() : m_IsPlaying(false)
 {
 }
 
-// 0x0024786C
+// 0x00247870
 SoundObjTheremin::~SoundObjTheremin()
 {
     if (m_Obj.m_IsActive) {
@@ -55,9 +55,7 @@ void SoundObjTheremin::Update(const nn::math::VEC3* position, f32 distance)
     SoundMgr* soundMgr = SoundMgr::s_pInstance;
     soundMgr->HoldSound(&m_Handle, s_SoundParam.soundId);
     nw::snd::SequenceSoundHandle handle(&m_Handle);
-    if (handle.m_pSound != NULL) {
-        handle.m_pSound->WriteVariable(0, 15);
-    }
+    handle.WriteVariable(0, 15);
     m_Obj.Update(&s_Position, position, 0.0f);
     m_Obj.SoundObjBase::Calc();
 
@@ -99,23 +97,19 @@ void SoundObjTheremin::Update(const nn::math::VEC3* position, f32 distance)
     } else if (masterVolume > 1.0f) {
         masterVolume = 1.0f;
     }
-    if (m_Handle.m_pSound != NULL) {
-        m_Handle.m_pSound->SetVolume(masterVolume, 0);
-    }
+    m_Handle.SetVolume(masterVolume, 0);
     if (pitch < -128.0f) {
         pitch = -128.0f;
     } else if (pitch > 127.0f) {
         pitch = 127.0f;
     }
-    if (handle.m_pSound != NULL) {
-        handle.m_pSound->WriteVariable(1, static_cast<s16>(pitch));
+    if (handle.IsAttached()) {
+        handle.WriteVariable(1, static_cast<s16>(pitch));
     }
-    if (m_Handle.m_pSound != NULL) {
-        m_Handle.m_pSound->SetBiquadFilter(1, filter);
-    }
+    m_Handle.SetBiquadFilter(1, filter);
 }
 
-// 0x002477FC
+// 0x00247800
 void SoundObjTheremin::StopSound()
 {
     if (!m_Obj.m_IsActive) {

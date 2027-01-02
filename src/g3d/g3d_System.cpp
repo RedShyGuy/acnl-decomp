@@ -502,11 +502,12 @@ bool LoadSystemResources()
     const u32 setCount = lutFile.ptr()->luts.count;
     for (u32 i = 0; i < setCount; i++) {
         const nw::gfx::res::ResLookupTableSetData* set =
-            static_cast<const nw::gfx::res::ResLookupTableSetData*>(lutFile.ptr()->luts.GetData(i));
+            static_cast<const nw::gfx::res::ResLookupTableSetData*>(lutFile.ptr()->luts.dic.GetData(i));
         const u32 tableCount = set->tables.count;
         for (u32 j = 0; j < tableCount; j++) {
             nonameg3d::CharTreeNode* node = new (s_pAllocator->m_pHeap, 4) nonameg3d::CharTreeNode;
-            nw::gfx::res::ResImageLookupTableData* table = static_cast<nw::gfx::res::ResImageLookupTableData*>(set->tables.GetData(j));
+            nw::gfx::res::ResImageLookupTableData* table =
+                static_cast<nw::gfx::res::ResImageLookupTableData*>(set->tables.dic.GetData(j));
             node->mKey.m_pName = table->name.To<char>();
             node->m_pValue = table;
             s_LookupTables.mRoot = s_LookupTables.insert(s_LookupTables.mRoot, node);
@@ -624,7 +625,7 @@ void BeginRender()
 const nw::gfx::res::ResBinaryShaderData* GetShader(s32 shaderIdx)
 {
     const nw::gfx::res::ResGraphicsFileData* file = s_pShaderResource->GetGraphicsFile().ptr();
-    return nw::gfx::res::DynamicCastData<nw::gfx::res::ResBinaryShaderData>(file->shaders.GetData(shaderIdx),
+    return nw::gfx::res::DynamicCastData<nw::gfx::res::ResBinaryShaderData>(file->shaders.dic.GetData(shaderIdx),
                                                                             nw::gfx::res::ResShader::TYPE_BINARY);
 }
 

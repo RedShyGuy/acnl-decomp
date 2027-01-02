@@ -167,7 +167,8 @@ void OnLeaveWithoutControlAck(PlayerNo, const void*, u32, u32, u8)
 // 0x00187B6C (name is ours)
 void OnAskController(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_PayloadC.m_Player = sender;
+    PayloadC& payloadC = NetGameMgr::s_pInstance->m_PayloadC;
+    payloadC.m_Player = sender;
 }
 
 // 0x001878C4 (name is ours)
@@ -257,7 +258,8 @@ void OnLockRequest(PlayerNo sender, const void* data, u32, u32, u8)
 void OnLockAnswer(PlayerNo sender, const void* data, u32, u32, u8)
 {
     const LockMgr::RequestHandleState state = *static_cast<const LockMgr::RequestHandleState*>(data);
-    NetGameMgr::s_pInstance->m_LockMgr.SetRequestHandleState(sender, state);
+    LockMgr& lockMgr = NetGameMgr::s_pInstance->m_LockMgr;
+    lockMgr.SetRequestHandleState(sender, state);
 }
 
 // 0x0018463C (name is ours)
@@ -361,7 +363,7 @@ void OnLockDone(PlayerNo sender, const void*, u32, u32, u8)
 // 0x00184B68 (name is ours)
 void OnEntryFinishedHost(PlayerNo, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_Mgr8.m_Flag = true;
+    NetGameMgr::s_pInstance->m_Mgr8.SetFlag(true);
 }
 
 // 0x001842C8 (name is ours)
@@ -427,7 +429,7 @@ void OnRetireReady(PlayerNo sender, const void*, u32, u32, u8)
 // 0x0018829C (name is ours)
 void OnNewHost(PlayerNo, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_IslandMgr.unk_0x13E = true;
+    NetGameMgr::s_pInstance->m_IslandMgr.SetUnk_0x13E(true);
 }
 
 // 0x00187E78 (name is ours)
@@ -485,13 +487,13 @@ void OnTourLeaving(PlayerNo, const void* data, u32, u32, u8)
 // 0x00187084 (name is ours)
 void OnTourResult(PlayerNo, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_IslandMgr.unk_0x147 = true;
+    NetGameMgr::s_pInstance->m_IslandMgr.SetUnk_0x147(true);
 }
 
 // 0x00187530 (name is ours)
 void OnTourPlayerLeft(PlayerNo, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_IslandMgr.unk_0x145 = true;
+    NetGameMgr::s_pInstance->m_IslandMgr.SetUnk_0x145(true);
 }
 
 // 0x00188310 (name is ours)
@@ -558,7 +560,7 @@ void OnTourData(PlayerNo, const void* data, u32, u32, u8)
 // 0x0018666C (name is ours)
 void OnTourArrive(PlayerNo, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_IslandMgr.unk_0x147 = true;
+    NetGameMgr::s_pInstance->m_IslandMgr.SetUnk_0x147(true);
 }
 
 // 0x00187DEC (name is ours)
@@ -1146,13 +1148,13 @@ void OnSystemLeaveExchange(PlayerNo, const void*, u32)
 // 0x00187980 (name is ours)
 void OnSystemLeaverConfirmedRandomMatch(PlayerNo, const void*, u32)
 {
-    NetGameMgr::s_pInstance->m_IslandMgr.unk_0x142 = true;
+    NetGameMgr::s_pInstance->m_IslandMgr.SetUnk_0x142(true);
 }
 
 // 0x00186AD4 (name is ours)
 void OnSystemTourDataRequest(PlayerNo, const void*, u32)
 {
-    NetGameMgr::s_pInstance->m_IslandMgr.unk_0x141 = true;
+    NetGameMgr::s_pInstance->m_IslandMgr.SetUnk_0x141(true);
 }
 
 // 0x0018800C (name is ours)
@@ -1811,11 +1813,7 @@ void OnDirectPlace(PlayerNo, const void* data, u32, u32, u8)
 // 0x005C74B0 (name is ours)
 void OnPlayerMii(PlayerNo sender, const void* data, u32, u32, u8)
 {
-    SvPlayer* player = SvGetNetPlayer(sender);
-    if (player != NULL) {
-        std::memcpy(&player->playerMii, data, sizeof(SvPlayerMii));
-        Func583828(&player->playerMii);
-    }
+    PlayerSetNetMii(sender, static_cast<const SvPlayerMii*>(data));
 }
 
 // (the lamps of the houses) bit 15: on, bits 8..14: the index (below 10: a counter of the room of the stage)

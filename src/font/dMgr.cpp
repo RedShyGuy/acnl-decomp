@@ -119,16 +119,18 @@ font::Mgr::SingletonDisposer_::~SingletonDisposer_()
 // 0x0052ED44 (name is ours)
 void font::Mgr::RequestLoadJisLevel1Font()
 {
-    if (m_JisLevel1Font.m_LoadState == ReloadableFontData::LOAD_STATE_NONE) {
-        m_JisLevel1Font.m_LoadState = ReloadableFontData::LOAD_STATE_FREE_PHOTO;
+    ReloadableFontData& jisLevel1Font = m_JisLevel1Font;
+    if (jisLevel1Font.m_LoadState == ReloadableFontData::LOAD_STATE_NONE) {
+        jisLevel1Font.m_LoadState = ReloadableFontData::LOAD_STATE_FREE_PHOTO;
     }
 }
 
 // 0x0052ED5C (name is ours)
 void font::Mgr::RequestUnloadJisLevel1Font()
 {
-    if (m_JisLevel1Font.m_LoadState == ReloadableFontData::LOAD_STATE_LOADED) {
-        m_JisLevel1Font.m_LoadState = ReloadableFontData::LOAD_STATE_UNLOADING;
+    ReloadableFontData& jisLevel1Font = m_JisLevel1Font;
+    if (jisLevel1Font.m_LoadState == ReloadableFontData::LOAD_STATE_LOADED) {
+        jisLevel1Font.m_LoadState = ReloadableFontData::LOAD_STATE_UNLOADING;
     }
 }
 

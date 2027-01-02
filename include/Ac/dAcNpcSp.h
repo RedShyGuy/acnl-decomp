@@ -58,13 +58,6 @@ public:
     };
 
     // an angle that the constructor sets (the same)
-    struct Angle
-    {
-        Angle(s16 angle) : value(angle) {} // 0x00304000
-
-        s16 value; // 0x0
-    };
-
     AcNpcSp(NpcTalkRecept* recept, NpcModel* model); // 0x00116D59 (Thumb)
     AcNpcSp(); // (placeholder for the derived classes that are not decompiled yet)
     virtual ~AcNpcSp() {} // 0x00605F00 slot 0x00 | slot vf_0x00 of oml::framework::Process
@@ -106,9 +99,9 @@ public:
     bool SetNpcMgrState(u8 stage, const stage::NpcEntry* entry); // 0x00605BEC
     // the angle the NPC turns back to after a talk (an inline function of the original; its copy lies in the shared
     // code)
-    void SetReturnAngle(const Angle* angle) // 0x00304008
+    void SetReturnAngle(const math::Angle16& angle) // 0x00304008
     {
-        m_ReturnAngle = *angle;
+        m_ReturnAngle = angle;
         m_HasReturnAngle = true;
     }
 
@@ -125,7 +118,7 @@ public:
     ssys::ma::Vec3 m_WanderGoal;               // 0x1D7C the goal of the wandering
     u32 m_FailCount;                             // 0x1D88 the goals that could not be reached
     sead::DelegateR<AcNpcSp, bool> m_ReturnDelegate; // 0x1D8C &AcNpcSp::TurnToReturnAngle
-    Angle m_ReturnAngle;                         // 0x1D9C
+    math::Angle16 m_ReturnAngle;                 // 0x1D9C
     bool m_HasReturnAngle;                       // 0x1D9E
     bool m_IsGst;                                // 0x1D9F the NPC appears with the model "gst"
     SeadParticleHandle m_GstWaitEffect;          // 0x1DA0 PARTICLE_CGP_NPC_GST_WAIT
